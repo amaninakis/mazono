@@ -4,6 +4,7 @@ import {
   greetingName,
   greetingTime,
   homeFocus,
+  homeOil,
   latestActivity,
   nextHarvest,
   oilInStock,
@@ -245,5 +246,26 @@ describe('greeting', () => {
     expect(relativeDay('2026-11-26', '2026-11-26')).toBe('today')
     expect(relativeDay('2026-11-25', '2026-11-26')).toBe('yesterday')
     expect(relativeDay('2026-11-20', '2026-11-26')).toBeUndefined()
+  })
+})
+
+describe('homeOil', () => {
+  const estimate = { madeKg: 210, netMadeKg: 187, expectedKg: 420, expectedNetKg: 374 }
+  const total = { oilKg: 230, netOilKg: 205 }
+
+  it('shows all the oil made by default', () => {
+    expect(homeOil({ estimate, total, net: false })).toEqual({
+      madeKg: 210,
+      expectedKg: 420,
+      totalKg: 230,
+    })
+  })
+
+  it('shows the oil after the mill charges when asked', () => {
+    expect(homeOil({ estimate, total, net: true })).toEqual({
+      madeKg: 187,
+      expectedKg: 374,
+      totalKg: 205,
+    })
   })
 })

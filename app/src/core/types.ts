@@ -46,6 +46,8 @@ export interface FarmSettings {
    * learnedFieldOrder) instead of the order set in Settings. Off when not set.
    */
   learnedFieldOrder?: boolean
+  /** The home page shows olive oil after the mill's charges. All the oil made when not set. */
+  homeOilNet?: boolean
   setupDone: boolean
 }
 

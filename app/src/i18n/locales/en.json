@@ -244,7 +244,9 @@
     "moveDown": "Move down: {{name}}",
     "orderDone": "Done",
     "deleteUnit": "Delete {{name}}",
-    "unitDeleted": "“{{name}}” deleted"
+    "unitDeleted": "“{{name}}” deleted",
+    "homeOilNet": "Home page: olive oil after charges",
+    "homeOilNetHelp": "Show the olive oil left after the mill’s charges, instead of all the oil made."
   },
   "chargeType": {
     "millFee": "Mill fee",
@@ -977,6 +979,8 @@
     "estimateFromOlives": "estimate from olives not weighed yet",
     "estimateLater": "estimate after the first production",
     "moreInfo": "More information",
-    "details": "Details"
+    "details": "Details",
+    "oilNet": "Net olive oil",
+    "grossPlusEstimate": "{{made}} made + ≈\u00a0{{estimated}} estimated"
   }
 }
