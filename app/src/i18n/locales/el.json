@@ -281,8 +281,12 @@
     "perTree": "≈ {{kg}} κιλά ανά δέντρο",
     "saleLine": "{{kg}} κιλά πουλήθηκαν σε {{party}}",
     "netDelivered": "Καθαρό παραδοτέο ελαιόλαδο",
-    "allExtractions": "Όλες οι παραγωγές ({{count}})",
-    "fewerExtractions": "Λιγότερες"
+    "fruit": "Καρπός",
+    "parts": "Ενότητες της χρονιάς",
+    "day": "Ημέρα",
+    "mill": "Ελαιοτριβείο",
+    "fieldsTab": "Χωράφια",
+    "stockTab": "Απόθεμα"
   },
   "extraction": {
     "title": "Παραγωγή",

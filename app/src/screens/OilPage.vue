@@ -21,8 +21,7 @@ import {
 } from '../core/oil'
 import { formatLocale } from '../i18n'
 import AppIcon from '../ui/AppIcon.vue'
-import { canDo, chargeName, locationName, useFarm } from '../ui/farm'
-import PeekList from '../ui/PeekList.vue'
+import { canDo, locationName, useFarm } from '../ui/farm'
 import { oilPeriod } from '../ui/periods'
 import ShortfallModal from '../ui/ShortfallModal.vue'
 import StockMoveModal from '../ui/StockMoveModal.vue'
@@ -49,6 +48,13 @@ function yieldOf(olives: number, oil: number) {
 
 function pct(part: number, whole: number) {
   return `${fmt(chargeShare(part, whole) * 100)}%`
+}
+
+function shortDay(isoDate: string) {
+  return new Intl.DateTimeFormat(formatLocale.value, {
+    day: 'numeric',
+    month: 'short',
+  }).format(parseISODate(isoDate))
 }
 
 function day(isoDate: string) {
@@ -82,15 +88,6 @@ const extractions = computed(() =>
 const totals = computed(() =>
   seasonTotals(farm.value.extractions, season.value, startMonth.value),
 )
-const chargeRows = computed(() =>
-  farm.value.chargeTypes
-    .filter((chargeType) => totals.value.byCharge[chargeType.id])
-    .sort((left, right) => left.order - right.order)
-    .map((chargeType) => ({
-      name: chargeName(translate, chargeType),
-      kg: totals.value.byCharge[chargeType.id],
-    })),
-)
 function millName(id?: string) {
   return farm.value.mills.find((mill) => mill.id === id)?.name
 }
@@ -121,6 +118,26 @@ const perField = computed(() => {
     }))
     .sort((left, right) => right.oil - left.oil)
 })
+
+/* ---------- tabs (phone) ---------- */
+const tabs = computed(() => [
+  {
+    id: 'extractions' as const,
+    label: `${translate('oil.extractions')} ${extractions.value.length}`,
+  },
+  ...(perField.value.length
+    ? [
+        {
+          id: 'fields' as const,
+          label: `${translate('oil.fieldsTab')} ${perField.value.length}`,
+        },
+      ]
+    : []),
+  { id: 'stock' as const, label: translate('oil.stockTab') },
+])
+const activeTab = computed(() =>
+  tabs.value.some((tab) => tab.id === oilPeriod.tab) ? oilPeriod.tab : 'extractions',
+)
 
 /* ---------- stock ---------- */
 const locations = computed(() =>
@@ -258,6 +275,12 @@ async function removeMove(movement: StockMovement, confirmed = false) {
 
 /** Read-only for people who may only see the Oil page. */
 const canEditOil = computed(() => canDo(farm.value, 'oil', 'change'))
+
+function openExtraction(id: string) {
+  if (canEditOil.value) {
+    void router.push(`/oil/${id}`)
+  }
+}
 const canEditMoney = computed(() => canDo(farm.value, 'money', 'change'))
 
 async function removeAnyway() {
@@ -283,51 +306,79 @@ async function removeAnyway() {
       <YearPicker v-model="season" :years="seasons" :label="$t('oil.season')" />
     </div>
 
-    <!-- Season totals -->
-    <section v-if="totals.count" class="card oil-totals">
-      <h2>{{ $t('oil.total') }} · {{ seasonLabel(season) }}</h2>
-      <table class="kv">
-        <tbody>
-          <tr>
-            <th>{{ $t('oil.olives') }}</th>
-            <td>{{ fmt(totals.oliveKg, 0) }} {{ $t('common.kg') }}</td>
-          </tr>
-          <tr>
-            <th>{{ $t('oil.oil') }}</th>
-            <td>{{ fmt(totals.oilKg) }} {{ $t('common.kg') }}</td>
-          </tr>
-          <tr>
-            <th>{{ $t('oil.yield') }}</th>
-            <td>{{ yieldOf(totals.oliveKg, totals.oilKg) }}</td>
-          </tr>
-          <tr v-for="c in chargeRows" :key="c.name" class="sub">
-            <th>{{ c.name }}</th>
-            <td>{{ chargeKg(c.kg) }} {{ $t('common.kg') }} · {{ pct(c.kg, totals.oilKg) }}</td>
-          </tr>
-          <tr class="strong">
-            <th>{{ $t('oil.netDelivered') }}</th>
-            <td>{{ fmt(totals.netKg) }} {{ $t('common.kg') }}</td>
-          </tr>
-        </tbody>
-      </table>
+    <!-- Season summary -->
+    <section v-if="totals.count" class="card oil-summary">
+      <div class="oil-stats">
+        <div>
+          <span class="muted small">{{ $t('oil.oil') }}</span>
+          <strong>{{ fmt(totals.oilKg, 0) }}</strong>
+          <span class="muted small">{{ $t('common.kg') }}</span>
+        </div>
+        <div>
+          <span class="muted small">{{ $t('oil.fruit') }}</span>
+          <strong>{{ fmt(totals.oliveKg, 0) }}</strong>
+          <span class="muted small">{{ $t('common.kg') }}</span>
+        </div>
+        <div>
+          <span class="muted small">{{ $t('oil.yield') }}</span>
+          <strong>{{ yieldOf(totals.oliveKg, totals.oilKg) }}</strong>
+          <span class="muted small">{{ seasonLabel(season) }}</span>
+        </div>
+        <div class="oil-stat-net">
+          <span class="muted small">{{ $t('oil.net') }}</span>
+          <strong>{{ fmt(totals.netKg, 0) }}</strong>
+          <span class="muted small">{{ $t('common.kg') }}</span>
+        </div>
+      </div>
+      <p class="oil-summary-line small">
+        <span class="muted"
+          >{{ $t('oil.charges') }} {{ fmt(totals.chargesKg) }} {{ $t('common.kg') }} ({{
+            pct(totals.chargesKg, totals.oilKg)
+          }})</span
+        >
+        <span class="oil-summary-net">
+          ·
+          <strong
+            >{{ $t('oil.net') }} {{ fmt(totals.netKg) }} {{ $t('common.kg') }}</strong
+          ></span
+        >
+      </p>
     </section>
 
-    <!-- Extractions -->
-    <section class="card oil-productions">
-      <h2>{{ $t('oil.extractions') }}</h2>
-      <p v-if="!extractions.length" class="muted">{{ $t('oil.noExtractions') }}</p>
-      <PeekList
-        v-else
-        :count="extractions.length"
-        :more-label="$t('oil.allExtractions', { count: extractions.length })"
-        :less-label="$t('oil.fewerExtractions')"
+    <!-- On a phone one part at a time; on a computer all of them side by side. -->
+    <div class="oil-tabs" role="tablist" :aria-label="$t('oil.parts')">
+      <button
+        v-for="tab in tabs"
+        :id="`oil-tab-${tab.id}`"
+        :key="tab.id"
+        type="button"
+        role="tab"
+        :class="{ selected: activeTab === tab.id }"
+        :aria-selected="activeTab === tab.id"
+        :aria-controls="`oil-panel-${tab.id}`"
+        @click="oilPeriod.tab = tab.id"
       >
+        {{ tab.label }}
+      </button>
+    </div>
+
+    <!-- Extractions -->
+    <section
+      id="oil-panel-extractions"
+      class="card oil-productions"
+      :class="{ 'tab-hidden': activeTab !== 'extractions' }"
+      role="tabpanel"
+      aria-labelledby="oil-tab-extractions"
+    >
+      <h2 class="oil-panel-title">{{ $t('oil.extractions') }} · {{ extractions.length }}</h2>
+      <p v-if="!extractions.length" class="muted">{{ $t('oil.noExtractions') }}</p>
+      <ul v-if="extractions.length" class="list oil-x-cards">
         <li v-for="x in extractions" :key="x.id">
           <button
             type="button"
             class="x-card"
             :class="{ readonly: !canEditOil }"
-            @click="canEditOil && router.push(`/oil/${x.id}`)"
+            @click="openExtraction(x.id)"
           >
             <strong
               >{{ day(x.date)
@@ -336,8 +387,10 @@ async function removeAnyway() {
               ></strong
             >
             <span>
-              {{ fmt(x.oliveKg, 0) }} → {{ fmt(x.oilKg) }} {{ $t('common.kg') }} ·
-              {{ yieldOf(x.oliveKg, x.oilKg) }}
+              <span class="x-label">{{ $t('oil.fruit') }}</span> {{ fmt(x.oliveKg, 0) }} →
+              <span class="x-label">{{ $t('oil.oil') }}</span> {{ fmt(x.oilKg) }}
+              {{ $t('common.kg') }}
+              <span class="x-yield">· {{ yieldOf(x.oliveKg, x.oilKg) }}</span>
             </span>
             <small class="muted">
               <template v-if="x.charges.length"
@@ -352,30 +405,58 @@ async function removeAnyway() {
             </small>
           </button>
         </li>
-      </PeekList>
-    </section>
-
-    <!-- Oil per field -->
-    <section v-if="perField.length" class="card oil-fields">
-      <h2>{{ $t('oil.fieldsEstimate') }}</h2>
-      <table class="kv">
-        <tbody>
-          <tr v-for="f in perField" :key="f.field.id">
-            <th>{{ f.field.name }}</th>
-            <td>
-              ≈ {{ fmt(f.oil) }} {{ $t('common.kg') }}
-              <small v-if="f.perTree != null" class="muted"
-                ><br />{{ $t('oil.perTree', { kg: fmt(f.perTree, 2) }) }}</small
-              >
-            </td>
-          </tr>
-        </tbody>
-      </table>
+      </ul>
+      <div v-if="extractions.length" class="table-wrap oil-x-table">
+        <table class="grid">
+          <thead>
+            <tr>
+              <th>{{ $t('oil.day') }}</th>
+              <th>{{ $t('oil.mill') }}</th>
+              <th>{{ $t('oil.fruit') }}</th>
+              <th>{{ $t('oil.oil') }}</th>
+              <th>{{ $t('oil.yield') }}</th>
+              <th>{{ $t('oil.charges') }}</th>
+              <th>{{ $t('oil.net') }}</th>
+              <th>{{ $t('oil.acidity') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="x in extractions"
+              :key="x.id"
+              :class="{ clickable: canEditOil }"
+              @click="openExtraction(x.id)"
+            >
+              <th>
+                <RouterLink v-if="canEditOil" :to="`/oil/${x.id}`">{{
+                  shortDay(x.date)
+                }}</RouterLink>
+                <template v-else>{{ shortDay(x.date) }}</template>
+              </th>
+              <td class="muted">{{ millName(x.millId) ?? '–' }}</td>
+              <td>{{ fmt(x.oliveKg, 0) }}</td>
+              <td>
+                <strong>{{ fmt(x.oilKg) }}</strong>
+              </td>
+              <td>{{ yieldOf(x.oliveKg, x.oilKg) }}</td>
+              <td class="muted">{{ x.charges.length ? chargeKg(chargesKg(x)) : '–' }}</td>
+              <td>{{ fmt(netOil(x)) }}</td>
+              <td class="muted">{{ x.acidity == null ? '–' : fmt(x.acidity, 2) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <!-- Stock -->
-    <section class="card oil-stock">
-      <h2>{{ $t('oil.stock') }}</h2>
+    <section
+      id="oil-panel-stock"
+      class="card oil-stock"
+      :class="{ 'tab-hidden': activeTab !== 'stock' }"
+      role="tabpanel"
+      aria-labelledby="oil-tab-stock"
+    >
+      <h2 class="oil-panel-title">{{ $t('oil.stock') }}</h2>
       <p v-if="!stockRows.length" class="muted">{{ $t('oil.noStock') }}</p>
       <div v-else class="table-wrap">
         <table class="grid">
@@ -463,6 +544,32 @@ async function removeAnyway() {
           </li>
         </ul>
       </template>
+    </section>
+
+    <!-- Oil per field -->
+    <section
+      v-if="perField.length"
+      id="oil-panel-fields"
+      class="card oil-fields"
+      :class="{ 'tab-hidden': activeTab !== 'fields' }"
+      role="tabpanel"
+      aria-labelledby="oil-tab-fields"
+    >
+      <h2 class="oil-panel-title">{{ $t('oil.fieldsEstimate') }}</h2>
+      <ul class="field-shares">
+        <li v-for="f in perField" :key="f.field.id">
+          <div class="row-between">
+            <span>{{ f.field.name }}</span>
+            <strong>≈ {{ fmt(f.oil) }} {{ $t('common.kg') }}</strong>
+          </div>
+          <div class="field-share-track" aria-hidden="true">
+            <span :style="{ width: `${(f.oil / perField[0].oil) * 100}%` }"></span>
+          </div>
+          <small v-if="f.perTree != null" class="muted">{{
+            $t('oil.perTree', { kg: fmt(f.perTree, 2) })
+          }}</small>
+        </li>
+      </ul>
     </section>
 
     <StockMoveModal v-if="moveKind" :kind="moveKind" :stock="stock" @close="moveKind = null" />
