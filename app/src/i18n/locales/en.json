@@ -130,7 +130,8 @@
     "allFieldsCount": "{{count}} fields",
     "clearTrees": "Clear trees",
     "treesLeft_one": "{{left}} of {{total}} trees remaining",
-    "treesLeft_other": "{{left}} of {{total}} trees remaining"
+    "treesLeft_other": "{{left}} of {{total}} trees remaining",
+    "treesFilled": "As the field is finished, all the trees left were filled in: {{count}} instead of {{before}}. If some were not harvested, lower the number."
   },
   "inputKind": {
     "harvest": "Trees and collection units",

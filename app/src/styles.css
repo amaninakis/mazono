@@ -1104,3 +1104,11 @@ fieldset.plain:disabled .btn, fieldset.plain:disabled .input { opacity: 0.7; }
   .page.home > .home-week { display: none; }
   .page.home > .home-month { display: block; grid-column: 2; grid-row: 2 / span 20; }
 }
+
+/* Task form: the note after "field finished" filled in the trees left, with Undo. */
+.trees-filled { display: flex; gap: 8px; align-items: flex-start; margin: 12px 0 0; padding: 12px; border-radius: 12px;
+  line-height: 1.35; background: color-mix(in srgb, var(--grow) 12%, var(--card));
+  border: 1px solid color-mix(in srgb, var(--grow) 35%, var(--card)); }
+.trees-filled .app-icon { flex: none; color: var(--grow); margin-top: 1px; }
+.link-btn { border: 0; background: none; padding: 10px 4px; margin: -10px 0 -10px 2px; color: var(--accent); font: inherit; font-weight: 600;
+  text-decoration: underline; cursor: pointer; min-height: 0; }

@@ -206,7 +206,7 @@ Opened from the raised **+** in the middle of the phone's bottom bar ("Κατα�
 | quantity | Fertilizer | product (autocomplete), amount, unit (kg / bags / L), optional trees |
 | done | Weed whacking | only "field finished" |
 
-The trees counter cannot go above the trees left in the field. Reaching the last tree switches "field finished" on automatically (and off again if the number goes back down, unless the user set the switch by hand).
+The trees counter cannot go above the trees left in the field. Reaching the last tree switches "field finished" on automatically (and off again if the number goes back down, unless the user set the switch by hand). The other way round, in a harvest: ticking "field finished" by hand fills in all the trees still left when fewer were entered (usually the day's average, not counted), with a note under the trees saying what it was and an Undo (`treesToFinish`); unticking puts the number back, and lowering it is how skipped trees are recorded. The "field finished" switch sits right under the trees, before the quantities.
 
 Units have a name ("1 τσουβάλι"); the plural for amounts above one ("8,5 τσουβάλια") is made from it, so nobody is asked for it (`pluralOf` in `core/units.ts`): Greek names follow the endings of Greek nouns and adjectives word by word up to a joining word ("Μισό τσουβάλι" → "Μισά τσουβάλια", "Κάσα με λαβές" → "Κάσες με λαβές"), names in Latin letters get an English plural on the last word. A plural saved with an older unit is kept until the unit is renamed. A unit no work or pressing uses can be deleted (with undo); a used one can only be archived.
 
