@@ -1,6 +1,6 @@
 import type { TaskEntry } from './types'
 import { describe, expect, it } from 'vitest'
-import { averageTreesPerDay } from './progress'
+import { averageTreesPerDay, treesToFinish } from './progress'
 
 function day(
   id: string,
@@ -55,5 +55,23 @@ describe('averageTreesPerDay', () => {
 
   it('is 0 with nothing to go on', () => {
     expect(averageTreesPerDay({ entries: [], taskTypeIds: ['h'], date: '2026-11-18' })).toBe(0)
+  })
+})
+
+describe('treesToFinish', () => {
+  it('fills in all the trees left when a harvest day finishes its field', () => {
+    expect(treesToFinish({ kind: 'harvest', trees: 13, remaining: 22 })).toBe(22)
+    expect(treesToFinish({ kind: 'harvest', trees: null, remaining: 9 })).toBe(9)
+  })
+
+  it('changes nothing when the trees already add up, or there is nothing to go by', () => {
+    expect(treesToFinish({ kind: 'harvest', trees: 22, remaining: 22 })).toBeUndefined()
+    expect(treesToFinish({ kind: 'harvest', trees: 5, remaining: 0 })).toBeUndefined()
+    expect(treesToFinish({ kind: 'harvest', trees: 5, remaining: null })).toBeUndefined()
+  })
+
+  it('only for the harvest', () => {
+    expect(treesToFinish({ kind: 'trees', trees: 13, remaining: 22 })).toBeUndefined()
+    expect(treesToFinish({ kind: 'done', trees: null, remaining: 22 })).toBeUndefined()
   })
 })

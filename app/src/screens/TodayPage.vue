@@ -18,6 +18,7 @@ import {
   harvestYields,
   perTree,
   sortForPicker,
+  treesToFinish,
 } from '../core/progress'
 import { unitLabel } from '../core/units'
 import { formatLocale } from '../i18n'
@@ -308,10 +309,46 @@ async function restoreValues(values: FormValues) {
   }
 }
 
+/**
+ * Ticking "field finished" by hand in a harvest fills in all the trees still left in the
+ * field, since that is what usually happened (the number may have come from the daily
+ * average). `filledFrom` keeps what it was, for the note under the trees and its Undo;
+ * unticking puts it back, and changing the trees again makes the note go.
+ */
+const filledFrom = ref<number | null>()
+
 function setFinished(value: boolean) {
   finished.value = value
   autoFinished = false
+  const fill = value
+    ? treesToFinish({
+        kind: kind.value,
+        trees: trees.value,
+        remaining: current.value?.remaining,
+      })
+    : undefined
+  if (fill !== undefined) {
+    filledFrom.value = trees.value
+    trees.value = fill
+  } else if (!value && filledFrom.value !== undefined) {
+    undoFill()
+  }
 }
+
+function undoFill() {
+  const before = filledFrom.value
+  filledFrom.value = undefined
+  trees.value = before ?? null
+}
+
+watch(trees, (value) => {
+  if (filledFrom.value !== undefined && value !== current.value?.remaining) {
+    filledFrom.value = undefined
+  }
+})
+watch([fieldId, typeId, date], () => {
+  filledFrom.value = undefined
+})
 
 const leftAfter = computed(() =>
   current.value?.remaining != null
@@ -375,6 +412,7 @@ function addUnitRow() {
 
 function resetForNext() {
   autoFinished = false
+  filledFrom.value = undefined
   treesFollowField = true
   lastAutoTrees = null
   trees.value = null
@@ -618,6 +656,25 @@ const canEditSettings = computed(() => canDo(farm.value, 'settings', 'change'))
         <p v-if="leftAfter != null && kind !== 'quantity'" class="hint">
           {{ $t('today.leftAfter', { left: leftAfter, field: current!.field.name }) }}
         </p>
+        <p v-if="filledFrom !== undefined" class="trees-filled" role="status">
+          <AppIcon name="info" :size="20" />
+          <span>
+            {{ $t('today.treesFilled', { count: trees ?? 0, before: filledFrom ?? 0 }) }}
+            <button type="button" class="link-btn" @click="undoFill">
+              {{ $t('common.undo') }}
+            </button>
+          </span>
+        </p>
+      </section>
+
+      <!-- Right under the trees: ticking it fills in the trees left (setFinished) -->
+      <section class="card">
+        <ToggleSwitch
+          :model-value="finished"
+          :label="$t('today.fieldFinished')"
+          :help="kind === 'done' ? undefined : $t('today.fieldFinishedHelp')"
+          @update:model-value="setFinished"
+        />
       </section>
 
       <section v-if="kind === 'harvest'" class="card">
@@ -682,12 +739,6 @@ const canEditSettings = computed(() => canDo(farm.value, 'settings', 'change'))
       </section>
 
       <section class="card">
-        <ToggleSwitch
-          :model-value="finished"
-          :label="$t('today.fieldFinished')"
-          :help="kind === 'done' ? undefined : $t('today.fieldFinishedHelp')"
-          @update:model-value="setFinished"
-        />
         <div v-if="farm.settings.labourEnabled" class="two-col">
           <div>
             <span class="label">{{ $t('today.workers') }}</span>

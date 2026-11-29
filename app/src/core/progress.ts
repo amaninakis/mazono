@@ -1,4 +1,4 @@
-import type { Field, ISODate, TaskEntry, TaskType, UnitAmount } from './types'
+import type { Field, InputKind, ISODate, TaskEntry, TaskType, UnitAmount } from './types'
 import { seasonOf } from './dates'
 
 function live<T extends { deletedAt?: number }>(rows: T[]) {
@@ -262,4 +262,22 @@ export function parseDecimal(input: string): number | null {
   const value = Number(cleaned)
 
   return Number.isFinite(value) ? value : null
+}
+
+/**
+ * The trees to put in when a harvest day marks its field finished by hand: all the trees still
+ * left, when fewer were entered (usually the day's average filled in, not counted). Undefined
+ * when nothing should change: not a harvest, no tree count for the field, or nothing missing.
+ */
+export function treesToFinish(input: {
+  kind: InputKind
+  trees: number | null
+  remaining: number | null | undefined
+}): number | undefined {
+  const { kind, trees, remaining } = input
+  if (kind !== 'harvest' || remaining == null || remaining <= 0 || (trees ?? 0) >= remaining) {
+    return undefined
+  }
+
+  return remaining
 }
