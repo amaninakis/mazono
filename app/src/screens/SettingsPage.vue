@@ -803,6 +803,13 @@ watch(
       </section>
 
       <section v-if="section === 'oil'" id="oil" class="card">
+        <ToggleSwitch
+          :model-value="settings.homeOilNet === true"
+          :label="$t('settings.homeOilNet')"
+          :help="$t('settings.homeOilNetHelp')"
+          @update:model-value="(v) => repo.updateSettings({ homeOilNet: v })"
+        />
+
         <span class="label">{{ $t('settings.mills') }}</span>
         <ul class="list">
           <li

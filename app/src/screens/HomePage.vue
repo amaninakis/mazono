@@ -16,6 +16,7 @@ import {
   greetingName,
   greetingTime,
   homeFocus,
+  homeOil,
   latestActivity,
   nextHarvest,
   oilInStock,
@@ -283,16 +284,21 @@ const olivesLine = computed(() => {
     note: translate('home.notWeighed'),
   }
 })
+const oilNet = computed(() => farm.value.settings.homeOilNet === true)
 const oilLine = computed(() => {
-  const { netMadeKg, expectedNetKg } = oil.value
-  if (expectedNetKg > 0) {
+  const { madeKg, expectedKg, totalKg } = homeOil({
+    estimate: oil.value,
+    total: summary.value,
+    net: oilNet.value,
+  })
+  if (expectedKg > 0) {
     return {
-      value: `≈\u00A0${kgText(netMadeKg + expectedNetKg)}`,
+      value: `≈\u00A0${kgText(madeKg + expectedKg)}`,
       note:
-        netMadeKg > 0
-          ? translate('home.madePlusEstimate', {
-              made: kgText(netMadeKg),
-              estimated: kgText(expectedNetKg),
+        madeKg > 0
+          ? translate(oilNet.value ? 'home.madePlusEstimate' : 'home.grossPlusEstimate', {
+              made: kgText(madeKg),
+              estimated: kgText(expectedKg),
             })
           : translate('home.estimateFromOlives'),
     }
@@ -300,11 +306,11 @@ const oilLine = computed(() => {
 
   if (oil.value.missing.includes('yield')) {
     // Olives are waiting, but without any production yet there is no yield to go by.
-    return { value: kgText(summary.value.netOilKg), note: translate('home.estimateLater') }
+    return { value: kgText(totalKg), note: translate('home.estimateLater') }
   }
 
   return {
-    value: kgText(summary.value.netOilKg),
+    value: kgText(totalKg),
     note:
       summary.value.oliveKg > 0
         ? translate('home.yield', {
@@ -605,7 +611,7 @@ function millName(id: string | undefined) {
           <span class="muted small">{{ olivesLine.note }}</span>
         </RouterLink>
         <RouterLink to="/oil" class="card home-tile">
-          <span class="muted small">{{ $t('home.oil') }}</span>
+          <span class="muted small">{{ oilNet ? $t('home.oilNet') : $t('home.oil') }}</span>
           <span class="home-figure">{{ oilLine.value }} <small>kg</small></span>
           <span class="muted small">{{ oilLine.note }}</span>
         </RouterLink>

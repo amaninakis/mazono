@@ -252,3 +252,25 @@ export function greetingName(username: string | undefined): string | undefined {
 
   return username.charAt(0).toLocaleUpperCase() + username.slice(1)
 }
+
+/**
+ * The olive oil the home page shows: all the oil the mill made (gross, the default) or what
+ * is left after the mill's charges (net), chosen in Settings.
+ */
+export function homeOil(input: {
+  estimate: { madeKg: number; netMadeKg: number; expectedKg: number; expectedNetKg: number }
+  /** Every production this year, also those without the olives' weight. */
+  total: { oilKg: number; netOilKg: number }
+  net: boolean
+}): { madeKg: number; expectedKg: number; totalKg: number } {
+  const { estimate, total, net } = input
+  if (net) {
+    return {
+      madeKg: estimate.netMadeKg,
+      expectedKg: estimate.expectedNetKg,
+      totalKg: total.netOilKg,
+    }
+  }
+
+  return { madeKg: estimate.madeKg, expectedKg: estimate.expectedKg, totalKg: total.oilKg }
+}
