@@ -280,7 +280,9 @@
     "fieldsEstimate": "Ελαιόλαδο ανά χωράφι (≈)",
     "perTree": "≈ {{kg}} κιλά ανά δέντρο",
     "saleLine": "{{kg}} κιλά πουλήθηκαν σε {{party}}",
-    "netDelivered": "Καθαρό παραδοτέο ελαιόλαδο"
+    "netDelivered": "Καθαρό παραδοτέο ελαιόλαδο",
+    "allExtractions": "Όλες οι παραγωγές ({{count}})",
+    "fewerExtractions": "Λιγότερες"
   },
   "extraction": {
     "title": "Παραγωγή",

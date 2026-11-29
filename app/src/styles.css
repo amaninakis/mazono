@@ -1112,3 +1112,16 @@ fieldset.plain:disabled .btn, fieldset.plain:disabled .input { opacity: 0.7; }
 .trees-filled .app-icon { flex: none; color: var(--grow); margin-top: 1px; }
 .link-btn { border: 0; background: none; padding: 10px 4px; margin: -10px 0 -10px 2px; color: var(--accent); font: inherit; font-weight: 600;
   text-decoration: underline; cursor: pointer; min-height: 0; }
+
+/* A long list (the oil page's extractions) shows three entries and half of the fourth,
+   which fades out like the sideways rows, until the end is reached. The link under it
+   shows every entry; it sits outside the fade. */
+.peek-list { margin-bottom: 0; }
+.peek-list.peeking { overflow-y: auto; }
+.peek-list.peeking::-webkit-scrollbar { display: none; }
+.peek-list.more-below {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 64px), transparent calc(100% - 4px));
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 64px), transparent calc(100% - 4px));
+}
+.peek-toggle { display: flex; align-items: center; gap: 4px; margin: 4px auto -8px; min-height: var(--tap); padding: 0 8px;
+  font-weight: 500; text-decoration: none; }

@@ -280,7 +280,9 @@
     "fieldsEstimate": "Olive oil per field (≈)",
     "perTree": "≈ {{kg}} kg per tree",
     "saleLine": "{{kg}} kg sold to {{party}}",
-    "netDelivered": "Net delivered olive oil"
+    "netDelivered": "Net delivered olive oil",
+    "allExtractions": "All extractions ({{count}})",
+    "fewerExtractions": "Show fewer"
   },
   "extraction": {
     "title": "Mill extraction",
