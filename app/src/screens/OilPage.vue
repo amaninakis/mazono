@@ -22,6 +22,7 @@ import {
 import { formatLocale } from '../i18n'
 import AppIcon from '../ui/AppIcon.vue'
 import { canDo, locationName, useFarm } from '../ui/farm'
+import OilDrop from '../ui/OilDrop.vue'
 import { oilPeriod } from '../ui/periods'
 import ShortfallModal from '../ui/ShortfallModal.vue'
 import StockMoveModal from '../ui/StockMoveModal.vue'
@@ -504,13 +505,21 @@ async function removeAnyway() {
         </ul>
         <p class="small">{{ $t('shortfall.fix') }}</p>
       </div>
-      <div v-if="stockRows.length && canEditOil" class="actions wrap">
-        <button type="button" class="btn small" @click="moveKind = 'transfer'">
+      <div v-if="stockRows.length && (canEditOil || canEditMoney)" class="actions wrap">
+        <button
+          v-if="canEditOil"
+          type="button"
+          class="btn small"
+          @click="moveKind = 'transfer'"
+        >
           <AppIcon name="transfer" :size="18" /> {{ $t('oil.transfer') }}
         </button>
-        <button type="button" class="btn small" @click="moveKind = 'ownUse'">
+        <button v-if="canEditOil" type="button" class="btn small" @click="moveKind = 'ownUse'">
           {{ $t('oil.ownUse') }}
         </button>
+        <RouterLink v-if="canEditMoney" to="/money/new/sale" class="btn small">
+          <OilDrop /> {{ $t('money.addSale') }}
+        </RouterLink>
       </div>
       <template v-if="movements.length">
         <span class="label">{{ $t('oil.movements') }}</span>
