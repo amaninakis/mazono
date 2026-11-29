@@ -1,15 +1,16 @@
 <script setup lang="ts">
+import type { MoneyShown, Period } from '../core/money'
 import type { Transaction, TransactionKind } from '../core/types'
 import { useTranslation } from 'i18next-vue'
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { byNewest, parseISODate, todayISO } from '../core/dates'
 import { formatMoney, formatNumber } from '../core/format'
 import {
+  categoryBars,
   inPeriod,
   lastSalePrice,
   moneyTotals,
-  type Period,
   stockForValue,
   taxEstimate,
 } from '../core/money'
@@ -115,17 +116,59 @@ function categoryRows(kind: 'expense' | 'income') {
 const expenseRows = computed(() => categoryRows('expense'))
 const incomeRows = computed(() => categoryRows('income'))
 
-/* ---------- list ---------- */
-const filter = ref<TransactionKind | 'all'>('all')
-const list = computed(() =>
-  farm.value.transactions
-    .filter(
-      (x) =>
-        inPeriod(x.date, period.value, startMonth.value) &&
-        (filter.value === 'all' || x.kind === filter.value),
-    )
-    .sort(byNewest),
+/* ---------- what is shown: all, income or expenses ---------- */
+const shown = computed<MoneyShown>({
+  get: () => moneyPeriod.shown,
+  set: (value) => (moneyPeriod.shown = value),
+})
+const yearEntries = computed(() =>
+  farm.value.transactions.filter((x) => inPeriod(x.date, period.value, startMonth.value)),
 )
+function isShown(kind: TransactionKind) {
+  if (shown.value === 'all') {
+    return true
+  }
+
+  return shown.value === 'expense' ? kind === 'expense' : kind !== 'expense'
+}
+const tabs = computed(() =>
+  (['all', 'income', 'expense'] as const).map((id) => ({
+    id,
+    label: translate(
+      { all: 'money.all', income: 'money.income', expense: 'money.expenses' }[id],
+    ),
+    count: yearEntries.value.filter(
+      (x) => id === 'all' || (id === 'expense' ? x.kind === 'expense' : x.kind !== 'expense'),
+    ).length,
+  })),
+)
+const bars = computed(() =>
+  categoryBars({
+    income: [
+      { key: 'sales', name: translate('money.sales'), amount: totals.value.sales },
+      ...incomeRows.value.map((row) => ({ key: row.name, ...row })),
+    ],
+    expenses: expenseRows.value.map((row) => ({ key: row.name, ...row })),
+    shown: shown.value,
+  }),
+)
+const barsTitle = computed(() =>
+  translate(
+    { all: 'money.barsAll', income: 'money.barsIncome', expense: 'money.barsExpense' }[
+      shown.value
+    ],
+  ),
+)
+function percent(share: number) {
+  return `${formatNumber(share * 100, formatLocale.value, 0)}%`
+}
+
+function signed(value: number) {
+  return `${value < 0 ? '−' : '+'} ${eur(Math.abs(value))}`
+}
+
+/* ---------- list ---------- */
+const list = computed(() => yearEntries.value.filter((x) => isShown(x.kind)).sort(byNewest))
 const tracked = computed(() =>
   trackedVintages(farm.value.extractions, farm.value.settings.seasonStartMonth),
 )
@@ -177,69 +220,60 @@ const canEditSettings = computed(() => canDo(farm.value, 'settings', 'change'))
       </button>
     </div>
 
-    <section class="card">
-      <h2>{{ period.year }}</h2>
-      <table class="kv">
-        <tbody>
-          <tr>
-            <th>
-              {{ $t('money.sales') }}
-              <small v-if="totals.salesKg" class="muted block-line">
-                {{ $t('money.soldKg', { kg: kgFmt(totals.salesKg) }) }} ·
-                {{ $t('money.averagePrice', { price: eur(totals.averagePrice ?? 0) }) }}
-                <template v-if="totals.salesFees">
-                  · {{ $t('money.feeLine', { fee: eur(totals.salesFees) }) }}</template
-                >
-              </small>
-            </th>
-            <td>{{ eur(totals.sales) }}</td>
-          </tr>
-          <tr>
-            <th>{{ $t('money.otherIncome') }}</th>
-            <td>{{ eur(totals.otherIncome) }}</td>
-          </tr>
-          <tr class="strong">
-            <th>{{ $t('money.income') }}</th>
-            <td>{{ eur(totals.income) }}</td>
-          </tr>
-          <tr class="strong">
-            <th>{{ $t('money.expenses') }}</th>
-            <td>− {{ eur(totals.expenses) }}</td>
-          </tr>
-          <tr class="strong net" :class="[totals.net < 0 ? 'neg' : 'pos']">
-            <th>{{ $t('money.net') }}</th>
-            <td>{{ eur(totals.net) }}</td>
-          </tr>
-          <template v-if="farm.settings.taxPercent">
-            <tr class="sub">
-              <th>
-                {{
-                  $t('money.tax', {
-                    percent: formatNumber(farm.settings.taxPercent, formatLocale, 1),
-                  })
-                }}
-                <small v-if="totals.taxableNet !== totals.net" class="muted block-line">{{
-                  $t('money.taxBase', { amount: eur(totals.taxableNet) })
-                }}</small>
-              </th>
-              <td>− {{ eur(tax) }}</td>
-            </tr>
-            <tr class="strong">
-              <th>{{ $t('money.afterTax') }}</th>
-              <td>{{ eur(totals.net - tax) }}</td>
-            </tr>
-          </template>
-          <tr v-if="anyStock && lastPrice">
-            <th>
-              {{ $t('money.stockValue') }}
-              <small class="muted block-line">{{
-                $t('money.stockValueLine', { kg: kgFmt(stockKg), price: eur(lastPrice) })
-              }}</small>
-            </th>
-            <td>≈ {{ eur(stockKg * lastPrice) }}</td>
-          </tr>
-        </tbody>
-      </table>
+    <section class="card money-summary">
+      <span class="muted small">{{ $t('money.netOfYear', { year: period.year }) }}</span>
+      <strong class="money-net" :class="totals.net < 0 ? 'neg' : 'pos'">{{
+        signed(totals.net)
+      }}</strong>
+      <div v-if="totals.income || totals.expenses" class="money-split" aria-hidden="true">
+        <span class="in" :style="{ flexGrow: totals.income }"></span>
+        <span class="out" :style="{ flexGrow: totals.expenses }"></span>
+      </div>
+      <div class="money-split-legend">
+        <div>
+          <span class="swatch in" aria-hidden="true"></span> {{ $t('money.income') }}
+          <strong>{{ eur(totals.income) }}</strong>
+        </div>
+        <div>
+          <span class="swatch out" aria-hidden="true"></span> {{ $t('money.expenses') }}
+          <strong>{{ eur(totals.expenses) }}</strong>
+        </div>
+      </div>
+      <div
+        v-if="farm.settings.taxPercent || (anyStock && lastPrice)"
+        class="money-summary-lines small"
+      >
+        <template v-if="farm.settings.taxPercent">
+          <span class="row-between">
+            <span class="muted">{{
+              $t('money.afterTaxPercent', {
+                percent: formatNumber(farm.settings.taxPercent, formatLocale, 1),
+              })
+            }}</span>
+            <strong>{{ eur(totals.net - tax) }}</strong>
+          </span>
+          <span class="muted"
+            >{{
+              $t('money.tax', {
+                percent: formatNumber(farm.settings.taxPercent, formatLocale, 1),
+              })
+            }}
+            − {{ eur(tax)
+            }}<template v-if="totals.taxableNet !== totals.net">
+              · {{ $t('money.taxBase', { amount: eur(totals.taxableNet) }) }}</template
+            ></span
+          >
+        </template>
+        <template v-if="anyStock && lastPrice">
+          <span class="row-between">
+            <span class="muted">{{ $t('money.stockValue') }}</span>
+            <strong>≈ {{ eur(stockKg * lastPrice) }}</strong>
+          </span>
+          <span class="muted">{{
+            $t('money.stockValueLine', { kg: kgFmt(stockKg), price: eur(lastPrice) })
+          }}</span>
+        </template>
+      </div>
       <div
         v-if="anyStock && lastPrice && valueLocations.length > 1 && canEditSettings"
         class="value-places"
@@ -261,50 +295,49 @@ const canEditSettings = computed(() => canDo(farm.value, 'settings', 'change'))
       </div>
     </section>
 
-    <section v-if="expenseRows.length" class="card">
-      <h2>{{ $t('money.byCategory') }}</h2>
-      <table class="kv">
-        <tbody>
-          <tr v-for="r in expenseRows" :key="r.name">
-            <th>{{ r.name }}</th>
-            <td>{{ eur(r.amount) }}</td>
-          </tr>
-        </tbody>
-      </table>
-    </section>
-    <section v-if="incomeRows.length" class="card">
-      <h2>{{ $t('money.incomeByCategory') }}</h2>
-      <table class="kv">
-        <tbody>
-          <tr v-for="r in incomeRows" :key="r.name">
-            <th>{{ r.name }}</th>
-            <td>{{ eur(r.amount) }}</td>
-          </tr>
-        </tbody>
-      </table>
+    <div class="money-tabs part-tabs" role="tablist" :aria-label="$t('money.kindOfEntry')">
+      <button
+        v-for="tab in tabs"
+        :key="tab.id"
+        type="button"
+        role="tab"
+        :class="{ selected: shown === tab.id }"
+        :aria-selected="shown === tab.id"
+        @click="shown = tab.id"
+      >
+        {{ tab.label }} {{ tab.count }}
+      </button>
+    </div>
+
+    <section v-if="bars.length" class="card money-bars">
+      <h2>{{ barsTitle }}</h2>
+      <ul class="category-bars">
+        <li v-for="bar in bars" :key="`${bar.kind}-${bar.key}`" :class="bar.kind">
+          <div class="row-between">
+            <span>{{ bar.name }}</span>
+            <span
+              ><strong
+                >{{ shown === 'all' ? (bar.kind === 'income' ? '+ ' : '− ') : ''
+                }}{{ eur(bar.amount) }}</strong
+              >
+              <small class="muted">{{ percent(bar.share) }}</small></span
+            >
+          </div>
+          <div class="category-bar-track" aria-hidden="true">
+            <span :style="{ width: `${bar.length * 100}%` }"></span>
+          </div>
+          <small v-if="bar.key === 'sales' && totals.salesKg" class="muted">
+            {{ $t('money.soldKg', { kg: kgFmt(totals.salesKg) }) }} ·
+            {{ $t('money.averagePrice', { price: eur(totals.averagePrice ?? 0) }) }}
+            <template v-if="totals.salesFees">
+              · {{ $t('money.feeLine', { fee: eur(totals.salesFees) }) }}</template
+            >
+          </small>
+        </li>
+      </ul>
     </section>
 
     <section class="card money-list">
-      <div class="chips tight filter-chips">
-        <button
-          v-for="f in ['all', 'expense', 'sale', 'income'] as const"
-          :key="f"
-          type="button"
-          class="chip"
-          :class="[{ selected: filter === f }]"
-          @click="filter = f"
-        >
-          {{
-            f === 'all'
-              ? $t('money.all')
-              : f === 'expense'
-                ? $t('money.expenses')
-                : f === 'sale'
-                  ? $t('money.sales')
-                  : $t('money.otherIncome')
-          }}
-        </button>
-      </div>
       <p v-if="!list.length" class="muted">{{ $t('money.noTransactions') }}</p>
       <ul v-else class="list tx-list">
         <li v-for="x in list" :key="x.id">

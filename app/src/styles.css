@@ -12,6 +12,7 @@
   --accent-soft: #f3ecf1;
   --on-accent: #f6f1e7;
   --grow: #5f7230;
+  --spend: #8a6a80; /* expenses in charts, beside grow for income */
   --hill: #dce5c4;
   --danger: #b3261e;
   --radius: 14px;
@@ -36,6 +37,7 @@
     --accent: #c2cb55;
     --accent-2: #d6dc8c;
     --accent-soft: #2c2230;
+    --spend: #a88b9f;
     --on-accent: #2a1a26;
     --grow: #a9bd63;
     --hill: #25301c;
@@ -923,6 +925,8 @@ fieldset.plain:disabled .btn, fieldset.plain:disabled .input { opacity: 0.7; }
   }
   .page.money > *, .page.oil > *, .page.journal > * { grid-column: 1 / -1; }
   .page.money > .card { grid-column: 1; }
+  .page.money > .money-tabs { grid-column: 2; }
+  .page.money > .money-summary { grid-row: span 2; }
   .page.money > .money-list { grid-column: 2; grid-row: span 20; }
   .page.journal > .calendar { grid-column: 1; grid-row: span 20; }
   .page.journal > .calendar ~ * { grid-column: 2; }
@@ -1119,15 +1123,15 @@ fieldset.plain:disabled .btn, fieldset.plain:disabled .input { opacity: 0.7; }
 .oil-stats strong { font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 .oil-stats > .oil-stat-net { display: none; }
 .oil-summary-line { margin: 10px 0 0; padding-top: 10px; border-top: 1px solid var(--line); }
-.oil-tabs {
+.oil-tabs, .part-tabs {
   display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; padding: 4px;
   margin-bottom: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 999px;
 }
-.oil-tabs button {
+.oil-tabs button, .part-tabs button {
   min-height: 44px; border: 0; border-radius: 999px; background: none; color: var(--ink);
   font: inherit; font-size: 0.92rem; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.oil-tabs button.selected { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.oil-tabs button.selected, .part-tabs button.selected { background: var(--accent); color: var(--on-accent); font-weight: 600; }
 .page.oil > .tab-hidden { display: none; }
 .oil-panel-title, .oil-x-table { display: none; }
 .x-card .x-label { font-size: 0.85rem; color: var(--muted); }
@@ -1152,3 +1156,25 @@ fieldset.plain:disabled .btn, fieldset.plain:disabled .input { opacity: 0.7; }
   .page.oil .oil-bar .btn { flex: 0 1 auto; padding: 0 28px; }
   .oil-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+/* Money page: the year's result first, then what is shown (all, income, expenses) picks
+   both the category bars and the list. Income is green, expenses plum. */
+.money-summary { display: flex; flex-direction: column; }
+.money-net { font-size: 2rem; font-weight: 600; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.money-net.pos { color: var(--grow); }
+.money-net.neg { color: var(--danger); }
+.money-split { display: flex; gap: 2px; height: 10px; border-radius: 5px; overflow: hidden; margin: 12px 0 8px; }
+.money-split .in { background: var(--grow); }
+.money-split .out { background: var(--spend); }
+.money-split-legend { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.money-split-legend > div { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; }
+.money-split-legend strong { flex-basis: 100%; font-size: 1.1rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
+.swatch.in { background: var(--grow); }
+.swatch.out { background: var(--spend); }
+.money-summary-lines { display: flex; flex-direction: column; gap: 4px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.category-bars { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.category-bar-track { height: 6px; border-radius: 3px; background: var(--line); margin-top: 5px; overflow: hidden; }
+.category-bar-track span { display: block; height: 100%; border-radius: 3px; background: var(--spend); }
+.category-bars .income .category-bar-track span { background: var(--grow); }
+.category-bars .row-between small { margin-left: 6px; }

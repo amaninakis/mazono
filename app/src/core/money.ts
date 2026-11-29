@@ -255,3 +255,44 @@ export function stockForValue(
 
   return kg
 }
+
+/** What the Money page shows: every entry, only income (sales too) or only expenses. */
+export type MoneyShown = 'all' | 'income' | 'expense'
+
+export interface CategoryBar {
+  key: string
+  name: string
+  amount: number
+  kind: 'income' | 'expense'
+  /** Part of all the income, or of all the expenses, from 0 to 1. */
+  share: number
+  /** Length of the bar, from 0 to 1: the largest bar shown is full. */
+  length: number
+}
+
+/**
+ * The bars of "where the money came from and went": income first, then expenses, each
+ * largest first. Shown together, all bars use one scale, so a small cost looks small
+ * beside the oil sales.
+ */
+export function categoryBars(input: {
+  income: { key: string; name: string; amount: number }[]
+  expenses: { key: string; name: string; amount: number }[]
+  shown: MoneyShown
+}): CategoryBar[] {
+  function rows(list: typeof input.income, kind: CategoryBar['kind']) {
+    const total = list.reduce((sum, row) => sum + row.amount, 0)
+
+    return list
+      .filter((row) => row.amount > 0)
+      .sort((left, right) => right.amount - left.amount)
+      .map((row) => ({ ...row, kind, share: total ? row.amount / total : 0, length: 0 }))
+  }
+  const bars = [
+    ...(input.shown === 'expense' ? [] : rows(input.income, 'income')),
+    ...(input.shown === 'income' ? [] : rows(input.expenses, 'expense')),
+  ]
+  const largest = Math.max(0, ...bars.map((bar) => bar.amount))
+
+  return bars.map((bar) => ({ ...bar, length: largest ? bar.amount / largest : 0 }))
+}

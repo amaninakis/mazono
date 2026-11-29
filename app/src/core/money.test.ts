@@ -1,6 +1,7 @@
 import type { Extraction, Transaction } from './types'
 import { describe, expect, it } from 'vitest'
 import {
+  categoryBars,
   categoryForParty,
   defaultSaleSource,
   feeForBuyer,
@@ -329,5 +330,45 @@ describe('tax estimate choice', () => {
     const past = [tx({ party: 'A', taxCounted: false, deletedAt: 1 })]
 
     expect(taxChoiceFor(past, 'expense', 'A')).toBe(true)
+  })
+})
+
+describe('categoryBars', () => {
+  const income = [
+    { key: 'subsidy', name: 'Subsidy', amount: 1200 },
+    { key: 'sales', name: 'Sales', amount: 12_600 },
+  ]
+  const expenses = [
+    { key: 'fuel', name: 'Fuel', amount: 640 },
+    { key: 'labour', name: 'Labour', amount: 2400 },
+    { key: 'empty', name: 'Nothing', amount: 0 },
+  ]
+
+  it('puts income first, each kind largest first, on one scale', () => {
+    const bars = categoryBars({ income, expenses, shown: 'all' })
+
+    expect(bars.map((bar) => bar.key)).toEqual(['sales', 'subsidy', 'labour', 'fuel'])
+    expect(bars[0].length).toBe(1)
+    expect(bars[2].length).toBeCloseTo(2400 / 12_600)
+    expect(bars[2].share).toBeCloseTo(2400 / 3040)
+  })
+
+  it('shows one kind on its own scale', () => {
+    const bars = categoryBars({ income, expenses, shown: 'expense' })
+
+    expect(bars.map((bar) => [bar.key, bar.length])).toEqual([
+      ['labour', 1],
+      ['fuel', 640 / 2400],
+    ])
+
+    expect(
+      categoryBars({ income, expenses, shown: 'income' }).every(
+        (bar) => bar.kind === 'income',
+      ),
+    ).toBe(true)
+  })
+
+  it('has no bars without money', () => {
+    expect(categoryBars({ income: [], expenses: [], shown: 'all' })).toEqual([])
   })
 })
