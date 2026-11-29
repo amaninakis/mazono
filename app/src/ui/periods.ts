@@ -1,3 +1,4 @@
+import type { MoneyShown } from '../core/money'
 import { reactive } from 'vue'
 
 /**
@@ -5,7 +6,11 @@ import { reactive } from 'vue'
  * an entry with a past date, the page can open on the season or year that contains it.
  */
 /** Money is shown per calendar year; field work and extractions per harvest season. */
-export const moneyPeriod = reactive<{ year: number | null }>({ year: null })
+/** The Money page's year, and whether it shows all entries, only income or only expenses. */
+export const moneyPeriod = reactive<{ year: number | null; shown: MoneyShown }>({
+  year: null,
+  shown: 'all',
+})
 /** The Oil page's season, and on a phone which part of it is open. */
 export const oilPeriod = reactive<{
   season: number | null

@@ -364,14 +364,18 @@
     "addIncome": "Add income",
     "all": "All",
     "noTransactions": "Nothing recorded in this period.",
-    "byCategory": "Expenses by category",
-    "incomeByCategory": "Other income by category",
     "uncategorised": "No category",
     "yearHint": "Calendar year",
     "feeLine": "fees {{fee}}",
     "stockValueCounts": "Counts olive oil at:",
     "taxBase": "Worked out on {{amount}}, leaving out entries not for tax",
-    "notForTax": "not for tax"
+    "notForTax": "not for tax",
+    "netOfYear": "Net result {{year}}",
+    "afterTaxPercent": "After tax ({{percent}}%)",
+    "kindOfEntry": "Kind of entry",
+    "barsAll": "Income and expenses by category",
+    "barsIncome": "Where the income came from",
+    "barsExpense": "Where the money went"
   },
   "tx": {
     "newExpense": "New expense",

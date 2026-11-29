@@ -364,14 +364,18 @@
     "addIncome": "Έσοδο",
     "all": "Όλα",
     "noTransactions": "Δεν υπάρχουν εγγραφές σε αυτή την περίοδο.",
-    "byCategory": "Έξοδα ανά κατηγορία",
-    "incomeByCategory": "Λοιπά έσοδα ανά κατηγορία",
     "uncategorised": "Χωρίς κατηγορία",
     "yearHint": "Ημερολογιακό έτος",
     "feeLine": "προμήθειες {{fee}}",
     "stockValueCounts": "Μετράει το ελαιόλαδο:",
     "taxBase": "Υπολογίζεται σε {{amount}}, χωρίς όσα είναι εκτός φόρου",
-    "notForTax": "εκτός φόρου"
+    "notForTax": "εκτός φόρου",
+    "netOfYear": "Καθαρό αποτέλεσμα {{year}}",
+    "afterTaxPercent": "Μετά τον φόρο ({{percent}}%)",
+    "kindOfEntry": "Είδος κίνησης",
+    "barsAll": "Έσοδα και έξοδα ανά κατηγορία",
+    "barsIncome": "Από πού ήρθαν τα έσοδα",
+    "barsExpense": "Πού πήγαν τα έξοδα"
   },
   "tx": {
     "newExpense": "Νέο έξοδο",
