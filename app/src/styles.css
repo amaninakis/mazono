@@ -1114,12 +1114,11 @@ fieldset.plain:disabled .btn, fieldset.plain:disabled .input { opacity: 0.7; }
   text-decoration: underline; cursor: pointer; min-height: 0; }
 
 /* A long list (the oil page's extractions) shows three entries and half of the fourth,
-   which fades out like the sideways rows, until the end is reached. The link under it
-   shows every entry; it sits outside the fade. */
+   faded out like the sideways rows. It does not scroll by itself, so a swipe over it moves
+   the page; a tap on the faded entry or the link under it (outside the fade) shows all. */
 .peek-list { margin-bottom: 0; }
-.peek-list.peeking { overflow-y: auto; }
-.peek-list.peeking::-webkit-scrollbar { display: none; }
-.peek-list.more-below {
+.peek-list.peeking {
+  overflow: hidden;
   -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 64px), transparent calc(100% - 4px));
   mask-image: linear-gradient(to bottom, #000 calc(100% - 64px), transparent calc(100% - 4px));
 }

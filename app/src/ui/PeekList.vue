@@ -4,8 +4,8 @@ import AppIcon from './AppIcon.vue'
 
 /**
  * A long list that shows its first entries and half of the next one, faded, so it is plain
- * there is more to scroll to. The fade goes away at the end of the list. A link under it
- * shows every entry, and then puts the list back the way it was.
+ * there is more. It does not scroll on its own (a swipe over it moves the page): tapping the
+ * faded entry or the link under it shows every entry, and the link then puts it back.
  */
 const props = withDefaults(
   defineProps<{
@@ -23,7 +23,6 @@ const props = withDefaults(
 const list = useTemplateRef<HTMLUListElement>('list')
 const expanded = ref(false)
 const height = ref<number>()
-const atEnd = ref(false)
 
 function measure() {
   const element = list.value
@@ -33,22 +32,25 @@ function measure() {
     return
   }
   height.value = entry.offsetTop - element.offsetTop + entry.offsetHeight / 2
-  updateEnd()
 }
 
-function updateEnd() {
+/** A tap on the faded entry shows the whole list instead of opening that entry. */
+function tapHidden(event: MouseEvent) {
   const element = list.value
-  if (!element) {
+  if (expanded.value || height.value === undefined || !element) {
     return
   }
-  atEnd.value = element.scrollTop + element.clientHeight >= element.scrollHeight - 2
+  const entries = [...element.children]
+  const tapped = entries.findIndex((entry) => entry.contains(event.target as Node))
+  if (tapped >= props.shown) {
+    event.preventDefault()
+    event.stopPropagation()
+    toggle()
+  }
 }
 
 function toggle() {
   expanded.value = !expanded.value
-  if (list.value) {
-    list.value.scrollTop = 0
-  }
   void nextTick(measure)
   if (!expanded.value) {
     // Back to the short list: keep its top in sight.
@@ -80,9 +82,9 @@ onBeforeUnmount(() => observer?.disconnect())
   <ul
     ref="list"
     class="list peek-list"
-    :class="{ 'peeking': height !== undefined, 'more-below': height !== undefined && !atEnd }"
+    :class="{ peeking: height !== undefined }"
     :style="height === undefined ? undefined : { maxHeight: `${height}px` }"
-    @scroll.passive="updateEnd"
+    @click.capture="tapHidden"
   >
     <slot />
   </ul>
