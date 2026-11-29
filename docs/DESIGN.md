@@ -264,7 +264,7 @@ Here n is the number of units of type u in entry i, and w is that unit's weight.
 - Harvest days are pre-ticked when they are from the same season, on or before the extraction date and on or after the previous extraction, plus leftovers of days already partly milled. "Part" sets how many units of a day went into this batch.
 - An extraction is one record holding its charges, storage and allocations (`Extraction` in `app/src/core/types.ts`). Stock is never stored as a number: it is calculated from extractions (oil in) and stock movements (transfers, own use; sales in v0.3) in `stockLevels()`.
 - After saving: yield, net oil, kg of olives per unit (single unit type) and kg of oil per tree.
-- The Oil page opens with **+ New production** (the production form slides up over it) and the season year (« 2026 ») side by side below the header, then shows season totals, the extractions, an estimate of oil per field (≈, with kg per tree in the field) and the stock table.
+- The Oil page opens with **+ New production** (the production form slides up over it) and the season year (« 2026 ») side by side below the header, then shows season totals, the extractions (three and half of the fourth, which fades out until the end of the list is reached; the list scrolls, and "All extractions (7) ⌄" under it shows every entry, then "Show fewer ⌃" puts it back — `PeekList.vue`), an estimate of oil per field (≈, with kg per tree in the field) and the stock table.
 
 ## Season overview and oil stock — v0.2
 

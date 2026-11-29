@@ -22,6 +22,7 @@ import {
 import { formatLocale } from '../i18n'
 import AppIcon from '../ui/AppIcon.vue'
 import { canDo, chargeName, locationName, useFarm } from '../ui/farm'
+import PeekList from '../ui/PeekList.vue'
 import { oilPeriod } from '../ui/periods'
 import ShortfallModal from '../ui/ShortfallModal.vue'
 import StockMoveModal from '../ui/StockMoveModal.vue'
@@ -315,7 +316,12 @@ async function removeAnyway() {
     <section class="card oil-productions">
       <h2>{{ $t('oil.extractions') }}</h2>
       <p v-if="!extractions.length" class="muted">{{ $t('oil.noExtractions') }}</p>
-      <ul v-else class="list">
+      <PeekList
+        v-else
+        :count="extractions.length"
+        :more-label="$t('oil.allExtractions', { count: extractions.length })"
+        :less-label="$t('oil.fewerExtractions')"
+      >
         <li v-for="x in extractions" :key="x.id">
           <button
             type="button"
@@ -346,7 +352,7 @@ async function removeAnyway() {
             </small>
           </button>
         </li>
-      </ul>
+      </PeekList>
     </section>
 
     <!-- Oil per field -->
