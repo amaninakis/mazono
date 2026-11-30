@@ -423,20 +423,7 @@
       "records": "Records"
     },
     "title": {
-      "fields": "Fields by year",
-      "seasons": "Years side by side",
-      "yield": "Yield through the year",
-      "money": "Cost of your olive oil",
-      "records": "Records",
-      "year": "This year"
-    },
-    "about": {
-      "fields": "How the fields performed each year, so good and poor years stand out.",
-      "seasons": "Each year’s totals. Choose what the chart shows.",
-      "yield": "The yield of each mill visit, by date. Use it to see when the olives give the most olive oil.",
-      "money": "Expenses and income of each calendar year, set against the olive oil of the same year.",
-      "records": "Your all-time bests, and your numbers put another way.",
-      "year": "How the year is going so far, and how it compares with other years."
+      "yield": "Yield through the year"
     },
     "empty": {
       "fields": "Log harvests (and mill extractions) to compare your fields.",
@@ -445,13 +432,6 @@
       "money": "Add expenses or sales, or a mill extraction, to see the cost of your olive oil.",
       "records": "Log harvests and productions to start setting records.",
       "year": "Nothing logged this year yet. Log some work or a production to see how the year is going."
-    },
-    "metric": {
-      "units": "Olives collected",
-      "oil": "Olive oil",
-      "unitsPerTree": "Olives per tree",
-      "oilPerTree": "Olive oil per tree",
-      "yield": "Yield"
     },
     "field": "Field",
     "fieldsNote": "Olive oil per field is an estimate: each mill visit is split between the fields that went into it by the weight of their olives. “Per tree” uses the trees you entered as harvested, or all the field’s trees if you didn’t enter any. Tap a cell for details.",
@@ -471,22 +451,15 @@
     "treesCounted": "Trees",
     "oilPerTree": "Olive oil per tree (kg)",
     "perKg": "{{price}}/kg",
-    "kgOil": "kg of olive oil",
     "units": "collection units",
     "fieldCellNoOil": "{{field}} · {{season}}: {{units}} from {{trees}} trees, not taken to the mill yet",
     "col": {
       "olives": "Olives",
-      "oil": "Olive oil",
-      "net": "Olive oil after charges",
       "yield": "Yield"
     },
-    "unitCaption": "In {{unit}}",
-    "unitCaptionPerTree": "In {{unit}} per tree",
     "inKg": "in kg",
     "logHarvest": "Log a harvest",
-    "yieldCaption": "Yield",
     "year": {
-      "season": "Year {{season}}",
       "collected": "Collected",
       "harvestDays_one": "in {{count}} harvest day",
       "harvestDays_other": "in {{count}} harvest days",
@@ -498,7 +471,6 @@
       "perHarvestDay": "Per harvest day",
       "perHarvestDayNote": "on average",
       "treesHarvested": "Trees harvested",
-      "treesOf": "{{harvested}} of the {{total}} trees in your fields",
       "noTreeCounts": "Add how many trees each field has (Settings) to see how far you are.",
       "trees_one": "{{shown}} tree",
       "trees_other": "{{shown}} trees",
@@ -508,7 +480,6 @@
       "daysCount_other": "{{trees}} trees in {{count}} days",
       "chartTitle": "How the year is coming along",
       "show": "What the chart shows",
-      "compareWith": "Compare with",
       "average": "Average",
       "thisYear": "This year",
       "nothingYet": "Nothing yet for this, this year or in other years.",
@@ -552,10 +523,123 @@
       "darker": "Darker: better",
       "lighterYield": "Lighter: better yield",
       "darkerYield": "Darker: better yield"
+    },
+    "how": "How these are worked out",
+    "details": "Details",
+    "compareWith": "Compare with",
+    "estimate": "(estimate)",
+    "question": {
+      "year": "How the year is going so far",
+      "fields": "How each field did",
+      "seasons": "How each year went",
+      "yield": "When the olives give the most oil",
+      "money": "What each kilo of olive oil costs you",
+      "records": "Your best moments, from the start"
+    },
+    "yearHeading": "Current year {{season}}",
+    "pill": {
+      "oilPerTree": "Olive oil per tree",
+      "oil": "Olive oil per field",
+      "olivesPerTree": "Olives per tree",
+      "olives": "Olives",
+      "yield": "Yield"
+    },
+    "what": {
+      "oilPerTree": "olive oil per tree",
+      "oil": "olive oil",
+      "olivesPerTree": "olives per tree",
+      "olives": "olives",
+      "yield": "yield"
+    },
+    "fieldsR": {
+      "best": "Best field",
+      "all": "All fields",
+      "vsOwn": "{{change}}% on its average",
+      "vsAverage": "{{change}}% on the average",
+      "kg": "Kilos",
+      "measure": "Counted in",
+      "allYears": "All years · {{metric}}",
+      "note": "≈ estimate · compared with each field’s own average",
+      "perTreeUnit": "{{unit}} per tree"
+    },
+    "seasonPill": {
+      "oil": "Oil made",
+      "net": "Oil received",
+      "olives": "Olives",
+      "yield": "Yield"
+    },
+    "seasonWhat": {
+      "oil": "olive oil made",
+      "net": "olive oil received, after charges",
+      "olives": "olives",
+      "yield": "yield (olives to oil)"
+    },
+    "seasonsR": {
+      "best": "Best year",
+      "average": "Average",
+      "earlier": "of the earlier years",
+      "chartTitle": "Year by year",
+      "legendThis": "This year (so far)",
+      "legendAverage": "Average",
+      "caption": "This year so far: {{value}} {{what}}, {{change}}.",
+      "above": "{{percent}}% above the average",
+      "below": "{{percent}}% below the average",
+      "same": "level with the average",
+      "made": "Made",
+      "received": "Received",
+      "detailsAll": "Details, every year",
+      "howNet": "Olive oil received is what you keep after the mill’s charges.",
+      "howAverage": "The average is of the earlier years, without this one."
+    },
+    "yieldR": {
+      "average": "Average yield",
+      "productions_one": "{{count}} production",
+      "productions_other": "{{count}} productions",
+      "best": "Best production",
+      "better": "better than {{when}} ({{value}})",
+      "worse": "worse than {{when}} ({{value}})",
+      "upToThree": "Up to three years",
+      "acidity": "acidity {{value}}",
+      "detailsEach": "Details, every production",
+      "howYield": "Yield = olives to olive oil: 1/5 means 5 kg of olives for 1 kg of olive oil."
+    },
+    "cost": {
+      "left": "Each kilo you sold left you",
+      "lost": "Each kilo you sold lost you",
+      "costOnly": "Each kilo of olive oil cost you",
+      "breakEven": "Break-even",
+      "cost": "Cost",
+      "price": "Average price",
+      "lineNote": "per kilo · the green part is your profit",
+      "expenses": "Expenses this year",
+      "otherIncome": "Income other than sales",
+      "netOil": "Net quantity of olive oil",
+      "chartTitle": "Year by year",
+      "pillCost": "Cost/kg",
+      "pillBreakEven": "Break-even",
+      "pillPrice": "Average price",
+      "detailsEach": "Details, every year",
+      "howMargin": "“Left you” = average sale price minus the cost per kilo.",
+      "noYear": "No expenses or sales for this year yet."
+    },
+    "yearR": {
+      "madeSoFar": "{{kg}} made so far",
+      "weighedSoFar": "{{kg}} weighed so far",
+      "trees": "Trees",
+      "harvestDays": "Harvest days",
+      "treesADay": "{{trees}} a day",
+      "harvested": "{{percent}}% harvested",
+      "howOlives": "Olives not weighed yet are worked out from what each unit (sack etc.) weighed at the weigh-ins, or the kilos you set in Settings.",
+      "howOil": "The olive oil to expect comes from those olives at this year’s yield, or another year’s until this year’s first production.",
+      "howCompare": "The comparison is up to the same day of the year."
+    },
+    "changeVs": {
+      "lastYear": "{{change}}% on last year",
+      "year": "{{change}}% on {{year}}",
+      "average": "{{change}}% on the average"
     }
   },
   "records": {
-    "recordsTitle": "Your records",
     "totalsTitle": "All-time totals",
     "card": {
       "bestYear": "Best year for olive oil",
@@ -576,7 +660,44 @@
       "harvestDays": "Harvest days",
       "trees": "Trees harvested",
       "sales": "Income from olive oil sales"
-    }
+    },
+    "broke_one": "You broke {{count}} record this year!",
+    "broke_other": "You broke {{count}} records this year!",
+    "newTag": "NEW",
+    "newThisYear": "★ New this year",
+    "nick": {
+      "bestYear": "The legendary year",
+      "bestYieldYear": "The most fruitful year",
+      "bestFieldYear": "Champion field",
+      "topField": "The most generous field",
+      "bestProduction": "The juiciest olives",
+      "biggestProduction": "The biggest batch",
+      "biggestDay": "The fullest day",
+      "mostTreesDay": "The busiest day",
+      "lowestAcidity": "The purest oil",
+      "bestPrice": "The best sale"
+    },
+    "quip": {
+      "bestYear": "No year has matched it yet.",
+      "bestYieldYear": "Olives full of oil.",
+      "bestFieldYear": "Its trees give it their all.",
+      "topField": "Year after year, the richest.",
+      "bestProduction": "Fewer olives for every kilo of oil.",
+      "biggestProduction": "A full tank from the mill.",
+      "biggestDay": "The arms still remember it.",
+      "mostTreesDay": "Tree after tree, until dusk.",
+      "lowestAcidity": "Well under the 0.8% limit.",
+      "bestPrice": "Your oil was worth every cent."
+    },
+    "close": {
+      "title": "Almost there!",
+      "subtitle": "Records that could still fall before the year ends",
+      "oil": "Most olive oil received in a year",
+      "olives": "Most olives in a year",
+      "line": "This year {{now}} · record {{record}} ({{season}}) · {{missing}} to go"
+    },
+    "allRecords": "All records ({{count}})",
+    "howNew": "“New” is a record set during this year."
   },
   "account": {
     "createTitle": "Create the administrator account",

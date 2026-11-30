@@ -7,6 +7,10 @@ const props = defineProps<{
   title: string
   /** Shown once above the chart (e.g. "in kg"), so the bar labels stay short enough to fit. */
   unit?: string
+  /** The bar to stand out (this year); the others are muted. */
+  highlight?: number
+  /** A dashed line across the chart, e.g. the average of earlier years. */
+  average?: number
 }>()
 
 const WIDTH = 340
@@ -15,7 +19,9 @@ const TOP = 22
 const BOTTOM = 24
 const plotHeight = HEIGHT - TOP - BOTTOM
 
-const max = computed(() => Math.max(...props.bars.map((bar) => bar.value), 0) || 1)
+const max = computed(
+  () => Math.max(...props.bars.map((bar) => bar.value), props.average ?? 0, 0) || 1,
+)
 const slot = computed(() => WIDTH / Math.max(props.bars.length, 1))
 const barWidth = computed(() => Math.min(44, slot.value * 0.6))
 
@@ -58,7 +64,11 @@ const gridLines = computed(() =>
         :y2="y"
       />
       <g v-for="(bar, i) in bars" :key="bar.label">
-        <path class="chart-bar" :d="barPath(i)" />
+        <path
+          class="chart-bar"
+          :class="{ dim: highlight != null && highlight !== i }"
+          :d="barPath(i)"
+        />
         <text
           class="chart-value"
           :x="centre(i)"
@@ -71,6 +81,14 @@ const gridLines = computed(() =>
           {{ bar.label }}
         </text>
       </g>
+      <line
+        v-if="average"
+        class="chart-average"
+        x1="0"
+        :x2="WIDTH"
+        :y1="TOP + plotHeight - barHeight(average)"
+        :y2="TOP + plotHeight - barHeight(average)"
+      />
       <line
         class="chart-axis"
         x1="0"

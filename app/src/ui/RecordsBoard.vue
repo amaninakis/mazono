@@ -12,11 +12,21 @@ import {
 import { parseISODate, seasonLabel, seasonOf, todayISO } from '../core/dates'
 import { formatMoney, formatNumber, formatYield } from '../core/format'
 import { farmRecords } from '../core/records'
+import { seasonHistory } from '../core/reports'
+import { closeToRecords, recordsOfSeason } from '../core/reportViews'
 import { unitLabel } from '../core/units'
 import { formatLocale } from '../i18n'
 import { canDo, useFarm } from './farm'
+import AnswerTile from './report/AnswerTile.vue'
+import DetailsFold from './report/DetailsFold.vue'
+import HowItWorks from './report/HowItWorks.vue'
+import ReportHeader from './report/ReportHeader.vue'
 
-/** All-time records, the farm's numbers put another way, and the totals. */
+/**
+ * All-time records, made a little festive: the records broken this year, four record cards,
+ * the season records still within reach, the totals put another way, and every record under
+ * Details.
+ */
 const { t: translate, i18next } = useTranslation()
 const farm = useFarm()
 
@@ -35,6 +45,12 @@ const result = computed(() =>
 )
 const records = computed(() => result.value.records)
 const totals = computed(() => result.value.totals)
+const startMonth = computed(() => farm.value.settings.seasonStartMonth)
+const thisSeason = computed(() => seasonOf(todayISO(), startMonth.value))
+/** Records set this season, by key. */
+const newKeys = computed(
+  () => new Set<string>(recordsOfSeason(records.value, thisSeason.value, startMonth.value)),
+)
 
 function fmt(value: number, decimals = 0) {
   return formatNumber(value, formatLocale.value, decimals)
@@ -145,6 +161,44 @@ const cards = computed<Card[]>(() => {
 
   return list.filter((card): card is Card => !!card)
 })
+
+/** The four cards up front: the year, the field, the best batch and the purest oil first. */
+const HERO_ORDER = [
+  'bestYear',
+  'bestFieldYear',
+  'bestProduction',
+  'lowestAcidity',
+  'bestYieldYear',
+  'biggestProduction',
+  'topField',
+  'mostTreesDay',
+  'biggestDay',
+  'bestPrice',
+]
+const heroCards = computed(() =>
+  HERO_ORDER.map((key) => cards.value.find((card) => card.key === key))
+    .filter((card): card is Card => !!card)
+    .slice(0, 4),
+)
+const brokenNames = computed(() =>
+  cards.value
+    .filter((card) => newKeys.value.has(card.key))
+    .map((card) => translate(`records.card.${card.key}`)),
+)
+const close = computed(() =>
+  closeToRecords(
+    seasonHistory(farm.value.extractions, startMonth.value),
+    thisSeason.value,
+  ).map((row) => ({
+    ...row,
+    line: translate('records.close.line', {
+      now: kg(row.now),
+      record: kg(row.record),
+      season: seasonLabel(row.recordSeason),
+      missing: kg(row.record - row.now),
+    }),
+  })),
+)
 
 const totalLines = computed(() =>
   [
@@ -306,51 +360,53 @@ function showAnother(card: Comparison) {
 </script>
 
 <template>
-  <div class="records">
-    <h3>{{ $t('records.recordsTitle') }}</h3>
-    <ul class="record-grid">
-      <li v-for="card in cards" :key="card.key" class="record-card">
-        <span class="record-icon" aria-hidden="true">{{ card.icon }}</span>
-        <span class="record-name">{{ $t(`records.card.${card.key}`) }}</span>
-        <strong class="record-value">{{ card.value }}</strong>
-        <span class="record-detail">{{ card.detail }}</span>
-      </li>
-    </ul>
+  <ReportHeader
+    :title="$t('reports.tab.records')"
+    :question="$t('reports.question.records')"
+  />
 
-    <template v-if="compareCards.length">
-      <h3>{{ $t('compare.title') }}</h3>
-      <ul class="compare-list">
-        <li v-for="card in compareCards" :key="card.slot" class="compare-card">
-          <span class="compare-icon" aria-hidden="true">{{ card.icon }}</span>
-          <div class="compare-body">
-            <p class="compare-text">{{ sentence(card) }}</p>
-            <template v-if="card.next">
-              <span
-                class="badge-bar"
-                role="progressbar"
-                :aria-label="nextLine(card)"
-                :aria-valuenow="Math.round(card.next.progress * 100)"
-                aria-valuemin="0"
-                aria-valuemax="100"
-              >
-                <span :style="{ width: `${Math.round(card.next.progress * 100)}%` }"></span>
-              </span>
-              <small class="muted">{{ nextLine(card) }}</small>
-            </template>
-            <button
-              v-if="card.more"
-              type="button"
-              class="btn ghost small compare-another"
-              @click="showAnother(card)"
-            >
-              {{ $t('compare.another') }}
-            </button>
-          </div>
-        </li>
-      </ul>
-      <p class="muted small">{{ $t('compare.note') }}</p>
-    </template>
+  <section v-if="brokenNames.length" class="card records-banner">
+    <span class="records-trophy" aria-hidden="true">🏆</span>
+    <div>
+      <strong>{{ $t('records.broke', { count: brokenNames.length }) }}</strong>
+      <span>{{ brokenNames.join(' · ') }}</span>
+    </div>
+  </section>
 
+  <div class="answer-grid">
+    <AnswerTile
+      v-for="card in heroCards"
+      :key="card.key"
+      :label="$t(`records.nick.${card.key}`)"
+      :value="card.value"
+      :notes="[card.detail, $t(`records.quip.${card.key}`)]"
+      :badge="newKeys.has(card.key) ? $t('records.newTag') : undefined"
+    />
+  </div>
+
+  <section v-if="close.length" class="card">
+    <h3>{{ $t('records.close.title') }}</h3>
+    <p class="muted small">{{ $t('records.close.subtitle') }}</p>
+    <div v-for="row in close" :key="row.kind" class="close-record">
+      <div class="row-between">
+        <span>{{ $t(`records.close.${row.kind}`) }}</span>
+        <strong>{{ Math.round(row.share * 100) }}%</strong>
+      </div>
+      <span
+        class="badge-bar"
+        role="progressbar"
+        :aria-label="$t(`records.close.${row.kind}`)"
+        :aria-valuenow="Math.round(row.share * 100)"
+        aria-valuemin="0"
+        aria-valuemax="100"
+      >
+        <span :style="{ width: `${Math.round(row.share * 100)}%` }"></span>
+      </span>
+      <small class="muted">{{ row.line }}</small>
+    </div>
+  </section>
+
+  <section class="card">
     <h3>{{ $t('records.totalsTitle') }}</h3>
     <dl class="lines">
       <div v-for="line in totalLines" :key="line.key">
@@ -358,5 +414,54 @@ function showAnother(card: Comparison) {
         <dd>{{ line.value }}</dd>
       </div>
     </dl>
-  </div>
+  </section>
+
+  <section v-if="compareCards.length" class="card">
+    <h3>{{ $t('compare.title') }}</h3>
+    <ul class="compare-list">
+      <li v-for="card in compareCards" :key="card.slot" class="compare-card">
+        <span class="compare-icon" aria-hidden="true">{{ card.icon }}</span>
+        <div class="compare-body">
+          <p class="compare-text">{{ sentence(card) }}</p>
+          <template v-if="card.next">
+            <span
+              class="badge-bar"
+              role="progressbar"
+              :aria-label="nextLine(card)"
+              :aria-valuenow="Math.round(card.next.progress * 100)"
+              aria-valuemin="0"
+              aria-valuemax="100"
+            >
+              <span :style="{ width: `${Math.round(card.next.progress * 100)}%` }"></span>
+            </span>
+            <small class="muted">{{ nextLine(card) }}</small>
+          </template>
+          <button
+            v-if="card.more"
+            type="button"
+            class="btn ghost small compare-another"
+            @click="showAnother(card)"
+          >
+            {{ $t('compare.another') }}
+          </button>
+        </div>
+      </li>
+    </ul>
+  </section>
+
+  <DetailsFold :title="$t('records.allRecords', { count: cards.length })">
+    <ul class="record-grid">
+      <li v-for="card in cards" :key="card.key" class="record-card">
+        <span class="record-icon" aria-hidden="true">{{ card.icon }}</span>
+        <span class="record-name">{{ $t(`records.card.${card.key}`) }}</span>
+        <strong class="record-value">{{ card.value }}</strong>
+        <span class="record-detail">{{ card.detail }}</span>
+        <span v-if="newKeys.has(card.key)" class="record-new">{{
+          $t('records.newThisYear')
+        }}</span>
+      </li>
+    </ul>
+  </DetailsFold>
+
+  <HowItWorks :notes="[$t('records.howNew'), $t('compare.note')]" />
 </template>
