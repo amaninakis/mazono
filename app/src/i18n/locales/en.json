@@ -246,7 +246,7 @@
     "deleteUnit": "Delete {{name}}",
     "unitDeleted": "“{{name}}” deleted",
     "homeOilNet": "Home page: olive oil after charges",
-    "homeOilNetHelp": "Show the olive oil left after the mill’s charges, instead of all the oil made."
+    "homeOilNetHelp": "Show the olive oil left after the mill’s charges, instead of all the olive oil produced."
   },
   "chargeType": {
     "millFee": "Mill fee",
@@ -532,7 +532,7 @@
       "year": "How the year is going so far",
       "fields": "How each field did",
       "seasons": "How each year went",
-      "yield": "When the olives give the most oil",
+      "yield": "When the olives give the most olive oil",
       "money": "What each kilo of olive oil costs you",
       "records": "Your best moments, from the start"
     },
@@ -563,16 +563,16 @@
       "perTreeUnit": "{{unit}} per tree"
     },
     "seasonPill": {
-      "oil": "Oil made",
-      "net": "Oil received",
+      "oil": "Olive oil produced",
+      "net": "Olive oil received",
       "olives": "Olives",
       "yield": "Yield"
     },
     "seasonWhat": {
-      "oil": "olive oil made",
+      "oil": "olive oil produced",
       "net": "olive oil received, after charges",
       "olives": "olives",
-      "yield": "yield (olives to oil)"
+      "yield": "yield (olives to olive oil)"
     },
     "seasonsR": {
       "best": "Best year",
@@ -585,7 +585,7 @@
       "above": "{{percent}}% above the average",
       "below": "{{percent}}% below the average",
       "same": "level with the average",
-      "made": "Made",
+      "made": "Produced",
       "received": "Received",
       "detailsAll": "Details, every year",
       "howNet": "Olive oil received is what you keep after the mill’s charges.",
@@ -674,20 +674,20 @@
       "biggestProduction": "The biggest batch",
       "biggestDay": "The fullest day",
       "mostTreesDay": "The busiest day",
-      "lowestAcidity": "The purest oil",
+      "lowestAcidity": "The purest olive oil",
       "bestPrice": "The best sale"
     },
     "quip": {
       "bestYear": "No year has matched it yet.",
-      "bestYieldYear": "Olives full of oil.",
+      "bestYieldYear": "Olives brimming with olive oil.",
       "bestFieldYear": "Its trees give it their all.",
       "topField": "Year after year, the richest.",
-      "bestProduction": "Fewer olives for every kilo of oil.",
+      "bestProduction": "Fewer olives for every kilo of olive oil.",
       "biggestProduction": "A full tank from the mill.",
       "biggestDay": "The arms still remember it.",
       "mostTreesDay": "Tree after tree, until dusk.",
       "lowestAcidity": "Well under the 0.8% limit.",
-      "bestPrice": "Your oil was worth every cent."
+      "bestPrice": "Your olive oil was worth every cent."
     },
     "close": {
       "title": "Almost there!",
@@ -1088,8 +1088,8 @@
     "oil": "Olive oil",
     "yield": "yield {{value}}",
     "seasonOf": "year {{season}}",
-    "stock": "Oil in stock",
-    "noStock": "No oil in stock",
+    "stock": "Olive oil in stock",
+    "noStock": "No olive oil in stock",
     "places_one": "in {{count}} place",
     "places_other": "in {{count}} places",
     "sold": "Sold this year",
@@ -1101,7 +1101,7 @@
     "nothingYet": "Nothing yet. Tap + to log your first work.",
     "today": "Today",
     "yesterday": "Yesterday",
-    "oilKg": "{{kg}} kg oil",
+    "oilKg": "{{kg}} kg olive oil",
     "lastWeek": "Last week",
     "weekOf": "{{range}}",
     "weighedPlusEstimate": "{{weighed}} weighed + ≈\u00a0{{estimated}} estimated",
