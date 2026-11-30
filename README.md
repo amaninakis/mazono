@@ -69,16 +69,21 @@ the last mill visit (February), named by its year. Money is counted per calendar
 
 ### Reports
 
-- **This year**: the year so far, including the olive oil still to come from olives not yet
-  taken to the mill.
-- **Fields by year**: olives, oil, per tree or yield for every field and year, shaded so good and
-  poor years stand out (yield is compared with usual olive oil yields).
-- **Years side by side**: olives, oil, net oil or yield per year as a bar chart and a table.
-- **Yield through the year**: the yield of each mill visit by date, for up to three years, to help
-  decide when to harvest.
-- **Records**: all-time bests, milestone badges with progress, and lifetime totals.
-- **Cost of your oil**: income, expenses and net result set against the oil of the same year,
-  giving the cost per kg and the break-even price.
+Every report reads the same way: a question, the answer in a few large numbers (with how they
+changed, in words), one chart, then **Details** (the full tables and a CSV download) and
+**How these are worked out**.
+
+- **This year**: olive oil and olives so far, including what is still to come from olives not yet
+  taken to the mill, trees and harvest days, compared with last year or the average.
+- **Fields**: the fields ranked by oil or olives (per tree or per field) or yield, each against its
+  own average; every field and year in a shaded table under Details.
+- **Years**: the best year and the average, and a bar per year.
+- **Yield**: the yield of each mill visit by date, for up to three years, to help decide when to
+  harvest.
+- **Costs**: what each kilo sold left after its cost, with the cost per kg, break-even and average
+  price on one line, year by year.
+- **Records**: records broken this year, the bests with a light touch, records within reach,
+  lifetime totals and the numbers put another way.
 - **CSV export** of every report, ready for Excel (Greek or English number style).
 
 ### People, sync and backups

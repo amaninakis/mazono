@@ -11,6 +11,7 @@ import {
   todayISO,
 } from '../core/dates'
 import { formatNumber, formatYield } from '../core/format'
+import { percentChange } from '../core/reportViews'
 import { unitLabel } from '../core/units'
 import {
   averageCurve,
@@ -25,11 +26,17 @@ import { formatLocale } from '../i18n'
 import CumulativeChart from './CumulativeChart.vue'
 import { taskName, useFarm } from './farm'
 import { seasonMonthTicks } from './monthTicks'
+import AnswerTile from './report/AnswerTile.vue'
+import ChartCard from './report/ChartCard.vue'
+import DetailsFold from './report/DetailsFold.vue'
+import HowItWorks from './report/HowItWorks.vue'
+import ReportHeader from './report/ReportHeader.vue'
 import TaskIcon from './TaskIcon.vue'
 
 /**
- * How this farming year is going: totals so far, work per day, trees harvested out of all,
- * and a chart of the running totals compared with an earlier year or the average of them.
+ * How this farming year is going: olive oil, olives, trees and harvest days so far, with how
+ * they compare with an earlier year (or the average) by the same day, and a chart of the
+ * running totals. The weigh-ins, estimates and work per day are under Details.
  */
 const { t: translate } = useTranslation()
 const farm = useFarm()
@@ -362,129 +369,239 @@ const series = computed(() => {
 })
 const monthTicks = computed(() => seasonMonthTicks(startMonth.value, formatLocale.value))
 
-/** "By this day: this year 86 sacks, last year 64 sacks (+34%)." */
-const compareNow = computed(() => {
-  if (compare.value == null || compareCurve.value.length === 0) {
+/** "Last year", "2023" or "the average": what this year is compared with, in a sentence. */
+const compareWhen = computed(() => {
+  if (compare.value == null) {
     return ''
   }
-  const now = valueOnDay(thisYearCurve.value, todayDay.value)
-  const then = valueOnDay(compareCurve.value, todayDay.value)
   let whenKey = 'year'
   if (compare.value === 'average') {
     whenKey = 'average'
   } else if (compare.value === season.value - 1) {
     whenKey = 'lastYear'
   }
-  const when = translate(`reports.year.when.${whenKey}`, {
+
+  return translate(`reports.year.when.${whenKey}`, {
     year: compare.value === 'average' ? '' : seasonLabel(compare.value),
   })
-  const change = then > 0 ? Math.round(((now - then) / then) * 100) : null
+})
+
+/** "By this day: this year 86 sacks, last year 64 sacks (+34%). Whole year: 140 sacks." */
+const caption = computed(() => {
+  if (compare.value == null || compareCurve.value.length === 0) {
+    return ''
+  }
+  const now = valueOnDay(thisYearCurve.value, todayDay.value)
+  const then = valueOnDay(compareCurve.value, todayDay.value)
+  const change = percentChange(now, then)
   const total = compareCurve.value.at(-1)!.value
 
-  return {
-    byNow: translate('reports.year.byNow', {
+  return [
+    translate('reports.year.byNow', {
       now: valueText(now),
-      when,
+      when: compareWhen.value,
       then: valueText(then),
     }),
-    change:
-      change == null
-        ? ''
-        : translate('reports.year.change', { change: `${change > 0 ? '+' : ''}${change}%` }),
-    total: translate('reports.year.wholeYear', { when, total: valueText(total) }),
-  }
+    change == null || change === 0
+      ? ''
+      : translate('reports.year.change', { change: `${change > 0 ? '+' : ''}${change}%` }),
+    translate('reports.year.wholeYear', { when: compareWhen.value, total: valueText(total) }),
+  ]
+    .filter(Boolean)
+    .join(' ')
 })
+
+/** How oil or trees so far compare with the chosen year (or the average) by the same day. */
+function changeBy(kind: 'oil' | 'trees') {
+  if (compare.value == null) {
+    return undefined
+  }
+  const all = cumulativeCurves({
+    metric: { kind },
+    entries: farm.value.entries,
+    extractions: farm.value.extractions,
+    harvestTypeIds: harvestTypeIds.value,
+    seasonStartMonth: startMonth.value,
+  })
+  const then =
+    compare.value === 'average'
+      ? averageCurve(
+          [...all.keys()].filter((year) => year < season.value).map((year) => all.get(year)!),
+        )
+      : (all.get(compare.value) ?? [])
+  const change = percentChange(
+    valueOnDay(all.get(season.value) ?? [], todayDay.value),
+    valueOnDay(then, todayDay.value),
+  )
+
+  return change == null || change === 0
+    ? undefined
+    : {
+        text: changeText(Math.abs(change)),
+        up: change > 0,
+      }
+}
+
+/** "12% on last year", "12% on 2023", "12% on the average". */
+function changeText(change: number) {
+  if (compare.value === 'average') {
+    return translate('reports.changeVs.average', { change })
+  }
+  if (compare.value === season.value - 1) {
+    return translate('reports.changeVs.lastYear', { change })
+  }
+
+  return translate('reports.changeVs.year', { change, year: seasonLabel(compare.value ?? 0) })
+}
+const oilChange = computed(() => changeBy('oil'))
+const treesChange = computed(() => changeBy('trees'))
+
+const oilTile = computed(() =>
+  oil.value.expectedKg
+    ? {
+        value: kg(oil.value.madeKg + oil.value.expectedKg),
+        remark: translate('reports.estimate'),
+        notes: [translate('reports.yearR.madeSoFar', { kg: kg(oil.value.madeKg) })],
+      }
+    : {
+        value: kg(summary.value.oilKg),
+        notes: summary.value.oilKg
+          ? [translate('reports.year.afterCharges', { kg: kg(summary.value.netOilKg) })]
+          : [],
+      },
+)
+const olivesTile = computed(() =>
+  olives.value.estimatedKg
+    ? {
+        value: kg(olives.value.totalKg),
+        remark: translate('reports.estimate'),
+        notes: [translate('reports.yearR.weighedSoFar', { kg: kg(olives.value.weighedKg) })],
+      }
+    : {
+        value: kg(olives.value.weighedKg),
+        notes: [translate('reports.year.productions', { count: summary.value.productions })],
+      },
+)
+const treesPerHarvestDay = computed(() =>
+  summary.value.harvestDays ? summary.value.treesHarvested / summary.value.harvestDays : 0,
+)
+
+function compareChange(event: Event) {
+  const value = (event.target as HTMLSelectElement).value
+  compareKey.value = value === 'average' ? 'average' : Number(value)
+}
 </script>
 
 <template>
-  <div class="year-report">
-    <h3>{{ $t('reports.year.season', { season: seasonLabel(season) }) }}</h3>
-    <ul class="year-stats">
-      <li class="year-stat">
-        <span class="year-stat-name">{{ $t('reports.year.collected') }}</span>
-        <strong class="year-stat-value">{{
-          unitTotals.length ? unitTotals.join(' · ') : '0'
-        }}</strong>
-        <span class="year-stat-detail">
-          {{ $t('reports.year.harvestDays', { count: summary.harvestDays }) }}
-        </span>
-      </li>
-      <li class="year-stat">
-        <span class="year-stat-name">{{ $t('reports.year.olives') }}</span>
-        <strong class="year-stat-value">
-          {{ olives.estimatedKg ? `≈ ${kg(olives.totalKg)}` : kg(olives.weighedKg) }}
-        </strong>
-        <span v-if="olives.estimatedKg" class="year-stat-detail">
-          {{
-            $t('reports.year.weighedAndEstimated', {
-              weighed: kg(olives.weighedKg),
-              estimated: kg(olives.estimatedKg),
-            })
-          }}
-        </span>
-        <span v-else class="year-stat-detail">
-          {{ $t('reports.year.productions', { count: summary.productions }) }}
-        </span>
-      </li>
-      <li class="year-stat">
-        <span class="year-stat-name">{{ $t('reports.year.oil') }}</span>
-        <strong class="year-stat-value">{{
-          oil.expectedKg ? `≈ ${kg(oil.madeKg + oil.expectedKg)}` : kg(summary.oilKg)
-        }}</strong>
-        <span v-if="oil.expectedKg" class="year-stat-detail">
-          {{
-            oil.madeKg
-              ? $t('reports.year.madeAndExpected', {
-                  made: kg(oil.madeKg),
-                  expected: kg(oil.expectedKg),
-                })
-              : $t('reports.year.expectedOnly', { expected: kg(oil.expectedKg) })
-          }}
-        </span>
-        <span v-else-if="summary.oilKg" class="year-stat-detail">
-          {{ $t('reports.year.afterCharges', { kg: kg(summary.netOilKg) }) }}
-        </span>
-      </li>
-      <li class="year-stat">
-        <span class="year-stat-name">{{ $t('reports.year.perHarvestDay') }}</span>
-        <strong class="year-stat-value">{{
-          perHarvestDay.length ? perHarvestDay.join(' · ') : '–'
-        }}</strong>
-        <span class="year-stat-detail">{{ $t('reports.year.perHarvestDayNote') }}</span>
-      </li>
-    </ul>
+  <ReportHeader
+    :title="$t('reports.yearHeading', { season: seasonLabel(season) })"
+    :question="$t('reports.question.year')"
+    :control-label="compareChoices.length ? $t('reports.compareWith') : undefined"
+  >
+    <select
+      v-if="compareChoices.length"
+      class="pill-select"
+      :value="compare"
+      :aria-label="$t('reports.compareWith')"
+      @change="compareChange"
+    >
+      <option v-for="key in compareChoices" :key="key" :value="key">
+        {{ key === season - 1 ? $t('reports.year.when.lastYear') : compareLabel(key) }}
+      </option>
+    </select>
+  </ReportHeader>
 
-    <div class="year-progress">
-      <div class="row-between">
-        <strong>{{ $t('reports.year.treesHarvested') }}</strong>
-        <span v-if="harvestedShare != null" class="muted"
-          >{{ Math.round(harvestedShare * 100) }}%</span
+  <div class="answer-grid">
+    <AnswerTile
+      wide
+      :label="$t('reports.year.oil')"
+      :value="oilTile.value"
+      :remark="oilTile.remark"
+      :notes="oilTile.notes"
+      :change="oilChange"
+    />
+    <AnswerTile
+      wide
+      :label="$t('reports.year.olives')"
+      :value="olivesTile.value"
+      :remark="olivesTile.remark"
+      :notes="olivesTile.notes"
+    />
+    <AnswerTile
+      v-if="harvestedShare != null"
+      :label="$t('reports.yearR.trees')"
+      :value="`${fmt(summary.treesHarvested)} / ${fmt(summary.farmTrees)}`"
+      :progress="harvestedShare"
+      :notes="[$t('reports.yearR.harvested', { percent: Math.round(harvestedShare * 100) })]"
+      :change="treesChange"
+    />
+    <AnswerTile
+      v-else
+      :label="$t('reports.yearR.trees')"
+      :value="fmt(summary.treesHarvested)"
+      :notes="[$t('reports.year.noTreeCounts')]"
+      :change="treesChange"
+    />
+    <AnswerTile
+      :label="$t('reports.yearR.harvestDays')"
+      :value="fmt(summary.harvestDays)"
+      :notes="
+        treesPerHarvestDay
+          ? [$t('reports.yearR.treesADay', { trees: trees(treesPerHarvestDay) })]
+          : []
+      "
+    />
+  </div>
+
+  <ChartCard :title="$t('reports.year.chartTitle')" :caption="caption">
+    <template #choices>
+      <div class="chips tight" role="group" :aria-label="$t('reports.year.show')">
+        <button
+          v-for="choice in metricChoices"
+          :key="choice.key"
+          type="button"
+          class="chip small"
+          :class="{ selected: metricChoice.key === choice.key }"
+          :aria-pressed="metricChoice.key === choice.key"
+          @click="metricKey = choice.key"
         >
+          {{ choice.label }}
+        </button>
       </div>
-      <template v-if="harvestedShare != null">
-        <span
-          class="badge-bar"
-          role="progressbar"
-          :aria-label="$t('reports.year.treesHarvested')"
-          :aria-valuenow="Math.round(harvestedShare * 100)"
-          aria-valuemin="0"
-          aria-valuemax="100"
-        >
-          <span :style="{ width: `${Math.round(harvestedShare * 100)}%` }"></span>
-        </span>
-        <small class="muted">
-          {{
-            $t('reports.year.treesOf', {
-              harvested: fmt(summary.treesHarvested),
-              total: fmt(summary.farmTrees),
-            })
-          }}
-        </small>
-      </template>
-      <p v-else class="muted small">
-        {{ trees(summary.treesHarvested) }} · {{ $t('reports.year.noTreeCounts') }}
-      </p>
-    </div>
+    </template>
+    <CumulativeChart
+      v-if="series.length"
+      :series="series"
+      :months="monthTicks"
+      :today="thisYearCurve.length ? todayDay : undefined"
+      :today-label="$t('common.today')"
+      :format-value="axisText"
+      :title="$t('reports.year.chartTitle')"
+    />
+    <p v-else class="muted small">{{ $t('reports.year.nothingYet') }}</p>
+  </ChartCard>
+
+  <DetailsFold :title="$t('reports.details')">
+    <dl class="lines per-day">
+      <div>
+        <dt>
+          {{ $t('reports.year.collected') }}
+          <small class="muted per-day-detail">{{
+            $t('reports.year.harvestDays', { count: summary.harvestDays })
+          }}</small>
+        </dt>
+        <dd>{{ unitTotals.length ? unitTotals.join(' · ') : '0' }}</dd>
+      </div>
+      <div v-if="perHarvestDay.length">
+        <dt>
+          {{ $t('reports.year.perHarvestDay') }}
+          <small class="muted per-day-detail">{{
+            $t('reports.year.perHarvestDayNote')
+          }}</small>
+        </dt>
+        <dd>{{ perHarvestDay.join(' · ') }}</dd>
+      </div>
+    </dl>
 
     <template v-if="weighInRows.length || pendingRows.length || unknownText">
       <h3>{{ $t('reports.year.olivesTitle') }}</h3>
@@ -549,56 +666,13 @@ const compareNow = computed(() => {
         </div>
       </dl>
     </template>
+  </DetailsFold>
 
-    <h3>{{ $t('reports.year.chartTitle') }}</h3>
-    <div class="chips tight" role="group" :aria-label="$t('reports.year.show')">
-      <button
-        v-for="choice in metricChoices"
-        :key="choice.key"
-        type="button"
-        class="chip small"
-        :class="{ selected: metricChoice.key === choice.key }"
-        :aria-pressed="metricChoice.key === choice.key"
-        @click="metricKey = choice.key"
-      >
-        {{ choice.label }}
-      </button>
-    </div>
-    <div
-      v-if="compareChoices.length"
-      class="chips tight"
-      role="group"
-      :aria-label="$t('reports.year.compareWith')"
-    >
-      <span class="muted small">{{ $t('reports.year.compareWith') }}</span>
-      <button
-        v-for="key in compareChoices"
-        :key="key"
-        type="button"
-        class="chip small"
-        :class="{ selected: compare === key }"
-        :aria-pressed="compare === key"
-        @click="compareKey = key"
-      >
-        {{ compareLabel(key) }}
-      </button>
-    </div>
-    <CumulativeChart
-      v-if="series.length"
-      :series="series"
-      :months="monthTicks"
-      :today="thisYearCurve.length ? todayDay : undefined"
-      :today-label="$t('common.today')"
-      :format-value="axisText"
-      :title="$t('reports.year.chartTitle')"
-    />
-    <p v-else class="muted small">{{ $t('reports.year.nothingYet') }}</p>
-    <template v-if="compareNow">
-      <p class="compare-now">
-        {{ compareNow.byNow }}
-        <strong v-if="compareNow.change">{{ compareNow.change }}</strong>
-      </p>
-      <p class="muted small">{{ compareNow.total }}</p>
-    </template>
-  </div>
+  <HowItWorks
+    :notes="[
+      $t('reports.yearR.howOlives'),
+      $t('reports.yearR.howOil'),
+      $t('reports.yearR.howCompare'),
+    ]"
+  />
 </template>

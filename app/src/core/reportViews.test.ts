@@ -1,0 +1,156 @@
+import type { FieldSeasonCell, FieldSeasonReport } from './reports'
+import type { Field } from './types'
+import { describe, expect, it } from 'vitest'
+import {
+  allFieldsValue,
+  closeToRecords,
+  fieldMetricValue,
+  fieldRanking,
+  percentChange,
+  priceLine,
+  recordsOfSeason,
+  seasonStats,
+} from './reportViews'
+
+function cell(values: Partial<FieldSeasonCell>): FieldSeasonCell {
+  return { oilKg: 0, netKg: 0, oliveKg: 0, trees: 0, units: {}, perTreeOf: 0, ...values }
+}
+
+function field(id: string): Field {
+  const made: Field = {
+    id,
+    farmId: 'farm',
+    updatedAt: 0,
+    name: id,
+    trees: 0,
+    archived: false,
+    order: 0,
+  }
+
+  return made
+}
+
+const report: FieldSeasonReport = {
+  seasons: [2024, 2025, 2026],
+  rows: [
+    {
+      field: field('north'),
+      cells: {
+        2024: cell({ oilKg: 300, oliveKg: 1500, units: { sack: 70 }, perTreeOf: 100 }),
+        2025: cell({ oilKg: 340, oliveKg: 1700, units: { sack: 80 }, perTreeOf: 100 }),
+        2026: cell({ oilKg: 400, oliveKg: 2000, units: { sack: 95 }, perTreeOf: 100 }),
+      },
+    },
+    {
+      field: field('south'),
+      cells: {
+        2026: cell({ oilKg: 150, oliveKg: 900, units: { sack: 42 }, perTreeOf: 30 }),
+      },
+    },
+  ],
+}
+
+describe('percentChange', () => {
+  it('rounds to whole percent and needs something to compare with', () => {
+    expect(percentChange(112, 100)).toBe(12)
+    expect(percentChange(90, 100)).toBe(-10)
+    expect(percentChange(5, 0)).toBeNull()
+  })
+})
+
+describe('fieldMetricValue', () => {
+  const north = report.rows[0].cells[2026]
+
+  it('works out every measure', () => {
+    expect(fieldMetricValue(north, 'oil')).toBe(400)
+    expect(fieldMetricValue(north, 'oilPerTree')).toBe(4)
+    expect(fieldMetricValue(north, 'olives')).toBe(95)
+    expect(fieldMetricValue(north, 'olives', 'kg')).toBe(2000)
+    expect(fieldMetricValue(north, 'olivesPerTree', 'kg')).toBe(20)
+    expect(fieldMetricValue(north, 'yield')).toBe(0.2)
+  })
+
+  it('has no value without the numbers it needs', () => {
+    expect(fieldMetricValue(undefined, 'oil')).toBeNull()
+    expect(fieldMetricValue(cell({ oilKg: 10 }), 'oilPerTree')).toBeNull()
+  })
+})
+
+describe('fieldRanking', () => {
+  it('ranks best first and compares each field with its own earlier average', () => {
+    const ranks = fieldRanking(report, 2026, 'oilPerTree')
+
+    expect(ranks.map((rank) => rank.fieldId)).toEqual(['south', 'north'])
+    // north: 4 kg now against (3 + 3.4) / 2 = 3.2 before.
+    expect(ranks[1].change).toBe(25)
+    expect(ranks[0].change).toBeNull()
+  })
+})
+
+describe('allFieldsValue', () => {
+  it('works per tree out of the totals', () => {
+    expect(allFieldsValue(report, 2026, 'oilPerTree')).toBeCloseTo(550 / 130)
+    expect(allFieldsValue(report, 2026, 'olives', 'kg')).toBe(2900)
+    expect(allFieldsValue(report, 2023, 'oil')).toBeNull()
+  })
+})
+
+describe('seasonStats', () => {
+  it('finds the best season and averages the earlier ones', () => {
+    const stats = seasonStats(
+      [
+        { season: 2024, value: 2400 },
+        { season: 2025, value: 1600 },
+        { season: 2026, value: 1900 },
+      ],
+      2026,
+    )
+
+    expect(stats.best).toEqual({ season: 2024, value: 2400 })
+    expect(stats.average).toBe(2000)
+  })
+})
+
+describe('closeToRecords', () => {
+  function row(season: number, netKg: number, oliveKg: number) {
+    return { season, extractions: 1, oilKg: netKg, chargesKg: 0, netKg, oliveKg }
+  }
+
+  it('lists records within reach, not those passed or far away', () => {
+    const history = [row(2024, 2400, 12_000), row(2025, 1000, 9000), row(2026, 2000, 13_000)]
+
+    expect(closeToRecords(history, 2026)).toEqual([
+      { kind: 'oil', now: 2000, record: 2400, recordSeason: 2024, share: 2000 / 2400 },
+    ])
+
+    expect(closeToRecords([row(2024, 2400, 12_000), row(2026, 500, 1000)], 2026)).toEqual([])
+  })
+})
+
+describe('recordsOfSeason', () => {
+  it('names the records set in a season', () => {
+    expect(
+      recordsOfSeason(
+        {
+          bestYear: { year: 2024, netKg: 2400 },
+          bestFieldYear: { fieldId: 'north', year: 2026, kgPerTree: 4 },
+          bestProduction: { date: '2026-11-13', oliveKg: 480, oilKg: 100 },
+          lowestAcidity: { date: '2024-11-20', acidity: 0.2 },
+        },
+        2026,
+        10,
+      ),
+    ).toEqual(['bestFieldYear', 'bestProduction'])
+  })
+})
+
+describe('priceLine', () => {
+  it('places the three prices on one line and works out what each kg left', () => {
+    const line = priceLine({ costPerKg: 2.8, breakEvenPrice: 2.1, averagePrice: 7 })
+
+    expect(line.price).toBe(1)
+    expect(line.cost).toBeCloseTo(0.4)
+    expect(line.marginPerKg).toBeCloseTo(4.2)
+    expect(priceLine({}).cost).toBeUndefined()
+  })
+})
