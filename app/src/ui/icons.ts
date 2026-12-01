@@ -18,6 +18,7 @@ export const ICONS = {
   plus: 'lucide:plus',
   trash: 'lucide:trash-2',
   transfer: 'lucide:arrow-right-left',
+  gift: 'lucide:gift',
   chevronLeft: 'lucide:chevron-left',
   chevronRight: 'lucide:chevron-right',
   chevronUp: 'lucide:chevron-up',

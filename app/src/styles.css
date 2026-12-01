@@ -666,6 +666,8 @@ span.date-text { display: block; white-space: nowrap; }
 .chart { --series-0: #5f7a1e; --series-1: #2a78d6; --series-2: #d9741c; position: relative; margin: 8px 0 12px; }
 @media (prefers-color-scheme: dark) { .chart { --series-0: #869b3e; --series-1: #3987e5; --series-2: #d27c2c; } }
 .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+/* On a computer a chart would grow very tall with the width: keep it to a readable size. */
+.chart { max-width: 600px; margin-inline: auto; }
 .chart-grid { stroke: var(--line); stroke-width: 1; }
 .chart-axis { stroke: var(--muted); stroke-width: 1; }
 /* Charts are drawn 340 wide and shrink to about 320 on phones: 13 keeps every label at 12px or more. */
@@ -1102,10 +1104,10 @@ fieldset.plain:disabled .btn, fieldset.plain:disabled .input { opacity: 0.7; }
 /* Oil page. A short summary of the season, then on a phone one part at a time (tabs):
    extractions, oil per field, stock. On a computer everything shows side by side. */
 .oil-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.oil-stats > div { display: flex; flex-direction: column; min-width: 0; }
+.oil-stats > div { display: flex; flex-direction: column; align-items: center; min-width: 0; text-align: center; }
 .oil-stats strong { font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 .oil-stats > .oil-stat-net { display: none; }
-.oil-summary-line { margin: 10px 0 0; padding-top: 10px; border-top: 1px solid var(--line); }
+.oil-summary-line { text-align: center; margin: 10px 0 0; padding-top: 10px; border-top: 1px solid var(--line); }
 .oil-tabs, .part-tabs {
   display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; padding: 4px;
   margin-bottom: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 999px;
@@ -1187,7 +1189,7 @@ fieldset.plain:disabled .btn, fieldset.plain:disabled .input { opacity: 0.7; }
 .answer-value strong { font-size: 1.45rem; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .answer-value small { font-size: 0.82rem; color: var(--muted); }
 .answer-note { font-size: 0.78rem; color: var(--muted); }
-.answer-note + .answer-note { font-style: italic; }
+.answer-what { font-size: 0.8rem; font-weight: 600; }
 .answer-tile .badge-bar { align-self: stretch; margin: 6px 0 2px; }
 .answer-badge { position: absolute; top: 10px; right: 10px; padding: 2px 8px; border-radius: 999px; background: #e8eed6; color: #3f4d1d;
   font-size: 0.7rem; font-weight: 700; }
@@ -1254,3 +1256,34 @@ fieldset.plain:disabled .btn, fieldset.plain:disabled .input { opacity: 0.7; }
   .answer-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .answer-grid .answer-tile.wide { grid-column: span 2; }
 }
+
+.price-line-end { position: absolute; top: 58px; font-size: 0.7rem; color: var(--muted); }
+.price-line-end.start { left: 0; }
+.price-line-end.end { right: 0; }
+.wrap-up { display: flex; align-items: flex-start; gap: 12px; }
+.wrap-up h3 { margin: 0 0 4px; }
+.wrap-up p { margin: 0; }
+.wrap-up-icon { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: #e8eed6; font-size: 1.4rem; }
+.wrap-up-icon.best { background: #f3e7b8; }
+@media (prefers-color-scheme: dark) { .wrap-up-icon, .wrap-up-icon.best { background: #2f3a1a; } }
+
+/* Oil page stock: move, own use and sell as equal buttons in one row, sell filled. */
+.stock-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
+.stock-actions.count-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.stock-actions.count-1 { grid-template-columns: minmax(0, 1fr); }
+.stock-action { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 64px;
+  padding: 6px 4px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink);
+  font: inherit; font-size: 0.85rem; text-align: center; text-decoration: none; cursor: pointer; }
+.stock-action.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+
+/* Money: what the olive oil in stock is worth, one line per place */
+.stock-place {
+  display: flex;
+  flex-direction: column;
+  padding-left: 0.75rem;
+  border-left: 2px solid var(--line);
+}
+
+.records-close h3 { margin: 0; }
+/* Keep a tile's label clear of its "new" badge */
+.answer-tile:has(.answer-badge) .answer-label { padding-right: 44px; }

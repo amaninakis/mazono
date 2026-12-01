@@ -13,8 +13,14 @@ import { parseISODate, seasonLabel, seasonOf, todayISO } from '../core/dates'
 import { formatMoney, formatNumber, formatYield } from '../core/format'
 import { farmRecords } from '../core/records'
 import { seasonHistory } from '../core/reports'
-import { closeToRecords, recordsOfSeason } from '../core/reportViews'
+import {
+  closeToRecords,
+  harvestGoing,
+  recordsOfSeason,
+  seasonWrapUp,
+} from '../core/reportViews'
 import { unitLabel } from '../core/units'
+import { oliveEstimate } from '../core/yearReport'
 import { formatLocale } from '../i18n'
 import { canDo, useFarm } from './farm'
 import AnswerTile from './report/AnswerTile.vue'
@@ -97,7 +103,7 @@ const cards = computed<Card[]>(() => {
     best.bestYear && {
       key: 'bestYear',
       icon: '🏆',
-      value: kg(best.bestYear.netKg),
+      value: kg(best.bestYear.oilKg),
       detail: seasonLabel(best.bestYear.year),
     },
     best.bestYieldYear && {
@@ -185,20 +191,73 @@ const brokenNames = computed(() =>
     .filter((card) => newKeys.value.has(card.key))
     .map((card) => translate(`records.card.${card.key}`)),
 )
+const history = computed(() => seasonHistory(farm.value.extractions, startMonth.value))
+/** Records "within reach" only while this year's harvest is still going on. */
+const harvesting = computed(() => {
+  const harvestTypes = new Set(
+    farm.value.taskTypes.filter((x) => x.inputKind === 'harvest').map((x) => x.id),
+  )
+
+  return harvestGoing({
+    entries: farm.value.entries,
+    harvestTypeIds: harvestTypes,
+    waitingKg: oliveEstimate({
+      season: thisSeason.value,
+      entries: farm.value.entries,
+      extractions: farm.value.extractions,
+      units: farm.value.units,
+      harvestTypeIds: harvestTypes,
+      seasonStartMonth: startMonth.value,
+    }).estimatedKg,
+    today: todayISO(),
+  })
+})
 const close = computed(() =>
-  closeToRecords(
-    seasonHistory(farm.value.extractions, startMonth.value),
-    thisSeason.value,
-  ).map((row) => ({
-    ...row,
-    line: translate('records.close.line', {
-      now: kg(row.now),
-      record: kg(row.record),
-      season: seasonLabel(row.recordSeason),
-      missing: kg(row.record - row.now),
-    }),
-  })),
+  harvesting.value
+    ? closeToRecords(history.value, thisSeason.value).map((row) => ({
+        ...row,
+        line: translate('records.close.line', {
+          now: kg(row.now),
+          record: kg(row.record),
+          season: seasonLabel(row.recordSeason),
+          missing: kg(row.record - row.now),
+        }),
+      }))
+    : [],
 )
+/** After the harvest: a word on how the year went instead of records within reach. */
+const wrapUp = computed(() => {
+  if (harvesting.value) {
+    return undefined
+  }
+  const season = seasonWrapUp(history.value, thisSeason.value)
+  if (!season) {
+    return undefined
+  }
+  if (season.best && season.share != null && season.share < 1) {
+    return {
+      best: false,
+      title: translate('records.wrap.title'),
+      text: translate('records.wrap.text', {
+        kg: kg(season.oilKg),
+        percent: Math.round(season.share * 100),
+        season: seasonLabel(season.best.season),
+      }),
+    }
+  }
+
+  return season.best
+    ? {
+        best: true,
+        title: translate('records.wrap.bestTitle'),
+        text: translate('records.wrap.bestText', { kg: kg(season.oilKg) }),
+      }
+    : {
+        best: false,
+        title: translate('records.wrap.title'),
+        text: translate('records.wrap.firstText', { kg: kg(season.oilKg) }),
+      }
+})
 
 const totalLines = computed(() =>
   [
@@ -379,14 +438,14 @@ function showAnother(card: Comparison) {
       :key="card.key"
       :label="$t(`records.nick.${card.key}`)"
       :value="card.value"
+      :what="$t(`records.what.${card.key}`)"
       :notes="[card.detail, $t(`records.quip.${card.key}`)]"
       :badge="newKeys.has(card.key) ? $t('records.newTag') : undefined"
     />
   </div>
 
-  <section v-if="close.length" class="card">
+  <section v-if="close.length" class="card records-close">
     <h3>{{ $t('records.close.title') }}</h3>
-    <p class="muted small">{{ $t('records.close.subtitle') }}</p>
     <div v-for="row in close" :key="row.kind" class="close-record">
       <div class="row-between">
         <span>{{ $t(`records.close.${row.kind}`) }}</span>
@@ -403,6 +462,15 @@ function showAnother(card: Comparison) {
         <span :style="{ width: `${Math.round(row.share * 100)}%` }"></span>
       </span>
       <small class="muted">{{ row.line }}</small>
+    </div>
+  </section>
+  <section v-else-if="wrapUp" class="card wrap-up">
+    <span class="wrap-up-icon" :class="{ best: wrapUp.best }" aria-hidden="true">{{
+      wrapUp.best ? '🏆' : '🫒'
+    }}</span>
+    <div>
+      <h3>{{ wrapUp.title }}</h3>
+      <p>{{ wrapUp.text }} {{ $t('records.wrap.next') }}</p>
     </div>
   </section>
 

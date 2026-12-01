@@ -95,7 +95,7 @@ const { records, totals } = farmRecords({
 
 describe('farmRecords', () => {
   it('finds the best years and productions', () => {
-    expect(records.bestYear).toEqual({ year: 2025, netKg: 288 })
+    expect(records.bestYear).toEqual({ year: 2025, oilKg: 320, netKg: 288 })
     expect(records.bestYieldYear?.year).toBe(2026) // 110 ÷ 480 beats 320 ÷ 1600
     expect(records.bestProduction?.date).toBe('2027-01-20')
     expect(records.biggestProduction).toEqual({ date: '2025-11-15', oilKg: 320 })

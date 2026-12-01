@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { MoneyShown, Period } from '../core/money'
+import type { MoneyShown, Period, PlaceValue } from '../core/money'
 import type { Transaction, TransactionKind } from '../core/types'
 import { useTranslation } from 'i18next-vue'
 import { computed } from 'vue'
@@ -12,6 +12,7 @@ import {
   lastSalePrice,
   moneyTotals,
   stockForValue,
+  stockValueByPlace,
   taxEstimate,
 } from '../core/money'
 import { isUntrackedSale, stockLevels, trackedVintages } from '../core/oil'
@@ -85,7 +86,33 @@ const valueLocations = computed(() =>
 const counted = computed(
   () => farm.value.settings.stockValueLocations ?? valueLocations.value.map((x) => x.id),
 )
-const stockKg = computed(() => stockForValue(stock.value, counted.value))
+const placeValues = computed(() =>
+  stockValueByPlace({
+    stock: stock.value,
+    locationIds: counted.value,
+    locations: farm.value.locations,
+    transactions: farm.value.transactions,
+  }),
+)
+const stockValueTotal = computed(() =>
+  placeValues.value.reduce((sum, row) => sum + row.value, 0),
+)
+
+function placeName(id?: string) {
+  const location = farm.value.locations.find((x) => x.id === id)
+  return location ? locationName(translate, location) : ''
+}
+
+function priceNote(row: PlaceValue) {
+  if (row.priceFrom === 'here') {
+    return translate('money.priceHere')
+  }
+  if (row.priceFrom === 'otherStore') {
+    return translate('money.priceFrom', { place: placeName(row.priceFromId) })
+  }
+
+  return translate('money.priceLatest')
+}
 
 function toggleValueLocation(id: string) {
   const next = counted.value.includes(id)
@@ -267,11 +294,20 @@ const canEditSettings = computed(() => canDo(farm.value, 'settings', 'change'))
         <template v-if="anyStock && lastPrice">
           <span class="row-between">
             <span class="muted">{{ $t('money.stockValue') }}</span>
-            <strong>≈ {{ eur(stockKg * lastPrice) }}</strong>
+            <strong>≈ {{ eur(stockValueTotal) }}</strong>
           </span>
-          <span class="muted">{{
-            $t('money.stockValueLine', { kg: kgFmt(stockKg), price: eur(lastPrice) })
-          }}</span>
+          <span v-for="row in placeValues" :key="row.locationId" class="stock-place">
+            <span class="row-between">
+              <span>{{ placeName(row.locationId) }}</span>
+              <span>{{ eur(row.value) }}</span>
+            </span>
+            <span class="muted"
+              >{{
+                $t('money.stockPlaceLine', { kg: kgFmt(row.kg), price: eur(row.pricePerKg) })
+              }}
+              · {{ priceNote(row) }}</span
+            >
+          </span>
         </template>
       </div>
       <div

@@ -505,20 +505,39 @@ async function removeAnyway() {
         </ul>
         <p class="small">{{ $t('shortfall.fix') }}</p>
       </div>
-      <div v-if="stockRows.length && (canEditOil || canEditMoney)" class="actions wrap">
+      <div
+        v-if="stockRows.length && (canEditOil || canEditMoney)"
+        class="stock-actions"
+        :class="`count-${(canEditOil ? 2 : 0) + (canEditMoney ? 1 : 0)}`"
+      >
         <button
           v-if="canEditOil"
           type="button"
-          class="btn small"
+          class="stock-action"
+          :aria-label="$t('oil.transfer')"
           @click="moveKind = 'transfer'"
         >
-          <AppIcon name="transfer" :size="18" /> {{ $t('oil.transfer') }}
+          <AppIcon name="transfer" :size="22" />
+          <span>{{ $t('oil.transferShort') }}</span>
         </button>
-        <button v-if="canEditOil" type="button" class="btn small" @click="moveKind = 'ownUse'">
-          {{ $t('oil.ownUse') }}
+        <button
+          v-if="canEditOil"
+          type="button"
+          class="stock-action"
+          :aria-label="$t('oil.ownUse')"
+          @click="moveKind = 'ownUse'"
+        >
+          <AppIcon name="gift" :size="22" />
+          <span>{{ $t('oil.ownUseShort') }}</span>
         </button>
-        <RouterLink v-if="canEditMoney" to="/money/new/sale" class="btn small">
-          <OilDrop /> {{ $t('money.addSale') }}
+        <RouterLink
+          v-if="canEditMoney"
+          to="/money/new/sale"
+          class="stock-action primary"
+          :aria-label="$t('money.addSale')"
+        >
+          <OilDrop />
+          <span>{{ $t('oil.sellShort') }}</span>
         </RouterLink>
       </div>
       <template v-if="movements.length">

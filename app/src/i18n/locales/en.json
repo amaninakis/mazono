@@ -286,7 +286,10 @@
     "day": "Day",
     "mill": "Mill",
     "fieldsTab": "Fields",
-    "stockTab": "Stock"
+    "stockTab": "Stock",
+    "transferShort": "Move",
+    "ownUseShort": "Own use",
+    "sellShort": "Sell"
   },
   "extraction": {
     "title": "Mill extraction",
@@ -356,7 +359,10 @@
     "tax": "Estimated tax ({{percent}}%)",
     "afterTax": "After tax",
     "stockValue": "Olive oil in stock",
-    "stockValueLine": "{{kg}} kg × {{price}}/kg (last sale)",
+    "stockPlaceLine": "{{kg}} kg × {{price}}",
+    "priceHere": "last sale from here",
+    "priceFrom": "no sale from here yet, using the price from: {{place}}",
+    "priceLatest": "no sale from here yet, using the latest price",
     "averagePrice": "Average price {{price}}/kg",
     "soldKg": "{{kg}} kg sold",
     "addExpense": "Add expense",
@@ -516,7 +522,8 @@
       "oilNothingYet": "Once you record the year's first harvest, you'll see here how much olive oil to expect.",
       "oilNeedsYield": "The estimate for the olive oil from the olives not weighed yet will appear here after your first production at the mill.",
       "oilNeedsWeight": "The olive oil from {{units}} will be added as soon as we know what they weigh: at the first weigh-in, or set roughly how many kg they are in Settings.",
-      "expectedOnly": "about {{expected}} from the olives not weighed yet"
+      "expectedOnly": "about {{expected}} from the olives not weighed yet",
+      "noCompareData": "There are no records of “{{what}}” {{when}}. Pick something else for the chart to show."
     },
     "shadeLegend": {
       "lighter": "Lighter: better",
@@ -534,7 +541,7 @@
       "seasons": "How each year went",
       "yield": "When the olives give the most olive oil",
       "money": "What each kilo of olive oil costs you",
-      "records": "Your best moments, from the start"
+      "records": "The best moments of your olive grove"
     },
     "yearHeading": "Current year {{season}}",
     "pill": {
@@ -620,7 +627,8 @@
       "pillPrice": "Average price",
       "detailsEach": "Details, every year",
       "howMargin": "“Left you” = average sale price minus the cost per kilo.",
-      "noYear": "No expenses or sales for this year yet."
+      "noYear": "No expenses or sales for this year yet.",
+      "lineFrom": "the line starts at {{price}}"
     },
     "yearR": {
       "madeSoFar": "{{kg}} made so far",
@@ -668,7 +676,7 @@
     "nick": {
       "bestYear": "The legendary year",
       "bestYieldYear": "The most fruitful year",
-      "bestFieldYear": "Champion field",
+      "bestFieldYear": "The champion field",
       "topField": "The most generous field",
       "bestProduction": "The juiciest olives",
       "biggestProduction": "The biggest batch",
@@ -691,13 +699,32 @@
     },
     "close": {
       "title": "Almost there!",
-      "subtitle": "Records that could still fall before the year ends",
-      "oil": "Most olive oil received in a year",
-      "olives": "Most olives in a year",
+      "oil": "Compared with the most olive oil produced in one year",
+      "olives": "Compared with the most olives picked in one year",
       "line": "This year {{now}} · record {{record}} ({{season}}) · {{missing}} to go"
     },
     "allRecords": "All records ({{count}})",
-    "howNew": "“New” is a record set during this year."
+    "howNew": "“New” is a record set during this year.",
+    "what": {
+      "bestYear": "Olive oil produced",
+      "bestYieldYear": "Yield of the year",
+      "bestFieldYear": "Olive oil produced per tree",
+      "topField": "Olive oil produced, all years",
+      "bestProduction": "Yield",
+      "biggestProduction": "Olive oil produced in one production",
+      "biggestDay": "Olives in one day",
+      "mostTreesDay": "Trees in one day",
+      "lowestAcidity": "Acidity",
+      "bestPrice": "Sale price per kilo"
+    },
+    "wrap": {
+      "title": "Good work this year!",
+      "text": "You produced {{kg}} of olive oil, {{percent}}% of your best year ({{season}}).",
+      "bestTitle": "Your best year yet!",
+      "bestText": "You produced {{kg}} of olive oil, more than in any other year.",
+      "firstText": "You produced {{kg}} of olive oil.",
+      "next": "Here’s to next year!"
+    }
   },
   "account": {
     "createTitle": "Create the administrator account",

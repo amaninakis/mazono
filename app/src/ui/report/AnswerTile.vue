@@ -9,6 +9,8 @@ defineProps<{
   label: string
   value: string
   remark?: string
+  /** What the number measures, when the label does not say it ("Olive oil produced"). */
+  what?: string
   notes?: string[]
   change?: { text: string; up: boolean }
   /** 0–1: shows a progress bar under the number. */
@@ -37,6 +39,7 @@ defineProps<{
     >
       <span :style="{ width: `${Math.round(progress * 100)}%` }"></span>
     </span>
+    <span v-if="what" class="answer-what">{{ what }}</span>
     <span v-for="note in notes ?? []" :key="note" class="answer-note">{{ note }}</span>
     <span v-if="change" class="change-chip" :class="change.up ? 'up' : 'down'"
       >{{ change.up ? '▲' : '▼' }} {{ change.text }}</span

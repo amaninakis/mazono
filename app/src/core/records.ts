@@ -26,7 +26,8 @@ function best<T>(rows: T[], score: (row: T) => number): T | undefined {
 
 export interface FarmRecords {
   /** Year with the most oil after the mill's charges. */
-  bestYear?: { year: number; netKg: number }
+  /** The season with the most olive oil produced (before the mill's charges). */
+  bestYear?: { year: number; oilKg: number; netKg: number }
   /** Year with the best yield (oil ÷ olives). */
   bestYieldYear?: { year: number; oliveKg: number; oilKg: number }
   /** The single production with the best yield. */
@@ -81,9 +82,9 @@ export function farmRecords(input: RecordsInput): {
 
   // Years
   const history = seasonHistory(extractions, startMonth)
-  const topYear = best(history, (row) => row.netKg)
-  if (topYear && topYear.netKg > 0) {
-    records.bestYear = { year: topYear.season, netKg: topYear.netKg }
+  const topYear = best(history, (row) => row.oilKg)
+  if (topYear && topYear.oilKg > 0) {
+    records.bestYear = { year: topYear.season, oilKg: topYear.oilKg, netKg: topYear.netKg }
   }
   const topYieldYear = best(
     history.filter((row) => row.oliveKg > 0),
