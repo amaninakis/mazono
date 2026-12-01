@@ -237,10 +237,9 @@ export interface YearEconomics {
   net: number
   /** Net oil of the season that starts in this year (its costs are mostly this year's). */
   netOilKg: number
-  /** Expenses ÷ net oil. */
-  costPerKg?: number
   /**
-   * Price per kg at which selling all the net oil covers the expenses left after other income.
+   * The one price to know: per kg of net oil, what selling it must bring for the year to
+   * break even, i.e. (all expenses − all income other than olive oil sales) ÷ net oil.
    */
   breakEvenPrice?: number
   /** Average price of the oil sold this year (before fees). */
@@ -283,7 +282,6 @@ export function yearEconomics(
         averagePrice: totals.averagePrice,
       }
       if (netOilKg > 0 && totals.expenses > 0) {
-        row.costPerKg = round(totals.expenses / netOilKg)
         row.breakEvenPrice = round(
           Math.max(totals.expenses - totals.otherIncome, 0) / netOilKg,
         )

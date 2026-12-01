@@ -16,10 +16,10 @@ import HowItWorks from './HowItWorks.vue'
 import ReportHeader from './ReportHeader.vue'
 
 /**
- * What each kilo of olive oil costs: what each kilo sold left after its cost, the cost, the
- * break-even price and the average price on one line, then year by year.
+ * What each kilo of olive oil costs: one break-even price (all expenses minus all other
+ * income, per kg of net olive oil) against the average sale price, then year by year.
  */
-type PriceMetric = 'cost' | 'breakEven' | 'price'
+type PriceMetric = 'breakEven' | 'price'
 
 const { t: translate } = useTranslation()
 const farm = useFarm()
@@ -62,14 +62,17 @@ const hero = computed(() => {
       good: margin >= 0,
     }
   }
-  if (row.value?.costPerKg != null) {
-    return { label: translate('reports.cost.costOnly'), value: eur(row.value.costPerKg) }
+  if (row.value?.breakEvenPrice != null) {
+    return {
+      label: translate('reports.cost.breakEvenOnly'),
+      value: eur(row.value.breakEvenPrice),
+    }
   }
 
   return undefined
 })
 
-/** Marks on the price line, from 0 € on the left to the highest price on the right. */
+/** Marks on the price line: break-even and the average price. */
 const marks = computed(() =>
   [
     {
@@ -77,12 +80,6 @@ const marks = computed(() =>
       at: line.value.breakEven,
       label: translate('reports.cost.breakEven'),
       price: row.value?.breakEvenPrice,
-    },
-    {
-      key: 'cost',
-      at: line.value.cost,
-      label: translate('reports.cost.cost'),
-      price: row.value?.costPerKg,
     },
     {
       key: 'price',
@@ -93,17 +90,15 @@ const marks = computed(() =>
   ].filter((mark) => mark.at != null && mark.price != null),
 )
 
-const METRICS: PriceMetric[] = ['cost', 'breakEven', 'price']
-const metric = ref<PriceMetric>('cost')
+const METRICS: PriceMetric[] = ['breakEven', 'price']
+const metric = ref<PriceMetric>('breakEven')
 const PILLS: Record<PriceMetric, string> = {
-  cost: 'reports.cost.pillCost',
   breakEven: 'reports.cost.pillBreakEven',
   price: 'reports.cost.pillPrice',
 }
 const bars = computed(() =>
   years.value.slice(-6).map((each) => {
     const value = {
-      cost: each.costPerKg,
       breakEven: each.breakEvenPrice,
       price: each.averagePrice,
     }[metric.value]
@@ -131,7 +126,6 @@ function exportCsv() {
       translate('money.expenses'),
       translate('money.net'),
       translate('reports.netOilOfSeason'),
-      translate('reports.costPerKg'),
       translate('reports.breakEven'),
       translate('reports.averagePrice'),
     ],
@@ -143,7 +137,6 @@ function exportCsv() {
       each.expenses,
       each.net,
       each.netOilKg,
-      each.costPerKg,
       each.breakEvenPrice,
       each.averagePrice,
     ]),
@@ -174,9 +167,12 @@ function exportCsv() {
       <div v-if="marks.length" class="price-line" aria-hidden="true">
         <span class="price-line-track"></span>
         <span
-          v-if="line.cost != null && line.price != null && line.price > line.cost"
+          v-if="line.breakEven != null && line.price != null && line.price > line.breakEven"
           class="price-line-profit"
-          :style="{ left: `${line.cost * 100}%`, width: `${(line.price - line.cost) * 100}%` }"
+          :style="{
+            left: `${line.breakEven * 100}%`,
+            width: `${(line.price - line.breakEven) * 100}%`,
+          }"
         ></span>
         <span v-if="line.from > 0" class="price-line-end start">{{ eur(line.from) }}</span>
         <span v-if="line.from > 0" class="price-line-end end">{{ eur(line.to) }}</span>
@@ -257,10 +253,6 @@ function exportCsv() {
         <div>
           <dt>{{ $t('reports.cost.netOil') }}</dt>
           <dd>{{ each.netOilKg ? kg(each.netOilKg) : '–' }}</dd>
-        </div>
-        <div>
-          <dt>{{ $t('reports.costPerKg') }}</dt>
-          <dd>{{ perKg(each.costPerKg) }}</dd>
         </div>
         <div>
           <dt>{{ $t('reports.breakEven') }}</dt>
