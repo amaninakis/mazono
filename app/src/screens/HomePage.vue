@@ -254,7 +254,7 @@ const olivesLine = computed(() => {
   if (estimatedKg > 0) {
     return {
       value: `≈\u00A0${kgText(totalKg)}`,
-      unit: 'kg',
+      unit: translate('common.kg'),
       note:
         weighedKg > 0
           ? translate('home.weighedPlusEstimate', {
@@ -267,7 +267,7 @@ const olivesLine = computed(() => {
   if (weighedKg > 0) {
     return {
       value: kgText(weighedKg),
-      unit: 'kg',
+      unit: translate('common.kg'),
       note: translate('home.productions', { count: summary.value.productions }),
     }
   }
@@ -275,7 +275,7 @@ const olivesLine = computed(() => {
     Object.entries(summary.value.units).sort((left, right) => right[1] - left[1])[0] ?? []
   const unit = farm.value.units.find((x) => x.id === unitId)
   if (!unit || !amount) {
-    return { value: '0', unit: 'kg', note: translate('home.noProductions') }
+    return { value: '0', unit: translate('common.kg'), note: translate('home.noProductions') }
   }
 
   return {
@@ -356,7 +356,7 @@ const soldNote = computed(() => {
   const money = formatMoney(sold.value.amount, loc)
 
   return sold.value.pricePerKg
-    ? `${money} · ${formatMoney(sold.value.pricePerKg, loc)}/kg`
+    ? `${money} · ${translate('reports.perKg', { price: formatMoney(sold.value.pricePerKg, loc) })}`
     : money
 })
 
@@ -612,7 +612,9 @@ function millName(id: string | undefined) {
         </RouterLink>
         <RouterLink to="/oil" class="card home-tile">
           <span class="muted small">{{ oilNet ? $t('home.oilNet') : $t('home.oil') }}</span>
-          <span class="home-figure">{{ oilLine.value }} <small>kg</small></span>
+          <span class="home-figure"
+            >{{ oilLine.value }} <small>{{ $t('common.kg') }}</small></span
+          >
           <span class="muted small">{{ oilLine.note }}</span>
         </RouterLink>
       </template>
@@ -620,14 +622,16 @@ function millName(id: string | undefined) {
         <RouterLink to="/oil" class="card home-tile">
           <span class="muted small">{{ $t('home.stock') }}</span>
           <span class="home-figure"
-            >{{ formatNumber(stock.kg, formatLocale, 0) }} <small>kg</small></span
+            >{{ formatNumber(stock.kg, formatLocale, 0) }}
+            <small>{{ $t('common.kg') }}</small></span
           >
           <span class="muted small">{{ stockNote }}</span>
         </RouterLink>
         <RouterLink :to="seeMoney ? '/money' : '/oil'" class="card home-tile">
           <span class="muted small">{{ $t('home.sold') }}</span>
           <span class="home-figure"
-            >{{ formatNumber(sold.kg, formatLocale, 0) }} <small>kg</small></span
+            >{{ formatNumber(sold.kg, formatLocale, 0) }}
+            <small>{{ $t('common.kg') }}</small></span
           >
           <span class="muted small">{{ soldNote }}</span>
         </RouterLink>
