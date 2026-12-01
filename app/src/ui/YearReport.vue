@@ -17,6 +17,7 @@ import {
   averageCurve,
   cumulativeCurves,
   dayOfSeason,
+  harvestDaysByDay,
   oilEstimate,
   oliveEstimate,
   valueOnDay,
@@ -475,6 +476,48 @@ function changeText(change: number) {
   return translate('reports.changeVs.year', { change, year: seasonLabel(compare.value ?? 0) })
 }
 const oilChange = computed(() => changeBy('oil'))
+
+/**
+ * Harvest days so far against the chosen year (or the average) by the same day: a plain note.
+ */
+const daysChange = computed(() => {
+  if (compare.value == null) {
+    return undefined
+  }
+  const days = harvestDaysByDay({
+    entries: farm.value.entries,
+    harvestTypeIds: harvestTypeIds.value,
+    day: todayDay.value,
+    seasonStartMonth: startMonth.value,
+  })
+  let count: number | undefined
+  if (compare.value === 'average') {
+    const earlier = [...days.entries()].filter(([year]) => year < season.value)
+    count = earlier.length
+      ? Math.round(earlier.reduce((sum, [, value]) => sum + value, 0) / earlier.length)
+      : undefined
+  } else {
+    count = days.get(compare.value)
+  }
+  if (!count) {
+    return undefined
+  }
+  const key: Record<'average' | 'lastYear' | 'year', string> = {
+    average: 'reports.yearR.daysThen.average',
+    lastYear: 'reports.yearR.daysThen.lastYear',
+    year: 'reports.yearR.daysThen.year',
+  }
+  let which: keyof typeof key = 'year'
+  if (compare.value === 'average') {
+    which = 'average'
+  } else if (compare.value === season.value - 1) {
+    which = 'lastYear'
+  }
+
+  return {
+    text: translate(key[which], { count, year: seasonLabel(Number(compare.value)) }),
+  }
+})
 const treesChange = computed(() => changeBy('trees'))
 
 const oilTile = computed(() =>
@@ -487,10 +530,23 @@ const oilTile = computed(() =>
     : {
         value: kg(summary.value.oilKg),
         notes: summary.value.oilKg
-          ? [translate('reports.year.afterCharges', { kg: kg(summary.value.netOilKg) })]
+          ? [translate('reports.yearR.net', { kg: kg(summary.value.netOilKg) })]
           : [],
       },
 )
+/** The olives in the farm's collecting unit (or the unit used most), e.g. "127 τσουβάλια". */
+const defaultUnitLine = computed(() => {
+  const used = Object.entries(summary.value.units).filter(([, amount]) => amount > 0)
+  if (!used.length) {
+    return undefined
+  }
+  const defaultId = farm.value.units.find((unit) => unit.isDefault && !unit.deletedAt)?.id
+  const [unitId, amount] =
+    used.find(([id]) => id === defaultId) ??
+    used.sort(([, left], [, right]) => right - left)[0]
+
+  return unitAmount(unitId, amount, 1)
+})
 const olivesTile = computed(() =>
   olives.value.estimatedKg
     ? {
@@ -500,7 +556,10 @@ const olivesTile = computed(() =>
       }
     : {
         value: kg(olives.value.weighedKg),
-        notes: [translate('reports.year.productions', { count: summary.value.productions })],
+        notes: [
+          ...(defaultUnitLine.value ? [defaultUnitLine.value] : []),
+          translate('reports.yearR.productions', { count: summary.value.productions }),
+        ],
       },
 )
 const treesPerHarvestDay = computed(() =>
@@ -534,7 +593,6 @@ function compareChange(event: Event) {
 
   <div class="answer-grid">
     <AnswerTile
-      wide
       :label="$t('reports.year.oil')"
       :value="oilTile.value"
       :remark="oilTile.remark"
@@ -542,7 +600,6 @@ function compareChange(event: Event) {
       :change="oilChange"
     />
     <AnswerTile
-      wide
       :label="$t('reports.year.olives')"
       :value="olivesTile.value"
       :remark="olivesTile.remark"
@@ -571,6 +628,7 @@ function compareChange(event: Event) {
           ? [$t('reports.yearR.treesADay', { trees: trees(treesPerHarvestDay) })]
           : []
       "
+      :change="daysChange"
     />
   </div>
 

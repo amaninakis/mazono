@@ -501,3 +501,34 @@ function oilStatus(
 
   return olives.weighedKg > 0 ? 'allWeighed' : 'nothingYet'
 }
+
+/**
+ * Harvest days (days with harvested units entered) of each season up to and including a day
+ * of the season, to compare this year's days with earlier years' by the same day.
+ */
+export function harvestDaysByDay(input: {
+  entries: TaskEntry[]
+  harvestTypeIds: Set<string>
+  day: number
+  seasonStartMonth?: number
+}): Map<number, number> {
+  const startMonth = input.seasonStartMonth ?? 3
+  const dates = new Map<number, Set<ISODate>>()
+  for (const entry of live(input.entries)) {
+    if (
+      !input.harvestTypeIds.has(entry.taskTypeId) ||
+      !(entry.quantities ?? []).some((quantity) => quantity.amount > 0) ||
+      dayOfSeason(entry.date, startMonth) > input.day
+    ) {
+      continue
+    }
+    const season = seasonOf(entry.date, startMonth)
+    const seasonDates = dates.get(season) ?? new Set<ISODate>()
+    seasonDates.add(entry.date)
+    dates.set(season, seasonDates)
+  }
+
+  return new Map(
+    [...dates.entries()].map(([season, seasonDates]) => [season, seasonDates.size]),
+  )
+}
