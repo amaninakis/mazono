@@ -1181,7 +1181,7 @@ fieldset.plain:disabled .btn, fieldset.plain:disabled .input { opacity: 0.7; }
 .answer-grid.thirds { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .answer-grid.thirds .answer-tile { align-items: center; justify-content: space-between; text-align: center; padding: 10px 8px; }
 .answer-grid.thirds .answer-value strong { font-size: 1.05rem; }
-.answer-tile { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0;
+.answer-tile { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; min-width: 0;
   padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
 .answer-tile.wide { grid-column: 1 / -1; }
 .answer-label { font-size: 0.82rem; color: var(--muted); }
@@ -1191,7 +1191,7 @@ fieldset.plain:disabled .btn, fieldset.plain:disabled .input { opacity: 0.7; }
 .answer-note { font-size: 0.78rem; color: var(--muted); }
 .answer-what { font-size: 0.8rem; font-weight: 600; }
 .answer-tile .badge-bar { align-self: stretch; margin: 6px 0 2px; }
-.answer-badge { position: absolute; top: 10px; right: 10px; padding: 2px 8px; border-radius: 999px; background: #e8eed6; color: #3f4d1d;
+.answer-badge { position: absolute; top: -9px; right: 10px; padding: 2px 8px; border-radius: 999px; background: #e8eed6; color: #3f4d1d;
   font-size: 0.7rem; font-weight: 700; }
 .change-chip { margin-top: 6px; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
 .change-chip.up { background: #e8eed6; color: #3f4d1d; }
@@ -1280,8 +1280,6 @@ fieldset.plain:disabled .btn, fieldset.plain:disabled .input { opacity: 0.7; }
 }
 
 .records-close h3 { margin: 0; }
-/* Keep a tile's label clear of its "new" badge */
-.answer-tile:has(.answer-badge) .answer-label { padding-right: 44px; }
 
 /* Money: the "counts olive oil at" chips read like the tabs below them */
 .value-places .chip { min-height: 44px; padding: 0 12px; font-size: 0.92rem; }
