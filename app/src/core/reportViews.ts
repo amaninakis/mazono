@@ -226,17 +226,20 @@ export function priceLine(input: {
   const prices = [input.costPerKg, input.breakEvenPrice, input.averagePrice]
     .filter((price): price is number => price != null)
     .map((price) => Math.max(price, 0))
-  const to = Math.max(0, ...prices)
+  const highest = Math.max(0, ...prices)
   const lowest = prices.length ? Math.min(...prices) : 0
   /** Below this share of the highest price the prices are spread enough from 0. */
   const ZOOM_FROM = 0.4
   const STEP = 0.5
+  /** Room left after the highest price, so its label never sits on the card's edge. */
+  const ROOM_AFTER = 1.2
   let from = 0
-  if (prices.length > 1 && to > 0 && lowest / to > ZOOM_FROM) {
-    from = Math.max(0, Math.floor((lowest - (to - lowest) * 0.6) / STEP) * STEP)
-    if (from >= lowest) {
-      from = Math.max(0, lowest - STEP)
-    }
+  let to = highest * ROOM_AFTER
+  if (prices.length > 1 && highest > 0 && lowest / highest > ZOOM_FROM) {
+    // Zoomed in: leave half the spread (rounded out to 0,50 €) free on both sides.
+    const spread = Math.max(highest - lowest, STEP / 2)
+    from = Math.max(0, Math.floor((lowest - spread / 2) / STEP) * STEP)
+    to = Math.ceil((highest + spread / 2) / STEP) * STEP
   }
   function at(value?: number) {
     return value == null || to <= from ? undefined : (Math.max(value, 0) - from) / (to - from)
