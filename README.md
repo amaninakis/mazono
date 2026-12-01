@@ -14,8 +14,8 @@ Available in **English** and **Ελληνικά**. Works offline on your phone a
 
 ## What it does
 
-Season's work is grouped by **farming year**: from the spring work (1 March) to the end of the harvest and
-the last mill visit (February), named by its year. Money is counted per calendar year.
+Season's work is grouped by **farming year**: from the spring work to the end of the harvest and
+the last mill visit (possibly end of February), named by its year. Money is counted per calendar year.
 
 ### Home page
 
