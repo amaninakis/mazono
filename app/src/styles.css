@@ -1196,6 +1196,7 @@ fieldset.plain:disabled .btn, fieldset.plain:disabled .input { opacity: 0.7; }
 .change-chip { margin-top: 6px; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
 .change-chip.up { background: #e8eed6; color: #3f4d1d; }
 .change-chip.down { background: var(--accent-soft); color: var(--accent); }
+.change-chip.neutral { background: var(--line); color: var(--muted); }
 @media (prefers-color-scheme: dark) {
   .change-chip.up, .answer-badge { background: #2f3a1a; color: #d2e19a; }
   .change-chip.down { color: var(--ink); }

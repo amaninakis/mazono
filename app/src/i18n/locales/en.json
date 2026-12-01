@@ -469,10 +469,7 @@
       "harvestDays_one": "in {{count}} harvest day",
       "harvestDays_other": "in {{count}} harvest days",
       "olives": "Olives",
-      "productions_one": "weighed at the mill, {{count}} production",
-      "productions_other": "weighed at the mill, {{count}} productions",
       "oil": "Olive oil",
-      "afterCharges": "{{kg}} after mill charges",
       "perHarvestDay": "Per harvest day",
       "perHarvestDayNote": "on average",
       "treesHarvested": "Trees harvested",
@@ -636,7 +633,18 @@
       "harvested": "{{percent}}% harvested",
       "howOlives": "Olives not weighed yet are worked out from what each unit (sack etc.) weighed at the weigh-ins, or the kilos you set in Settings.",
       "howOil": "The olive oil to expect comes from those olives at this year’s yield, or another year’s until this year’s first production.",
-      "howCompare": "The comparison is up to the same day of the year."
+      "howCompare": "The comparison is up to the same day of the year.",
+      "net": "{{kg}} net",
+      "productions_one": "{{count}} production",
+      "productions_other": "{{count}} productions",
+      "daysThen": {
+        "lastYear_one": "last year {{count}} day",
+        "lastYear_other": "last year {{count}} days",
+        "year_one": "{{year}}: {{count}} day",
+        "year_other": "{{year}}: {{count}} days",
+        "average_one": "average {{count}} day",
+        "average_other": "average {{count}} days"
+      }
     },
     "changeVs": {
       "lastYear": "{{change}}% on last year",

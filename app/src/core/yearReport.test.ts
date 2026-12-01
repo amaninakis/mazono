@@ -4,6 +4,7 @@ import {
   averageCurve,
   cumulativeCurves,
   dayOfSeason,
+  harvestDaysByDay,
   oilEstimate,
   oliveEstimate,
   valueOnDay,
@@ -398,5 +399,25 @@ describe('oilEstimate', () => {
     expect(oilEstimate({ season: 2026, extractions: [], olives: none }).status).toBe(
       'nothingYet',
     )
+  })
+})
+
+describe('harvestDaysByDay', () => {
+  it('counts each year’s harvest days up to the same day of the year', () => {
+    const days = harvestDaysByDay({
+      entries: [
+        harvest('1', '2025-11-01', 10, 5),
+        harvest('2', '2025-11-01', 10, 5, { fieldId: 'b' }),
+        harvest('3', '2025-11-03', 10, 5),
+        harvest('4', '2025-12-20', 10, 5),
+        harvest('5', '2026-11-02', 10, 5),
+        harvest('6', '2026-11-04', 10, 0),
+      ],
+      harvestTypeIds: new Set(['h']),
+      day: dayOfSeason('2026-11-10'),
+    })
+
+    expect(days.get(2025)).toBe(2)
+    expect(days.get(2026)).toBe(1)
   })
 })
