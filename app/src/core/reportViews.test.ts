@@ -150,8 +150,8 @@ describe('priceLine', () => {
   it('places the three prices on one line and works out what each kg left', () => {
     const line = priceLine({ costPerKg: 2.8, breakEvenPrice: 2.1, averagePrice: 7 })
 
-    expect(line.price).toBe(1)
-    expect(line.cost).toBeCloseTo(0.4)
+    expect(line.price).toBeCloseTo(1 / 1.2)
+    expect(line.cost).toBeCloseTo(0.4 / 1.2)
     expect(line.marginPerKg).toBeCloseTo(4.2)
     expect(line.from).toBe(0)
     expect(priceLine({}).cost).toBeUndefined()
@@ -161,9 +161,17 @@ describe('priceLine', () => {
     const line = priceLine({ costPerKg: 6.55, breakEvenPrice: 6.2, averagePrice: 7 })
 
     expect(line.from).toBe(5.5)
-    expect(line.breakEven).toBeCloseTo(0.7 / 1.5)
-    expect(line.cost).toBeCloseTo(1.05 / 1.5)
-    expect(line.price).toBe(1)
+    expect(line.to).toBe(7.5)
+    expect(line.breakEven).toBeCloseTo(0.35)
+    expect(line.cost).toBeCloseTo(0.525)
+    expect(line.price).toBeCloseTo(0.75)
+
+    // The case from the phone: no price sits at either end.
+    const bunched = priceLine({ costPerKg: 4.74, breakEvenPrice: 4.61, averagePrice: 4 })
+
+    expect(bunched.from).toBe(3.5)
+    expect(bunched.to).toBe(5.5)
+    expect(bunched.cost).toBeLessThan(0.8)
   })
 })
 
