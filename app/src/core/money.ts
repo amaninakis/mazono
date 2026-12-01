@@ -1,4 +1,4 @@
-import type { ISODate, Transaction, TransactionKind } from './types'
+import type { ISODate, StorageLocation, Transaction, TransactionKind } from './types'
 import { byNewest, seasonOf } from './dates'
 
 function live<T extends { deletedAt?: number }>(rows: T[]) {
@@ -295,4 +295,68 @@ export function categoryBars(input: {
   const largest = Math.max(0, ...bars.map((bar) => bar.amount))
 
   return bars.map((bar) => ({ ...bar, length: largest ? bar.amount / largest : 0 }))
+}
+
+/** One place's olive oil in stock and what it is worth. */
+export interface PlaceValue {
+  locationId: string
+  kg: number
+  pricePerKg: number
+  value: number
+  /**
+   * Where the price comes from: the last sale from this place; else the last sale from
+   * another store (not the mill), named by `priceFromId`; else the last sale of all.
+   */
+  priceFrom: 'here' | 'otherStore' | 'latest'
+  priceFromId?: string
+}
+
+/**
+ * What the olive oil in stock is worth, place by place: oil sold at the mill goes for less
+ * than oil sold from home in small packages, so each place takes the price of its own last
+ * sale. A store with no sale yet takes the last price from another store, and failing that
+ * (or for the mill) the last price of all. Places without a price are left out.
+ */
+export function stockValueByPlace(input: {
+  stock: Record<number, Record<string, number>>
+  locationIds: string[]
+  locations: StorageLocation[]
+  transactions: Transaction[]
+}): PlaceValue[] {
+  const sales = live(input.transactions)
+    .filter((tx) => tx.kind === 'sale' && tx.pricePerKg)
+    .sort(byNewest)
+  const mills = new Set(
+    input.locations.filter((place) => place.builtin === 'mill').map((place) => place.id),
+  )
+  const latestStoreSale = sales.find((tx) => tx.locationId && !mills.has(tx.locationId))
+  const latest = sales[0]
+  const rows: PlaceValue[] = []
+  for (const locationId of input.locationIds) {
+    let kg = 0
+    for (const byLocation of Object.values(input.stock)) {
+      kg += byLocation[locationId] ?? 0
+    }
+    if (kg <= 0.05) {
+      continue
+    }
+    const here = sales.find((tx) => tx.locationId === locationId)
+    let price: { pricePerKg: number; priceFrom: PlaceValue['priceFrom']; priceFromId?: string }
+    if (here?.pricePerKg) {
+      price = { pricePerKg: here.pricePerKg, priceFrom: 'here' }
+    } else if (!mills.has(locationId) && latestStoreSale?.pricePerKg) {
+      price = {
+        pricePerKg: latestStoreSale.pricePerKg,
+        priceFrom: 'otherStore',
+        priceFromId: latestStoreSale.locationId,
+      }
+    } else if (latest?.pricePerKg) {
+      price = { pricePerKg: latest.pricePerKg, priceFrom: 'latest' }
+    } else {
+      continue
+    }
+    rows.push({ locationId, kg, value: kg * price.pricePerKg, ...price })
+  }
+
+  return rows
 }

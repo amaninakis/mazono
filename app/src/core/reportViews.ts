@@ -1,6 +1,7 @@
 import type { FarmRecords } from './records'
 import type { FieldSeasonCell, FieldSeasonReport, SeasonHistoryRow } from './reports'
-import { seasonOf } from './dates'
+import type { ISODate, TaskEntry } from './types'
+import { addDays, seasonOf } from './dates'
 
 /* What the reports show at the top: the answers, how they changed, and the bests. */
 
@@ -147,8 +148,8 @@ export interface CloseRecord {
 }
 
 /**
- * Season records this season could still break: most oil (after charges) and most olives in
- * a year, when this season has reached at least half of the record but not passed it.
+ * Season records this season could still break: most olive oil produced and most olives in a
+ * year, when this season has reached at least half of the record but not passed it.
  */
 export function closeToRecords(history: SeasonHistoryRow[], current: number): CloseRecord[] {
   const now = history.find((row) => row.season === current)
@@ -159,7 +160,7 @@ export function closeToRecords(history: SeasonHistoryRow[], current: number): Cl
   const list: CloseRecord[] = []
   for (const kind of ['oil', 'olives'] as const) {
     function pick(row: SeasonHistoryRow) {
-      return kind === 'oil' ? row.netKg : row.oliveKg
+      return kind === 'oil' ? row.oilKg : row.oliveKg
     }
     const top = earlier.reduce<SeasonHistoryRow | undefined>(
       (best, row) => (!best || pick(row) > pick(best) ? row : best),
@@ -206,7 +207,9 @@ export function recordsOfSeason(
 
 /**
  * Where the cost per kg, the break-even price and the average sale price sit on one line
- * from 0 to the highest of them (0–1 each), and what each sold kg left after its cost.
+ * (0–1 each), and what each sold kg left after its cost. The line starts at 0 unless the
+ * prices are close together; then it starts a little below the lowest (in steps of 0,50 €)
+ * so they spread out instead of bunching at the right end. `from` and `to` are its ends.
  */
 export function priceLine(input: {
   costPerKg?: number
@@ -217,14 +220,26 @@ export function priceLine(input: {
   breakEven?: number
   price?: number
   marginPerKg?: number
+  from: number
+  to: number
 } {
-  const top = Math.max(
-    input.costPerKg ?? 0,
-    input.breakEvenPrice ?? 0,
-    input.averagePrice ?? 0,
-  )
+  const prices = [input.costPerKg, input.breakEvenPrice, input.averagePrice]
+    .filter((price): price is number => price != null)
+    .map((price) => Math.max(price, 0))
+  const to = Math.max(0, ...prices)
+  const lowest = prices.length ? Math.min(...prices) : 0
+  /** Below this share of the highest price the prices are spread enough from 0. */
+  const ZOOM_FROM = 0.4
+  const STEP = 0.5
+  let from = 0
+  if (prices.length > 1 && to > 0 && lowest / to > ZOOM_FROM) {
+    from = Math.max(0, Math.floor((lowest - (to - lowest) * 0.6) / STEP) * STEP)
+    if (from >= lowest) {
+      from = Math.max(0, lowest - STEP)
+    }
+  }
   function at(value?: number) {
-    return value == null || top <= 0 ? undefined : Math.max(value, 0) / top
+    return value == null || to <= from ? undefined : (Math.max(value, 0) - from) / (to - from)
   }
 
   return {
@@ -235,5 +250,60 @@ export function priceLine(input: {
       input.averagePrice != null && input.costPerKg != null
         ? input.averagePrice - input.costPerKg
         : undefined,
+    from,
+    to,
+  }
+}
+
+/** Days after the last harvest work that the harvest still counts as going on. */
+export const HARVEST_QUIET_DAYS = 30
+
+/**
+ * Whether this year's harvest is still going on: olives are waiting for the mill, or there
+ * was harvest work in the last 30 days. Records "within reach" make sense only then.
+ */
+export function harvestGoing(input: {
+  entries: Pick<TaskEntry, 'date' | 'deletedAt' | 'taskTypeId'>[]
+  harvestTypeIds: Set<string>
+  waitingKg: number
+  today: ISODate
+}): boolean {
+  if (input.waitingKg > 0) {
+    return true
+  }
+  const since = addDays(input.today, -HARVEST_QUIET_DAYS)
+
+  return input.entries.some(
+    (entry) =>
+      !entry.deletedAt &&
+      input.harvestTypeIds.has(entry.taskTypeId) &&
+      entry.date >= since &&
+      entry.date <= input.today,
+  )
+}
+
+/** How the season ended against the best earlier one, in olive oil produced. */
+export function seasonWrapUp(
+  history: SeasonHistoryRow[],
+  current: number,
+): { oilKg: number; best?: { season: number; oilKg: number }; share?: number } | undefined {
+  const now = history.find((row) => row.season === current)
+  if (!now || now.oilKg <= 0) {
+    return undefined
+  }
+  const top = history
+    .filter((row) => row.season < current && row.oilKg > 0)
+    .reduce<SeasonHistoryRow | undefined>(
+      (best, row) => (!best || row.oilKg > best.oilKg ? row : best),
+      undefined,
+    )
+  if (!top) {
+    return { oilKg: now.oilKg }
+  }
+
+  return {
+    oilKg: now.oilKg,
+    best: { season: top.season, oilKg: top.oilKg },
+    share: now.oilKg / top.oilKg,
   }
 }

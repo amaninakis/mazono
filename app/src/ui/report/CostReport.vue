@@ -46,7 +46,7 @@ const chosenYear = ref<number>()
 const row = computed(
   () => years.value.find((each) => each.year === chosenYear.value) ?? newestFirst.value[0],
 )
-const line = computed(() => (row.value ? priceLine(row.value) : {}))
+const line = computed(() => priceLine(row.value ?? {}))
 /** The picker shows the year in view even before one is picked. */
 const yearModel = computed({
   get: () => row.value?.year,
@@ -178,6 +178,8 @@ function exportCsv() {
           class="price-line-profit"
           :style="{ left: `${line.cost * 100}%`, width: `${(line.price - line.cost) * 100}%` }"
         ></span>
+        <span v-if="line.from > 0" class="price-line-end start">{{ eur(line.from) }}</span>
+        <span v-if="line.from > 0" class="price-line-end end">{{ eur(line.to) }}</span>
         <span
           v-for="(mark, i) in marks"
           :key="mark.key"
@@ -195,7 +197,12 @@ function exportCsv() {
           {{ mark.label }}: {{ perKg(mark.price) }}
         </li>
       </ul>
-      <p v-if="marks.length" class="muted small">{{ $t('reports.cost.lineNote') }}</p>
+      <p v-if="marks.length" class="muted small">
+        {{ $t('reports.cost.lineNote') }}
+        <template v-if="line.from > 0">
+          · {{ $t('reports.cost.lineFrom', { price: eur(line.from) }) }}</template
+        >
+      </p>
     </section>
 
     <div class="answer-grid thirds">

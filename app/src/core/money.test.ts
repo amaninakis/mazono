@@ -1,4 +1,4 @@
-import type { Extraction, Transaction } from './types'
+import type { Extraction, StorageLocation, Transaction } from './types'
 import { describe, expect, it } from 'vitest'
 import {
   categoryBars,
@@ -12,6 +12,7 @@ import {
   partyNames,
   saleAmounts,
   stockForValue,
+  stockValueByPlace,
   taxChoiceFor,
   taxEstimate,
 } from './money'
@@ -370,5 +371,51 @@ describe('categoryBars', () => {
 
   it('has no bars without money', () => {
     expect(categoryBars({ income: [], expenses: [], shown: 'all' })).toEqual([])
+  })
+})
+
+describe('stockValueByPlace', () => {
+  function place(id: string, builtin?: 'mill' | 'home'): StorageLocation {
+    return { ...base, id, builtin, name: id, archived: false, order: 0 }
+  }
+  const locations = [place('mill', 'mill'), place('home', 'home'), place('shed')]
+  const stock = { 2025: { mill: 1000, home: 200, shed: 50 } }
+
+  it('prices each place by its own last sale, with fallbacks', () => {
+    const transactions = [
+      tx({ kind: 'sale', date: '2025-12-01', pricePerKg: 7.5, locationId: 'mill' }),
+      tx({ kind: 'sale', date: '2025-11-01', pricePerKg: 9.5, locationId: 'home' }),
+    ]
+    const rows = stockValueByPlace({
+      stock,
+      locationIds: ['mill', 'home', 'shed'],
+      locations,
+      transactions,
+    })
+
+    expect(rows).toEqual([
+      { locationId: 'mill', kg: 1000, pricePerKg: 7.5, value: 7500, priceFrom: 'here' },
+      { locationId: 'home', kg: 200, pricePerKg: 9.5, value: 1900, priceFrom: 'here' },
+      {
+        locationId: 'shed',
+        kg: 50,
+        pricePerKg: 9.5,
+        value: 475,
+        priceFrom: 'otherStore',
+        priceFromId: 'home',
+      },
+    ])
+  })
+
+  it('falls back to the latest price, and skips places without any price', () => {
+    const transactions = [
+      tx({ kind: 'sale', date: '2025-12-01', pricePerKg: 7, locationId: 'mill' }),
+    ]
+    const rows = stockValueByPlace({ stock, locationIds: ['home'], locations, transactions })
+
+    expect(rows[0]).toMatchObject({ pricePerKg: 7, priceFrom: 'latest' })
+    expect(
+      stockValueByPlace({ stock, locationIds: ['home'], locations, transactions: [] }),
+    ).toEqual([])
   })
 })

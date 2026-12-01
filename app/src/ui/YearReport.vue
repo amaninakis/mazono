@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { CumulativeMetric, CurvePoint } from '../core/yearReport'
 import { useTranslation } from 'i18next-vue'
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 import {
   addDays,
   parseISODate,
@@ -269,16 +269,37 @@ const curves = computed(() =>
     seasonStartMonth: startMonth.value,
   }),
 )
-/** Earlier years with numbers for the chosen metric, newest first (four fit on a phone). */
+/** Earlier years with numbers for the chosen metric, newest first. */
 const earlierSeasons = computed(() =>
   [...curves.value.keys()]
     .filter((year) => year < season.value)
     .sort((left, right) => right - left),
 )
+/** Every earlier year with anything to compare: harvest units, olive oil or trees. */
+const comparableSeasons = computed(() => {
+  const years = new Set<number>()
+  for (const choice of metricChoices.value) {
+    const all = cumulativeCurves({
+      metric: choice.metric,
+      entries: farm.value.entries,
+      extractions: farm.value.extractions,
+      harvestTypeIds: harvestTypeIds.value,
+      seasonStartMonth: startMonth.value,
+    })
+
+    for (const year of all.keys()) {
+      if (year < season.value) {
+        years.add(year)
+      }
+    }
+  }
+
+  return [...years].sort((left, right) => right - left)
+})
 type CompareKey = number | 'average'
 const compareChoices = computed<CompareKey[]>(() => [
-  ...earlierSeasons.value.slice(0, 4),
-  ...(earlierSeasons.value.length > 1 ? (['average'] as const) : []),
+  ...comparableSeasons.value,
+  ...(comparableSeasons.value.length > 1 ? (['average'] as const) : []),
 ])
 const compareKey = ref<CompareKey>()
 const compare = computed<CompareKey | undefined>(() =>
@@ -286,12 +307,6 @@ const compare = computed<CompareKey | undefined>(() =>
     ? compareKey.value
     : compareChoices.value[0],
 )
-// A year the user picked stays picked when switching what the chart shows, if it has data.
-watch(metricKey, () => {
-  if (compareKey.value != null && !compareChoices.value.includes(compareKey.value)) {
-    compareKey.value = undefined
-  }
-})
 
 const compareCurve = computed<CurvePoint[]>(() => {
   if (compare.value === 'average') {
@@ -388,8 +403,14 @@ const compareWhen = computed(() => {
 
 /** "By this day: this year 86 sacks, last year 64 sacks (+34%). Whole year: 140 sacks." */
 const caption = computed(() => {
-  if (compare.value == null || compareCurve.value.length === 0) {
+  if (compare.value == null) {
     return ''
+  }
+  if (compareCurve.value.length === 0) {
+    return translate('reports.year.noCompareData', {
+      when: compareWhen.value,
+      what: metricChoice.value.label,
+    })
   }
   const now = valueOnDay(thisYearCurve.value, todayDay.value)
   const then = valueOnDay(compareCurve.value, todayDay.value)

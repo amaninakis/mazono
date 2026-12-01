@@ -1,15 +1,17 @@
 import type { FieldSeasonCell, FieldSeasonReport } from './reports'
-import type { Field } from './types'
+import type { Field, ISODate } from './types'
 import { describe, expect, it } from 'vitest'
 import {
   allFieldsValue,
   closeToRecords,
   fieldMetricValue,
   fieldRanking,
+  harvestGoing,
   percentChange,
   priceLine,
   recordsOfSeason,
   seasonStats,
+  seasonWrapUp,
 } from './reportViews'
 
 function cell(values: Partial<FieldSeasonCell>): FieldSeasonCell {
@@ -116,7 +118,7 @@ describe('closeToRecords', () => {
     return { season, extractions: 1, oilKg: netKg, chargesKg: 0, netKg, oliveKg }
   }
 
-  it('lists records within reach, not those passed or far away', () => {
+  it('lists records within reach (olive oil produced), not those passed or far away', () => {
     const history = [row(2024, 2400, 12_000), row(2025, 1000, 9000), row(2026, 2000, 13_000)]
 
     expect(closeToRecords(history, 2026)).toEqual([
@@ -132,7 +134,7 @@ describe('recordsOfSeason', () => {
     expect(
       recordsOfSeason(
         {
-          bestYear: { year: 2024, netKg: 2400 },
+          bestYear: { year: 2024, oilKg: 2600, netKg: 2400 },
           bestFieldYear: { fieldId: 'north', year: 2026, kgPerTree: 4 },
           bestProduction: { date: '2026-11-13', oliveKg: 480, oilKg: 100 },
           lowestAcidity: { date: '2024-11-20', acidity: 0.2 },
@@ -151,6 +153,54 @@ describe('priceLine', () => {
     expect(line.price).toBe(1)
     expect(line.cost).toBeCloseTo(0.4)
     expect(line.marginPerKg).toBeCloseTo(4.2)
+    expect(line.from).toBe(0)
     expect(priceLine({}).cost).toBeUndefined()
+  })
+
+  it('zooms in when the prices are close together', () => {
+    const line = priceLine({ costPerKg: 6.55, breakEvenPrice: 6.2, averagePrice: 7 })
+
+    expect(line.from).toBe(5.5)
+    expect(line.breakEven).toBeCloseTo(0.7 / 1.5)
+    expect(line.cost).toBeCloseTo(1.05 / 1.5)
+    expect(line.price).toBe(1)
+  })
+})
+
+describe('harvestGoing', () => {
+  function entry(date: ISODate, taskTypeId = 'harvest') {
+    return { date, taskTypeId }
+  }
+  const harvestTypeIds = new Set(['harvest'])
+
+  it('goes on while olives wait for the mill or harvest work was recent', () => {
+    const base = { harvestTypeIds, today: '2026-12-20' }
+
+    expect(harvestGoing({ ...base, entries: [entry('2026-12-01')], waitingKg: 0 })).toBe(true)
+    expect(harvestGoing({ ...base, entries: [entry('2026-11-10')], waitingKg: 0 })).toBe(false)
+    expect(harvestGoing({ ...base, entries: [entry('2026-11-10')], waitingKg: 300 })).toBe(
+      true,
+    )
+
+    expect(
+      harvestGoing({ ...base, entries: [entry('2026-12-10', 'pruning')], waitingKg: 0 }),
+    ).toBe(false)
+  })
+})
+
+describe('seasonWrapUp', () => {
+  function row(season: number, oilKg: number) {
+    return { season, extractions: 1, oilKg, chargesKg: 0, netKg: oilKg, oliveKg: oilKg * 5 }
+  }
+
+  it('compares the season with the best earlier one', () => {
+    expect(seasonWrapUp([row(2024, 1400), row(2026, 1200)], 2026)).toEqual({
+      oilKg: 1200,
+      best: { season: 2024, oilKg: 1400 },
+      share: 1200 / 1400,
+    })
+
+    expect(seasonWrapUp([row(2026, 1200)], 2026)).toEqual({ oilKg: 1200 })
+    expect(seasonWrapUp([row(2024, 1400)], 2026)).toBeUndefined()
   })
 })
