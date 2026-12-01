@@ -83,3 +83,15 @@ export function ratioTicks(
 
   return { range: [1 / bottom, 1 / top], ticks }
 }
+
+/**
+ * A month's full name as it stands alone: «Ιανουάριος», not the «Ιανουαρίου» that Greek
+ * dates use ("1 Ιανουαρίου") and that some browsers give for the month by itself.
+ */
+export function monthName(month: number, locale: string, year = 2024): string {
+  return (
+    new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' })
+      .formatToParts(new Date(year, month - 1, 1))
+      .find((part) => part.type === 'month')?.value ?? ''
+  )
+}
