@@ -4,7 +4,7 @@
 
 > **Harvesting olives is hard work. Managing your grove shouldn't be.**
 
-Named after *μαζώνω* (ma-ZO-no), the word olive growers on the Greek island of Crete have used
+Named after *μαζώνω* (ma-ZO-no), the word olive growers on the Greek island of Crete, Greece have used
 for generations for harvesting their olives (see [the brand guide](docs/BRAND.md)).
 
 Open-source, self-hosted app for olive growers: log field work in seconds, follow olive oil
@@ -14,7 +14,7 @@ Available in **English** and **Ελληνικά**. Works offline on your phone a
 
 ## What it does
 
-Work is grouped by **farming year**: from the spring work (1 March) to the end of the harvest and
+Season's work is grouped by **farming year**: from the spring work (1 March) to the end of the harvest and
 the last mill visit (February), named by its year. Money is counted per calendar year.
 
 ### Home page
@@ -251,5 +251,3 @@ its source code under the same licence.
 - **Contributing:** contributors accept the [Contributor Licence Agreement](CLA.md) once, in their
   first pull request. You keep the copyright in your work; the CLA lets the project also offer
   commercial plans and app-store releases.
-- **Earlier versions:** versions up to 0.12.0 were MIT-licensed. Copies of those versions stay under
-  MIT; everything after them is AGPL-3.0-or-later.
