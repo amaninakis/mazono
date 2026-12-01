@@ -1267,13 +1267,9 @@ fieldset.plain:disabled .btn, fieldset.plain:disabled .input { opacity: 0.7; }
 @media (prefers-color-scheme: dark) { .wrap-up-icon, .wrap-up-icon.best { background: #2f3a1a; } }
 
 /* Oil page stock: move, own use and sell as equal buttons in one row, sell filled. */
-.stock-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
-.stock-actions.count-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.stock-actions.count-1 { grid-template-columns: minmax(0, 1fr); }
-.stock-action { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 64px;
-  padding: 6px 4px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink);
-  font: inherit; font-size: 0.85rem; text-align: center; text-decoration: none; cursor: pointer; }
-.stock-action.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+.oil-actions.count-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.oil-actions.count-1 { grid-template-columns: minmax(0, 1fr); }
+.oil-actions .btn { gap: 6px; white-space: nowrap; }
 
 /* Money: what the olive oil in stock is worth, one line per place */
 .stock-place {
@@ -1290,3 +1286,7 @@ fieldset.plain:disabled .btn, fieldset.plain:disabled .input { opacity: 0.7; }
 /* Money: the "counts olive oil at" chips read like the tabs below them */
 .value-places .chip { min-height: 44px; padding: 0 12px; font-size: 0.92rem; }
 .value-places .chip.selected { font-weight: 600; }
+/* Very narrow phones: the words alone, so all three buttons fit */
+@media (max-width: 359px) {
+  .oil-actions .btn svg { display: none; }
+}
