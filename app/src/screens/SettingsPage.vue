@@ -7,7 +7,7 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { todayISO } from '../core/dates'
 import { TASK_COLORS, TASK_ICONS } from '../core/defaults'
 import { earlierYearsWithWork, moveOnePlace } from '../core/fieldOrder'
-import { formatNumber } from '../core/format'
+import { formatNumber, monthName } from '../core/format'
 import { formatLocaleFor } from '../core/locale'
 import { unitWeights } from '../core/oil'
 import { parseDecimal } from '../core/progress'
@@ -49,9 +49,7 @@ const months = computed(() =>
     short: new Intl.DateTimeFormat(formatLocale.value, { month: 'short' }).format(
       new Date(2024, i, 1),
     ),
-    long: new Intl.DateTimeFormat(formatLocale.value, { month: 'long' }).format(
-      new Date(2024, i, 1),
-    ),
+    long: monthName(i + 1, formatLocale.value),
   })),
 )
 

@@ -11,7 +11,12 @@ import {
   seasonOf,
   todayISO,
 } from '../core/dates'
-import { formatMoney, formatNumber, formatYield } from '../core/format'
+import {
+  formatMoney,
+  formatNumber,
+  formatYield,
+  monthName as standaloneMonth,
+} from '../core/format'
 import {
   greetingName,
   greetingTime,
@@ -142,11 +147,8 @@ const smallRings = computed(() =>
     : [],
 )
 /** This month's name as it stands alone ("Σεπτέμβριος", not "Σεπτεμβρίου"). */
-const monthName = computed(
-  () =>
-    new Intl.DateTimeFormat(formatLocale.value, { month: 'long', year: 'numeric' })
-      .formatToParts(parseISODate(today))
-      .find((part) => part.type === 'month')?.value ?? '',
+const monthName = computed(() =>
+  standaloneMonth(Number(today.slice(5, 7)), formatLocale.value, Number(today.slice(0, 4))),
 )
 
 function fieldName(id: string) {

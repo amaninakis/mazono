@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatNumber, ratioTicks } from './format'
+import { formatNumber, monthName, ratioTicks } from './format'
 
 describe('ratioTicks', () => {
   it('puts the lines on whole ratios and widens the axis to them', () => {
@@ -22,5 +22,13 @@ describe('formatNumber with fixed decimals', () => {
     expect(formatNumber(11.7, 'el-GR', 2, 2)).toBe('11,70')
     expect(formatNumber(11.666, 'el-GR', 2, 2)).toBe('11,67')
     expect(formatNumber(11.7, 'el-GR')).toBe('11,7')
+  })
+})
+
+describe('monthName', () => {
+  it('gives the month as it stands alone', () => {
+    expect(monthName(1, 'el-GR')).toBe('Ιανουάριος')
+    expect(monthName(5, 'el-GR')).toBe('Μάιος')
+    expect(monthName(3, 'en-GB')).toBe('March')
   })
 })
