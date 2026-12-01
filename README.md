@@ -63,7 +63,7 @@ the last mill visit (possibly end of February), named by its year. Money is coun
 - **Oil sales**: buyer, kg and € per kg → total, with an optional fee (% or €, remembered per buyer).
   The oil is taken out of stock, by default from the oldest year at the mill, and you cannot sell
   more than you have.
-- **Other income** such as subsidies (ΟΠΕΚΕΠΕ) or VAT refunds.
+- **Other income** such as subsidies or VAT refunds.
 - **Totals** by calendar year: oil sales (kg and average price), other income, expenses,
   net result, an optional tax estimate, and the value of the oil still in stock.
 
