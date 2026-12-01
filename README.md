@@ -80,8 +80,8 @@ changed, in words), one chart, then **Details** (the full tables and a CSV downl
 - **Years**: the best year and the average, and a bar per year.
 - **Yield**: the yield of each mill visit by date, for up to three years, to help decide when to
   harvest.
-- **Costs**: what each kilo sold left after its cost, with the cost per kg, break-even and average
-  price on one line, year by year.
+- **Costs**: what each kilo sold left above break-even (all expenses minus all other income, per
+  kg of olive oil), with break-even and the average price on one line, year by year.
 - **Records**: records broken this year, the bests with a light touch, records within reach,
   lifetime totals and the numbers put another way.
 - **CSV export** of every report, ready for Excel (Greek or English number style).

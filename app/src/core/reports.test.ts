@@ -150,11 +150,10 @@ describe('yearEconomics', () => {
     const [y2025, y2026] = yearEconomics(transactions, extractions)
 
     expect(y2025).toMatchObject({ year: 2025, expenses: 1440, netOilKg: 288, net: -1152 })
-    expect(y2025.costPerKg).toBe(5)
     // (1440 − 288 other income) ÷ 288 kg
     expect(y2025.breakEvenPrice).toBe(4)
     expect(y2026).toMatchObject({ year: 2026, sales: 900, netOilKg: 90, averagePrice: 9 })
-    expect(y2026.costPerKg).toBeUndefined()
+    expect(y2026.breakEvenPrice).toBeUndefined()
   })
 })
 

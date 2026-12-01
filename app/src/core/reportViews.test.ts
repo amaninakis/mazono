@@ -147,31 +147,31 @@ describe('recordsOfSeason', () => {
 })
 
 describe('priceLine', () => {
-  it('places the three prices on one line and works out what each kg left', () => {
-    const line = priceLine({ costPerKg: 2.8, breakEvenPrice: 2.1, averagePrice: 7 })
+  it('places break-even and the average price on one line and works out what each kg left', () => {
+    const line = priceLine({ breakEvenPrice: 2.1, averagePrice: 7 })
 
     expect(line.price).toBeCloseTo(1 / 1.2)
-    expect(line.cost).toBeCloseTo(0.4 / 1.2)
-    expect(line.marginPerKg).toBeCloseTo(4.2)
+    expect(line.breakEven).toBeCloseTo(0.3 / 1.2)
+    expect(line.marginPerKg).toBeCloseTo(4.9)
     expect(line.from).toBe(0)
-    expect(priceLine({}).cost).toBeUndefined()
+    expect(priceLine({}).breakEven).toBeUndefined()
   })
 
   it('zooms in when the prices are close together', () => {
-    const line = priceLine({ costPerKg: 6.55, breakEvenPrice: 6.2, averagePrice: 7 })
+    const line = priceLine({ breakEvenPrice: 6.2, averagePrice: 7 })
 
     expect(line.from).toBe(5.5)
     expect(line.to).toBe(7.5)
     expect(line.breakEven).toBeCloseTo(0.35)
-    expect(line.cost).toBeCloseTo(0.525)
     expect(line.price).toBeCloseTo(0.75)
 
     // The case from the phone: no price sits at either end.
-    const bunched = priceLine({ costPerKg: 4.74, breakEvenPrice: 4.61, averagePrice: 4 })
+    const bunched = priceLine({ breakEvenPrice: 4.61, averagePrice: 4 })
 
     expect(bunched.from).toBe(3.5)
-    expect(bunched.to).toBe(5.5)
-    expect(bunched.cost).toBeLessThan(0.8)
+    expect(bunched.to).toBe(5)
+    expect(bunched.breakEven).toBeLessThan(0.8)
+    expect(bunched.marginPerKg).toBeCloseTo(-0.61)
   })
 })
 

@@ -211,19 +211,14 @@ export function recordsOfSeason(
  * prices are close together; then it starts a little below the lowest (in steps of 0,50 €)
  * so they spread out instead of bunching at the right end. `from` and `to` are its ends.
  */
-export function priceLine(input: {
-  costPerKg?: number
-  breakEvenPrice?: number
-  averagePrice?: number
-}): {
-  cost?: number
+export function priceLine(input: { breakEvenPrice?: number; averagePrice?: number }): {
   breakEven?: number
   price?: number
   marginPerKg?: number
   from: number
   to: number
 } {
-  const prices = [input.costPerKg, input.breakEvenPrice, input.averagePrice]
+  const prices = [input.breakEvenPrice, input.averagePrice]
     .filter((price): price is number => price != null)
     .map((price) => Math.max(price, 0))
   const highest = Math.max(0, ...prices)
@@ -246,12 +241,11 @@ export function priceLine(input: {
   }
 
   return {
-    cost: at(input.costPerKg),
     breakEven: at(input.breakEvenPrice),
     price: at(input.averagePrice),
     marginPerKg:
-      input.averagePrice != null && input.costPerKg != null
-        ? input.averagePrice - input.costPerKg
+      input.averagePrice != null && input.breakEvenPrice != null
+        ? input.averagePrice - input.breakEvenPrice
         : undefined,
     from,
     to,
