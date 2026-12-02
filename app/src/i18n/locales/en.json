@@ -1161,5 +1161,30 @@
     "details": "Details",
     "oilNet": "Net olive oil",
     "grossPlusEstimate": "{{made}} made + ≈\u00a0{{estimated}} estimated"
+  },
+  "security": {
+    "title": "Security",
+    "help": "What concerns the security of every account: new devices, password changes, accounts blocked after wrong passwords, and problems on the server. Important ones also show on the home page.",
+    "empty": "Nothing yet. New sign-ins, password changes and server problems will show here.",
+    "new": "New",
+    "from": "from {{address}}",
+    "summaryNone": "Nothing new",
+    "summaryNew_one": "{{count}} new",
+    "summaryNew_other": "{{count}} new",
+    "homeTitle": "Something needs your attention",
+    "homeText": "See what happened in Security.",
+    "homeOpen": "Open",
+    "dot": "There is something new in Security",
+    "kind": {
+      "new-device": "{{name}} signed in from a new device: {{device}}",
+      "password-changed": "{{name}} changed their password",
+      "password-reset": "{{by}} gave {{name}} a new temporary password",
+      "owner-reset": "The administrator’s ({{name}}) password was changed with a reset code from the server",
+      "blocked": "The account {{name}} was blocked for 15 minutes after many wrong passwords",
+      "backup-failed": "The daily backup failed",
+      "disk-low": "The server’s disk is almost full: {{freeMb}} MB left",
+      "passkey-added": "{{name}} added a passkey ({{device}})",
+      "passkey-removed": "{{name}} removed a passkey"
+    }
   }
 }

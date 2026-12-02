@@ -1,4 +1,5 @@
 import type { Permissions, Role } from './access'
+import type { SecuritySummary } from './security'
 
 /*
  * What the app and the server exchange when syncing. Shared by both sides, so it holds no
@@ -62,6 +63,8 @@ export interface AccountInfo {
     mayCreateGrove: boolean
   }
   farms: { id: string; role: Role; permissions: Permissions }[]
+  /** Installation owner only: security events not looked at yet (Settings → Security). */
+  security?: SecuritySummary
 }
 
 /** A person in a grove, as the grove's administrators see them. */

@@ -101,6 +101,8 @@ changed, in words), one chart, then **Details** (the full tables and a CSV downl
   (without other people's data).
 - Stay signed in for 90 days, and see or sign out your **signed-in devices** in Settings.
   Wrong passwords are slowed down, and passwords that are easy to guess are turned down.
+  The owner sees a **security list** (new devices, password changes, blocked accounts, failed
+  backups, low disk) with a dot on Settings when there is something new.
   Changing your password signs out your other devices. The owner can get a new password with a
   code from the server (`reset-owner`).
 - The server keeps **14 daily backups** of its database, and any phone can save or restore a

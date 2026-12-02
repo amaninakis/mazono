@@ -29,6 +29,7 @@ import { chooseCurrentGrove, removeLocalGrove } from './groves'
  */
 
 type User = AccountInfo['user']
+type SecuritySummary = NonNullable<AccountInfo['security']>
 type GroveAccess = AccountInfo['farms'][number]
 
 interface AccountState {
@@ -54,6 +55,8 @@ interface AccountState {
    * The temporary password just used to sign in (to set a new one without typing it again).
    */
   temporaryPassword: string
+  /** Installation owner: security events not looked at yet (Settings → Security). */
+  security: SecuritySummary
 }
 
 export const account = reactive<AccountState>({
@@ -66,6 +69,7 @@ export const account = reactive<AccountState>({
   loading: 'idle',
   farms: [],
   temporaryPassword: '',
+  security: { unseen: 0, important: 0 },
 })
 
 /** This person's access to a grove; full access without a server (the app on its own). */
@@ -105,9 +109,14 @@ async function storedAccount(): Promise<{ user: User; farms: GroveAccess[] } | u
     : { user: value as User, farms: [] }
 }
 
-async function rememberAccount(user: User | undefined, farms: GroveAccess[] = account.farms) {
+async function rememberAccount(
+  user: User | undefined,
+  farms: GroveAccess[] = account.farms,
+  security: SecuritySummary = { unseen: 0, important: 0 },
+) {
   account.user = user
   account.farms = farms
+  account.security = security
   await (user
     ? localDb().meta.put({ key: ACCOUNT_KEY, value: JSON.stringify({ user, farms }) })
     : localDb().meta.delete(ACCOUNT_KEY))
@@ -126,7 +135,7 @@ let timer: ReturnType<typeof setTimeout> | undefined
  */
 async function syncEverything() {
   const info = await whoAmI()
-  await rememberAccount(info.user, info.farms)
+  await rememberAccount(info.user, info.farms, info.security)
   if (info.user.mustChangePassword) {
     throw new ApiError(403, 'change-password')
   }
@@ -269,7 +278,7 @@ export async function startAccount(): Promise<void> {
 
 async function afterSignIn(info: AccountInfo, password: string) {
   account.needsSetup = false
-  await rememberAccount(info.user, info.farms)
+  await rememberAccount(info.user, info.farms, info.security)
   startSyncing()
   if (info.user.mustChangePassword) {
     // First sign-in with a temporary password: the new-password screen comes first.
@@ -301,7 +310,7 @@ export async function changePassword(current: string, next: string): Promise<voi
   const wasTemporary = !!account.user?.mustChangePassword
   const info = await changePasswordCall(current, next)
   account.temporaryPassword = ''
-  await rememberAccount(info.user, info.farms)
+  await rememberAccount(info.user, info.farms, info.security)
   if (wasTemporary) {
     await loadData(true) // now their data may come
   }

@@ -461,6 +461,20 @@ function millName(id: string | undefined) {
 
     <p v-if="!inHarvest" class="home-date muted">{{ dateLine }}</p>
 
+    <!-- Installation owner: something important in Settings → Security -->
+    <RouterLink
+      v-if="account.mode === 'server' && account.security.important > 0"
+      to="/settings/security"
+      class="card security-note"
+    >
+      <AppIcon name="alert" :size="22" class="security-note-icon" />
+      <span class="security-note-text">
+        <strong>{{ $t('security.homeTitle') }}</strong>
+        <small>{{ $t('security.homeText') }}</small>
+      </span>
+      <AppIcon name="chevronRight" :size="20" />
+    </RouterLink>
+
     <!-- The harvest countdown, outside the harvest when it is near -->
     <section v-if="countdown" class="card home-countdown">
       <div>

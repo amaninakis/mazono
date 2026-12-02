@@ -1,9 +1,10 @@
-import { mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs'
+import { mkdirSync, readdirSync, readFileSync, rmSync, statfsSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { buildServer } from './app.ts'
 import { backupName, backupsToRemove } from './backups.ts'
 import { backupTo, openDatabase, readMeta, writeMeta } from './database.ts'
+import { loggedSince, logSecurity } from './security.ts'
 import { newSetupCode, setupBanner } from './setup.ts'
 
 /*
@@ -28,17 +29,51 @@ const pkg = JSON.parse(readFileSync(join(here, '..', 'package.json'), 'utf8')) a
   version: string
 }
 
+const DAY = 86_400_000
+/** Less free space than this, or than 5% of the disk, is worth telling the owner about. */
+const LOW_DISK_BYTES = 1024 ** 3
+
 /** One copy of the database a day, keeping the last two weeks (server/backups.ts). */
 function dailyBackup() {
-  const name = backupName(new Date())
-  const files = readdirSync(backupDir)
-  if (!files.includes(name)) {
-    backupTo(database, join(backupDir, name))
-    files.push(name)
-  }
+  try {
+    const name = backupName(new Date())
+    const files = readdirSync(backupDir)
+    if (!files.includes(name)) {
+      backupTo(database, join(backupDir, name))
+      files.push(name)
+    }
 
-  for (const old of backupsToRemove(files)) {
-    rmSync(join(backupDir, old))
+    for (const old of backupsToRemove(files)) {
+      rmSync(join(backupDir, old))
+    }
+  } catch (error) {
+    // Told to the owner (Settings → Security) once a day while it keeps failing.
+    process.stderr.write(`Backup failed: ${String(error)}\n`)
+    if (!loggedSince(database, 'backup-failed', Date.now() - DAY)) {
+      logSecurity(
+        database,
+        { kind: 'backup-failed', detail: { error: String(error) } },
+        Date.now(),
+      )
+    }
+  }
+  checkDisk()
+}
+
+function checkDisk() {
+  try {
+    const disk = statfsSync(dataDir)
+    const free = disk.bavail * disk.bsize
+    const low = free < LOW_DISK_BYTES || disk.bavail < disk.blocks * 0.05
+    if (low && !loggedSince(database, 'disk-low', Date.now() - DAY)) {
+      logSecurity(
+        database,
+        { kind: 'disk-low', detail: { freeMb: String(Math.round(free / 1024 ** 2)) } },
+        Date.now(),
+      )
+    }
+  } catch {
+    // Some systems cannot say how much space is left: nothing to report then.
   }
 }
 

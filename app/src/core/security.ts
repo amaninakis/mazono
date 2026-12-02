@@ -1,0 +1,41 @@
+/*
+ * Security events the installation owner sees in Settings → Security (server/security.ts
+ * writes them). Shared by the server and the app.
+ */
+
+export type SecurityKind =
+  | 'new-device'
+  | 'password-changed'
+  | 'password-reset'
+  | 'owner-reset'
+  | 'blocked'
+  | 'backup-failed'
+  | 'disk-low'
+  | 'passkey-added'
+  | 'passkey-removed'
+
+/** Worth a note on the home page, not only the dot on Settings. */
+export const IMPORTANT_SECURITY: ReadonlySet<SecurityKind> = new Set<SecurityKind>([
+  'blocked',
+  'owner-reset',
+  'backup-failed',
+  'disk-low',
+])
+
+export interface SecurityEvent {
+  id: number
+  at: number
+  kind: SecurityKind
+  /** Whose account it is about, if any. */
+  username?: string
+  /** E.g. device (user agent), by (who reset it), address, freeMb, error. */
+  detail: Record<string, string>
+  important: boolean
+  /** Newer than the last time the owner opened the list. */
+  unseen: boolean
+}
+
+export interface SecuritySummary {
+  unseen: number
+  important: number
+}
