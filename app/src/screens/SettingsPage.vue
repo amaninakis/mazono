@@ -23,6 +23,7 @@ import AppLogo from '../ui/AppLogo.vue'
 import AppModal from '../ui/AppModal.vue'
 import DevicesCard from '../ui/DevicesCard.vue'
 import { canDo, categoryName, chargeName, locationName, taskName, useFarm } from '../ui/farm'
+import SecurityCard from '../ui/SecurityCard.vue'
 import ServerAccountsCard from '../ui/ServerAccountsCard.vue'
 import SettingInput from '../ui/SettingInput.vue'
 import TaskIcon from '../ui/TaskIcon.vue'
@@ -343,13 +344,24 @@ watch(section, () => {
 })
 
 type SectionKey =
-  'account' | 'people' | 'fields' | 'units' | 'oil' | 'money' | 'tasks' | 'general' | 'data'
+  | 'account'
+  | 'security'
+  | 'people'
+  | 'fields'
+  | 'units'
+  | 'oil'
+  | 'money'
+  | 'tasks'
+  | 'general'
+  | 'data'
 
 interface SectionItem {
   key: SectionKey
   icon: IconName
   title: string
   summary: string
+  /** Something new to look at (Security). */
+  dot?: boolean
 }
 
 /** Sections of the grove's own settings (need settings access). */
@@ -372,6 +384,17 @@ const sections = computed<SectionItem[]>(() => {
       icon: 'user',
       title: translate('account.title'),
       summary: account.user.username,
+    })
+  }
+  if (server && account.user?.isOwner) {
+    list.push({
+      key: 'security',
+      icon: 'shield',
+      title: translate('security.title'),
+      summary: account.security.unseen
+        ? translate('security.summaryNew', { count: account.security.unseen })
+        : translate('security.summaryNone'),
+      dot: account.security.unseen > 0,
     })
   }
   if (server && isAdmin.value) {
@@ -478,6 +501,9 @@ watch(
     <AccountCard v-if="section === 'account' && account.mode === 'server' && account.user" />
     <DevicesCard v-if="section === 'account' && account.mode === 'server' && account.user" />
     <UsersCard v-if="section === 'people' && account.mode === 'server' && isAdmin" />
+    <SecurityCard
+      v-if="section === 'security' && account.mode === 'server' && account.user?.isOwner"
+    />
 
     <section v-if="!section" class="card">
       <h2>{{ $t('settings.language') }}</h2>
@@ -508,7 +534,10 @@ watch(
       >
         <span class="settings-icon"><AppIcon :name="item.icon" :size="20" /></span>
         <span class="settings-text">
-          <span class="settings-name">{{ item.title }}</span>
+          <span class="settings-name"
+            >{{ item.title }}
+            <span v-if="item.dot" class="dot" :aria-label="$t('security.dot')"></span
+          ></span>
           <small class="muted">{{ item.summary }}</small>
         </span>
         <AppIcon name="chevronRight" :size="20" class="chevron" />

@@ -38,6 +38,8 @@ const router = useRouter()
  * app opens on it), which stays drawn beneath it, dimmed and out of reach.
  */
 const sheetOpen = computed(() => isSheetPath(route.path))
+/** Something new in Settings → Security (installation owner). */
+const securityDot = computed(() => account.mode === 'server' && account.security.unseen > 0)
 let routesSeen = 0
 watch(
   () => route.fullPath,
@@ -364,6 +366,7 @@ watch(
         :aria-label="translate('nav.settings')"
       >
         <AppIcon name="settings" :size="22" />
+        <span v-if="securityDot" class="dot"></span>
       </RouterLink>
     </header>
     <PageSwiper ref="pageSwiper" :tabs="tabs">
@@ -407,6 +410,7 @@ watch(
         >
           <span class="nav-icon" aria-hidden="true">
             <AppIcon :name="item.icon" :size="24" />
+            <span v-if="item.to === '/settings' && securityDot" class="dot"></span>
           </span>
           <span>{{ item.label }}</span>
         </a>

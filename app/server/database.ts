@@ -50,6 +50,20 @@ const SCHEMA = [
     PRIMARY KEY (farm_id, tbl, id)
   )`,
   'CREATE INDEX IF NOT EXISTS records_by_seq ON records (farm_id, seq)',
+  // What the installation owner sees in Settings → Security (server/security.ts).
+  `CREATE TABLE IF NOT EXISTS security_events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    at INTEGER NOT NULL,
+    kind TEXT NOT NULL,
+    username TEXT,
+    detail TEXT NOT NULL DEFAULT '{}'
+  )`,
+  // The devices each account signed in from, to tell the owner about new ones.
+  `CREATE TABLE IF NOT EXISTS known_devices (
+    user_id TEXT NOT NULL,
+    device TEXT NOT NULL,
+    PRIMARY KEY (user_id, device)
+  )`,
   'CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)',
 ]
 

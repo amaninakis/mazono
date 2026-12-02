@@ -22,6 +22,7 @@ import {
   readableTables,
   writableTables,
 } from '../src/core/access.ts'
+import { deviceName } from '../src/core/devices.ts'
 import { passwordProblem } from '../src/core/passwords.ts'
 import { isValidUsername, rowId, SYNC_TABLES } from '../src/core/syncFormat.ts'
 import {
@@ -33,6 +34,13 @@ import {
 } from './auth.ts'
 import { inTransaction, nextSeq } from './database.ts'
 import { redeemOwnerReset } from './ownerReset.ts'
+import {
+  isNewDevice,
+  logSecurity,
+  markSecuritySeen,
+  securityEvents,
+  securitySummary,
+} from './security.ts'
 import { setupCodeMatches } from './setup.ts'
 
 export const SESSION_COOKIE = 'mazono_session'
@@ -160,6 +168,38 @@ export async function buildServer(options: ServerOptions) {
         role: row.role,
         permissions: cleanPermissions(JSON.parse(row.permissions)),
       })),
+      ...(user.is_owner ? { security: securitySummary(database) } : {}),
+    }
+  }
+
+  /** "Chrome · Android": stays the same when the browser updates, unlike the user agent. */
+  function deviceKey(request: FastifyRequest): string {
+    const { browser, system } = deviceName(String(request.headers['user-agent'] ?? ''))
+    return [browser ?? '?', system ?? '?'].join(' · ')
+  }
+
+  /** Tells the owner when an account signs in from a kind of device it never used before. */
+  function noteSignIn(request: FastifyRequest, user: UserRow) {
+    const device = deviceKey(request)
+    if (isNewDevice(database, user.id, device)) {
+      logSecurity(
+        database,
+        {
+          kind: 'new-device',
+          username: user.username,
+          detail: { device, address: request.ip },
+        },
+        now(),
+      )
+    }
+  }
+
+  /** Counts a wrong try; the moment it blocks the account, the owner is told. */
+  function failTry(counter: SignInLimiter, key: string, username: string, address: string) {
+    const wasBlocked = counter.isBlocked(key, now())
+    counter.fail(key, now())
+    if (username && !wasBlocked && counter.isBlocked(key, now())) {
+      logSecurity(database, { kind: 'blocked', username, detail: { address } }, now())
     }
   }
 
@@ -286,6 +326,7 @@ export async function buildServer(options: ServerOptions) {
       return await reply.code(409).send({ error: 'already-set-up' })
     }
     options.onSetUp?.()
+    isNewDevice(database, user.id, deviceKey(request))
     startSession(request, reply, user)
 
     return accountInfo(user)
@@ -305,13 +346,15 @@ export async function buildServer(options: ServerOptions) {
     const ok =
       !!user && !user.disabled && (await verifyPassword(given.password, user.password_hash))
     if (!ok || !user) {
-      limiter.fail(key, now())
-      accountLimiter.fail(accountKey, now())
+      // Told to the owner only for accounts that exist, not for made-up names.
+      failTry(limiter, key, user?.username ?? '', request.ip)
+      failTry(accountLimiter, accountKey, user?.username ?? '', request.ip)
 
       return await reply.code(401).send({ error: 'wrong-credentials' })
     }
     limiter.succeed(key)
     accountLimiter.succeed(accountKey)
+    noteSignIn(request, user)
     startSession(request, reply, user)
 
     return accountInfo(user)
@@ -402,6 +445,10 @@ export async function buildServer(options: ServerOptions) {
     database
       .prepare('DELETE FROM sessions WHERE user_id = ? AND token_hash != ?')
       .run(user.id, hashToken(request.cookies[SESSION_COOKIE] ?? ''))
+    // A first password after a temporary one is expected; only real changes are worth noting.
+    if (!user.must_change_password) {
+      logSecurity(database, { kind: 'password-changed', username: user.username }, now())
+    }
 
     return accountInfo({ ...user, must_change_password: 0 })
   })
@@ -427,7 +474,7 @@ export async function buildServer(options: ServerOptions) {
     }
     const check = redeemOwnerReset(database, code, now())
     if (check !== 'ok') {
-      limiter.fail(key, now())
+      failTry(limiter, key, owner.username, request.ip)
 
       return await reply
         .code(403)
@@ -440,6 +487,12 @@ export async function buildServer(options: ServerOptions) {
       )
       .run(await hashPassword(password), owner.id)
     database.prepare('DELETE FROM sessions WHERE user_id = ?').run(owner.id)
+    logSecurity(
+      database,
+      { kind: 'owner-reset', username: owner.username, detail: { address: request.ip } },
+      now(),
+    )
+    isNewDevice(database, owner.id, deviceKey(request))
     startSession(request, reply, owner)
 
     return accountInfo({ ...owner, must_change_password: 0 })
@@ -811,6 +864,11 @@ export async function buildServer(options: ServerOptions) {
         .prepare('UPDATE users SET password_hash = ?, must_change_password = 1 WHERE id = ?')
         .run(passwordHash, userId)
       database.prepare('DELETE FROM sessions WHERE user_id = ?').run(userId)
+      logSecurity(
+        database,
+        { kind: 'password-reset', username: target.username, detail: { by: admin.username } },
+        now(),
+      )
 
       return await reply.send(members(farmId))
     },
@@ -995,6 +1053,23 @@ export async function buildServer(options: ServerOptions) {
     return owner ? reply.send(serverAccounts(owner)) : reply
   })
 
+  /** Settings → Security: what happened lately (installation owner only). */
+  app.get('/api/security', (request, reply) => {
+    const owner = installationOwner(request, reply)
+    return owner ? reply.send(securityEvents(database)) : reply
+  })
+
+  /** The owner looked at the list: the dot on Settings goes away. */
+  app.post('/api/security/seen', (request, reply) => {
+    const owner = installationOwner(request, reply)
+    if (!owner) {
+      return reply
+    }
+    markSecuritySeen(database, now())
+
+    return reply.send(securitySummary(database))
+  })
+
   /** The owner gives anyone a new temporary password; signs them out everywhere. */
   app.post<{ Params: { userId: string } }>(
     '/api/accounts/:userId/password',
@@ -1021,6 +1096,14 @@ export async function buildServer(options: ServerOptions) {
         return await reply.code(404).send({ error: 'not-found' })
       }
       database.prepare('DELETE FROM sessions WHERE user_id = ?').run(userId)
+      const target = database
+        .prepare('SELECT username FROM users WHERE id = ?')
+        .get(userId) as { username: string } | undefined
+      logSecurity(
+        database,
+        { kind: 'password-reset', username: target?.username, detail: { by: owner.username } },
+        now(),
+      )
 
       return await reply.send(serverAccounts(owner))
     },

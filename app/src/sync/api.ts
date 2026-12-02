@@ -1,4 +1,5 @@
 import type { Access, Permissions, Role } from '../core/access'
+import type { SecurityEvent, SecuritySummary } from '../core/security'
 import type {
   AccountInfo,
   Member,
@@ -90,6 +91,15 @@ export async function createOwner(username: string, password: string, setupCode:
 
 export async function signIn(username: string, password: string) {
   return await call<AccountInfo>('/api/login', { username, password })
+}
+
+/** Settings → Security (installation owner). */
+export async function listSecurity() {
+  return await call<SecurityEvent[]>('/api/security')
+}
+
+export async function markSecuritySeen() {
+  return await call<SecuritySummary>('/api/security/seen', {})
 }
 
 /** The owner's new password, with the code printed by `reset-owner` on the server. */

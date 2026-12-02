@@ -33,6 +33,12 @@ export const ICONS = {
   tasks: 'lucide:list-checks',
   backup: 'lucide:database-backup',
   download: 'lucide:download',
+  shield: 'lucide:shield-check',
+  alert: 'lucide:triangle-alert',
+  key: 'lucide:key-round',
+  device: 'lucide:smartphone',
+  lock: 'lucide:lock',
+  disk: 'lucide:hard-drive',
 } as const
 
 export type IconName = keyof typeof ICONS
