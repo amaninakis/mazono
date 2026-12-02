@@ -1183,7 +1183,13 @@ export async function buildServer(options: ServerOptions) {
       ),
   })
 
-  registerPushRoutes(app, { database, now, installationOwner, send: options.sendPush })
+  registerPushRoutes(app, {
+    database,
+    now,
+    installationOwner,
+    deviceKey,
+    send: options.sendPush,
+  })
 
   if (options.backupDir) {
     registerBackupRoutes(app, {

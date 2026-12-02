@@ -1,7 +1,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import type { DatabaseSync } from 'node:sqlite'
 import type { PushSubscription } from 'web-push'
-import type { PushTexts } from '../src/core/security.ts'
+import type { PushDevice, PushResult, PushTexts } from '../src/core/security.ts'
 import { generateVAPIDKeys, sendNotification } from 'web-push'
 import { readMeta, writeMeta } from './database.ts'
 import { onSecurityEvent } from './security.ts'
@@ -23,6 +23,8 @@ interface StoredSubscription {
   endpoint: string
   subscription: string
   texts: string
+  device: string
+  created_at: number
 }
 
 /** The server's own key pair for Web Push, made on first use. */
@@ -49,6 +51,8 @@ export interface PushContext {
     request: FastifyRequest,
     reply: FastifyReply,
   ) => { id: string } | undefined
+  /** "Chrome · Windows", to tell the owner's devices apart. */
+  deviceKey: (request: FastifyRequest) => string
   /** For tests: instead of the push service. */
   send?: (subscription: PushSubscription, payload: string) => Promise<void>
 }
@@ -73,12 +77,23 @@ export function registerPushRoutes(app: FastifyInstance, context: PushContext): 
   }
 
   /** Sends to every phone of the owner; ones the push service no longer knows are dropped. */
-  async function notifyOwner(texts: (stored: PushTexts) => { title: string; body: string }) {
-    const rows = database
+  function ownerSubscriptions(): StoredSubscription[] {
+    return database
       .prepare(
-        'SELECT endpoint, subscription, texts FROM push_subscriptions WHERE user_id IN (SELECT id FROM users WHERE is_owner = 1)',
+        'SELECT * FROM push_subscriptions WHERE user_id IN (SELECT id FROM users WHERE is_owner = 1) ORDER BY created_at',
       )
       .all() as unknown as StoredSubscription[]
+  }
+
+  /**
+   * Sends to every device of the owner; ones the push service no longer knows are dropped.
+   * Says how each went, for "Send a test".
+   */
+  async function notifyOwner(
+    texts: (stored: PushTexts) => { title: string; body: string },
+  ): Promise<PushResult[]> {
+    const results: PushResult[] = []
+    const rows = ownerSubscriptions()
 
     for (const row of rows) {
       const message = texts(JSON.parse(row.texts) as PushTexts)
@@ -88,8 +103,10 @@ export function registerPushRoutes(app: FastifyInstance, context: PushContext): 
           JSON.parse(row.subscription) as PushSubscription,
           JSON.stringify(message),
         )
+        results.push({ device: row.device, ok: true })
       } catch (error) {
         const status = (error as { statusCode?: number }).statusCode
+        results.push({ device: row.device, ok: false, status })
         if (status === 404 || status === 410) {
           database
             .prepare('DELETE FROM push_subscriptions WHERE endpoint = ?')
@@ -97,6 +114,8 @@ export function registerPushRoutes(app: FastifyInstance, context: PushContext): 
         }
       }
     }
+
+    return results
   }
 
   onSecurityEvent(database, (event) => {
@@ -121,7 +140,13 @@ export function registerPushRoutes(app: FastifyInstance, context: PushContext): 
       !!endpoint &&
       !!database.prepare('SELECT 1 FROM push_subscriptions WHERE endpoint = ?').get(endpoint)
 
-    return reply.send({ publicKey: pushKeys(database).publicKey, subscribed: known })
+    const devices: PushDevice[] = ownerSubscriptions().map((row) => ({
+      endpoint: row.endpoint,
+      device: row.device,
+      createdAt: row.created_at,
+    }))
+
+    return reply.send({ publicKey: pushKeys(database).publicKey, subscribed: known, devices })
   })
 
   /**
@@ -141,16 +166,17 @@ export function registerPushRoutes(app: FastifyInstance, context: PushContext): 
     }
     database
       .prepare(
-        `INSERT INTO push_subscriptions (endpoint, user_id, subscription, texts, created_at)
-         VALUES (?, ?, ?, ?, ?)
+        `INSERT INTO push_subscriptions (endpoint, user_id, subscription, texts, device, created_at)
+         VALUES (?, ?, ?, ?, ?, ?)
          ON CONFLICT (endpoint) DO UPDATE SET user_id = excluded.user_id,
-           subscription = excluded.subscription, texts = excluded.texts`,
+           subscription = excluded.subscription, texts = excluded.texts, device = excluded.device`,
       )
       .run(
         subscription.endpoint,
         owner.id,
         JSON.stringify(subscription),
         JSON.stringify(texts),
+        context.deviceKey(request),
         context.now(),
       )
 
@@ -173,8 +199,8 @@ export function registerPushRoutes(app: FastifyInstance, context: PushContext): 
     if (!context.installationOwner(request, reply)) {
       return await reply
     }
-    await notifyOwner((texts) => ({ title: texts.title, body: texts.test }))
+    const results = await notifyOwner((texts) => ({ title: texts.title, body: texts.test }))
 
-    return await reply.send({ ok: true })
+    return await reply.send(results)
   })
 }
