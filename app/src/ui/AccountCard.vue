@@ -228,6 +228,7 @@ async function askSignOut() {
         autocomplete="new-password"
         required
       />
+      <p class="hint">{{ $t('account.passwordSignsOut') }}</p>
       <p v-if="passwordError" class="error" role="alert">{{ passwordError }}</p>
       <button type="submit" class="btn primary small">{{ $t('common.save') }}</button>
     </form>

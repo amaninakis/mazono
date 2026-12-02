@@ -101,6 +101,8 @@ changed, in words), one chart, then **Details** (the full tables and a CSV downl
   (without other people's data).
 - Stay signed in for 90 days, and see or sign out your **signed-in devices** in Settings.
   Wrong passwords are slowed down, and passwords that are easy to guess are turned down.
+  Changing your password signs out your other devices. The owner can get a new password with a
+  code from the server (`reset-owner`).
 - The server keeps **14 daily backups** of its database, and any phone can save or restore a
   backup file (Settings → Data).
 
@@ -184,6 +186,17 @@ Phones pick up the new version by themselves the next time the app is opened.
 container): the database `mazono.db` and the last 14 daily copies in `backups/`. To keep a copy
 elsewhere, copy the newest file from `backups/`, or save a backup file from any phone
 (Settings → Data → Export backup). Never run `docker compose down -v`: `-v` deletes the data volume.
+
+**Forgot the owner's password?** Nobody else can reset the installation owner, so the server
+gives a one-time code. In the `mazono` folder run:
+
+```bash
+docker compose exec mazono reset-owner
+```
+
+It prints the owner's username and a reset code that works for 15 minutes. In the app tap
+**Forgot your password?**, enter the code and choose a new password; every device is signed
+out. Anyone else asks their grove's administrator for a new temporary password.
 
 **Using it on one phone first?** If you used the app on its own before setting up the server,
 open it on that phone at step 3: after the administrator is created it uploads everything the

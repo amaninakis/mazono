@@ -32,6 +32,7 @@ import {
   verifyPassword,
 } from './auth.ts'
 import { inTransaction, nextSeq } from './database.ts'
+import { redeemOwnerReset } from './ownerReset.ts'
 import { setupCodeMatches } from './setup.ts'
 
 export const SESSION_COOKIE = 'mazono_session'
@@ -397,8 +398,51 @@ export async function buildServer(options: ServerOptions) {
     database
       .prepare('UPDATE users SET password_hash = ?, must_change_password = 0 WHERE id = ?')
       .run(await hashPassword(next), user.id)
+    // A new password signs out every other device: someone who knew the old one is out.
+    database
+      .prepare('DELETE FROM sessions WHERE user_id = ? AND token_hash != ?')
+      .run(user.id, hashToken(request.cookies[SESSION_COOKIE] ?? ''))
 
     return accountInfo({ ...user, must_change_password: 0 })
+  })
+
+  /**
+   * The installation owner forgot their password: with the code printed by `reset-owner` on
+   * the server they choose a new one, every device is signed out, and this one is signed in.
+   */
+  app.post('/api/owner-reset', async (request, reply) => {
+    const key = `owner-reset|${request.ip}`
+    if (limiter.isBlocked(key, now())) {
+      return await reply.code(429).send({ error: 'too-many-tries' })
+    }
+    const { code, password } = (request.body ?? {}) as Record<string, unknown>
+    const owner = database.prepare('SELECT * FROM users WHERE is_owner = 1').get() as
+      UserRow | undefined
+    if (!owner || typeof password !== 'string') {
+      return await reply.code(400).send({ error: 'password' })
+    }
+    const problem = passwordProblem(password, owner.username)
+    if (problem) {
+      return await reply.code(400).send({ error: problem })
+    }
+    const check = redeemOwnerReset(database, code, now())
+    if (check !== 'ok') {
+      limiter.fail(key, now())
+
+      return await reply
+        .code(403)
+        .send({ error: check === 'none' ? 'reset-none' : 'reset-code' })
+    }
+    limiter.succeed(key)
+    database
+      .prepare(
+        'UPDATE users SET password_hash = ?, must_change_password = 0, disabled = 0 WHERE id = ?',
+      )
+      .run(await hashPassword(password), owner.id)
+    database.prepare('DELETE FROM sessions WHERE user_id = ?').run(owner.id)
+    startSession(request, reply, owner)
+
+    return accountInfo({ ...owner, must_change_password: 0 })
   })
 
   /* ---------- sync ---------- */

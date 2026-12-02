@@ -7,6 +7,7 @@ import {
   ApiError,
   changePassword as changePasswordCall,
   createOwner,
+  resetOwner,
   serverStatus,
   SignedOutError,
   signIn as signInCall,
@@ -289,6 +290,11 @@ export async function createAdministrator(
 
 export async function signIn(username: string, password: string): Promise<void> {
   await afterSignIn(await signInCall(username, password), password)
+}
+
+/** The installation owner forgot their password (see server/ownerReset.ts). */
+export async function resetOwnerPassword(code: string, password: string): Promise<void> {
+  await afterSignIn(await resetOwner(code, password), password)
 }
 
 export async function changePassword(current: string, next: string): Promise<void> {

@@ -21,6 +21,9 @@ COPY --from=build /src/app/server ./server
 # Shared code the server imports (rules for access and the sync format)
 COPY --from=build /src/app/src/core ./src/core
 RUN rm -f server/*.test.ts src/core/*.test.ts && mkdir -p /data && chown node:node /data
+# `docker compose exec mazono reset-owner`: a code for the owner to choose a new password
+RUN printf '#!/bin/sh\nexec node --disable-warning=ExperimentalWarning /app/server/reset-owner.ts "$@"\n' \
+    > /usr/local/bin/reset-owner && chmod +x /usr/local/bin/reset-owner
 USER node
 VOLUME /data
 EXPOSE 8080
