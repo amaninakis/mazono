@@ -41,3 +41,14 @@ export interface SecuritySummary {
   unseen: number
   important: number
 }
+
+/**
+ * A phone's notification texts, in its language, sent when it subscribes (the server has no
+ * translations): {{name}}, {{by}}, {{device}}, {{freeMb}} and {{from}} are filled in.
+ */
+export interface PushTexts {
+  title: string
+  test: string
+  fromFile: string
+  kinds: Partial<Record<SecurityKind, string>>
+}

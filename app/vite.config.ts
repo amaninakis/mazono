@@ -25,7 +25,8 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       // Server calls must always reach the server, never the offline copy of the app.
-      workbox: { navigateFallbackDenylist: [/^\/api\//] },
+      // push-sw.js shows phone notifications for the installation owner (Settings → Security).
+      workbox: { navigateFallbackDenylist: [/^\/api\//], importScripts: ['push-sw.js'] },
       // The logo and icons are drawn by brand/build.py (see BRAND.md).
       includeAssets: [
         'icon.svg',

@@ -24,6 +24,7 @@ import AppModal from '../ui/AppModal.vue'
 import DevicesCard from '../ui/DevicesCard.vue'
 import { canDo, categoryName, chargeName, locationName, taskName, useFarm } from '../ui/farm'
 import PasskeysCard from '../ui/PasskeysCard.vue'
+import PushCard from '../ui/PushCard.vue'
 import SecurityCard from '../ui/SecurityCard.vue'
 import ServerAccountsCard from '../ui/ServerAccountsCard.vue'
 import ServerBackupsCard from '../ui/ServerBackupsCard.vue'
@@ -505,6 +506,9 @@ watch(
     <DevicesCard v-if="section === 'account' && account.mode === 'server' && account.user" />
     <UsersCard v-if="section === 'people' && account.mode === 'server' && isAdmin" />
     <SecurityCard
+      v-if="section === 'security' && account.mode === 'server' && account.user?.isOwner"
+    />
+    <PushCard
       v-if="section === 'security' && account.mode === 'server' && account.user?.isOwner"
     />
 

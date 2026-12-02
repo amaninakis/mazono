@@ -1187,7 +1187,20 @@
       "passkey-removed": "{{name}} removed a passkey",
       "backup-restored": "The server was restored from a backup ({{from}})"
     },
-    "fromFile": "a file"
+    "fromFile": "a file",
+    "pushHeading": "Phone notifications",
+    "pushHelp": "Hear right away about anything that shows here, with a notification on this device. Optional: the list and the dot on Settings work without them.",
+    "pushTurnOn": "Turn on for this device",
+    "pushTurnOff": "Turn off",
+    "pushTest": "Send a test",
+    "pushOnHere": "On for this device",
+    "pushOn": "Notifications turned on",
+    "pushNotSupported": "This browser does not take notifications, or the address is not https.",
+    "pushHomeScreen": "On an iPhone or iPad, first add the app to the home screen (Share → Add to Home Screen) and open it from there.",
+    "pushDenied": "Notifications are blocked for this app. Allow them in the browser’s or phone’s settings.",
+    "pushFailed": "Notifications could not be turned on for this device.",
+    "pushTitle": "Mazono · Security",
+    "pushTestText": "Notifications work."
   },
   "passkeys": {
     "title": "Passkeys",

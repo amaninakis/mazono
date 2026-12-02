@@ -5,7 +5,7 @@ import type {
   RegistrationResponseJSON,
 } from '@simplewebauthn/browser'
 import type { Access, Permissions, Role } from '../core/access'
-import type { SecurityEvent, SecuritySummary } from '../core/security'
+import type { PushTexts, SecurityEvent, SecuritySummary } from '../core/security'
 import type {
   AccountInfo,
   Member,
@@ -173,6 +173,25 @@ export async function restoreBackupFile(file: File) {
   }
 
   return (await response.json()) as RestoreResult
+}
+
+/* ---------- phone notifications (installation owner) ---------- */
+
+export async function pushStatus(endpoint?: string) {
+  const query = endpoint ? `?endpoint=${encodeURIComponent(endpoint)}` : ''
+  return await call<{ publicKey: string; subscribed: boolean }>(`/api/push${query}`)
+}
+
+export async function pushSubscribe(subscription: PushSubscriptionJSON, texts: PushTexts) {
+  return await call<{ ok: boolean }>('/api/push/subscribe', { subscription, texts })
+}
+
+export async function pushUnsubscribe(endpoint: string) {
+  return await call<{ ok: boolean }>('/api/push/unsubscribe', { endpoint })
+}
+
+export async function pushTest() {
+  return await call<{ ok: boolean }>('/api/push/test', {})
 }
 
 /** Settings → Security (installation owner). */
