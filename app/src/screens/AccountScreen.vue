@@ -3,9 +3,17 @@ import { useTranslation } from 'i18next-vue'
 import { computed, ref } from 'vue'
 import { isValidUsername, MIN_PASSWORD_LENGTH } from '../core/syncFormat'
 import { chooseLanguage, LANGUAGES } from '../i18n'
-import { account, createAdministrator, resetOwnerPassword, signIn } from '../sync/account'
+import {
+  account,
+  createAdministrator,
+  resetOwnerPassword,
+  signIn,
+  signInWithPasskey,
+} from '../sync/account'
 import { ApiError } from '../sync/api'
+import AppIcon from '../ui/AppIcon.vue'
 import { useFieldChecks } from '../ui/fieldChecks'
+import { passkeysPossible, wasCancelled } from '../ui/passkeySupport'
 import { passwordMessage } from '../ui/passwordMessage'
 
 /**
@@ -66,6 +74,33 @@ async function copyCommand() {
   } catch {
     // Copying needs HTTPS on some phones; the command can still be selected and copied.
     window.getSelection()?.selectAllChildren(document.getElementById('reset-command') as Node)
+  }
+}
+
+const canUsePasskey = passkeysPossible()
+
+const PASSKEY_ERRORS: Record<string, string> = {
+  'passkey-unknown': 'passkeys.errorUnknown',
+  'passkey-site': 'passkeys.errorSite',
+  'too-many-tries': 'account.errorTooMany',
+}
+
+async function passkeySignIn() {
+  error.value = ''
+  busy.value = true
+
+  try {
+    await signInWithPasskey()
+  } catch (caught) {
+    if (caught instanceof ApiError) {
+      error.value = translate(PASSKEY_ERRORS[caught.code] ?? 'passkeys.errorFailed')
+    } else if (!wasCancelled(caught)) {
+      error.value = translate(
+        navigator.onLine ? 'passkeys.errorFailed' : 'account.errorOffline',
+      )
+    }
+  } finally {
+    busy.value = false
   }
 }
 
@@ -317,6 +352,18 @@ async function submit() {
           }}
         </button>
       </form>
+      <template v-if="!creating && canUsePasskey">
+        <p class="or-line muted">{{ $t('passkeys.or') }}</p>
+        <button
+          type="button"
+          class="btn big block passkey-button"
+          :disabled="busy"
+          @click="passkeySignIn"
+        >
+          <AppIcon name="key" :size="20" />
+          {{ $t('passkeys.signIn') }}
+        </button>
+      </template>
       <button v-if="!creating" type="button" class="btn ghost block" @click="showForgot(true)">
         {{ $t('account.forgot') }}
       </button>

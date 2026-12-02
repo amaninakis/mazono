@@ -58,6 +58,17 @@ const SCHEMA = [
     username TEXT,
     detail TEXT NOT NULL DEFAULT '{}'
   )`,
+  // Passkeys for signing in without typing the password (server/passkeys.ts).
+  `CREATE TABLE IF NOT EXISTS passkeys (
+    id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    public_key TEXT NOT NULL,
+    counter INTEGER NOT NULL DEFAULT 0,
+    transports TEXT NOT NULL DEFAULT '[]',
+    device TEXT NOT NULL DEFAULT '',
+    created_at INTEGER NOT NULL,
+    last_used INTEGER
+  )`,
   // The devices each account signed in from, to tell the owner about new ones.
   `CREATE TABLE IF NOT EXISTS known_devices (
     user_id TEXT NOT NULL,

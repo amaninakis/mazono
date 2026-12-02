@@ -67,6 +67,15 @@ export interface AccountInfo {
   security?: SecuritySummary
 }
 
+/** A passkey of the signed-in account (Settings → Account). */
+export interface PasskeyInfo {
+  id: string
+  /** "Chrome · Android": where it was added. */
+  device: string
+  createdAt: number
+  lastUsed?: number
+}
+
 /** A person in a grove, as the grove's administrators see them. */
 export interface Member {
   userId: string

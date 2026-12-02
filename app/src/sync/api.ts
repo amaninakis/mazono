@@ -1,8 +1,15 @@
+import type {
+  AuthenticationResponseJSON,
+  PublicKeyCredentialCreationOptionsJSON,
+  PublicKeyCredentialRequestOptionsJSON,
+  RegistrationResponseJSON,
+} from '@simplewebauthn/browser'
 import type { Access, Permissions, Role } from '../core/access'
 import type { SecurityEvent, SecuritySummary } from '../core/security'
 import type {
   AccountInfo,
   Member,
+  PasskeyInfo,
   ServerAccount,
   SignedInDevice,
   SyncRequest,
@@ -57,7 +64,7 @@ async function call<T>(path: string, body?: unknown, timeoutMs = 20_000): Promis
     credentials: 'same-origin',
     signal: timeout(timeoutMs),
   })
-  if (response.status === 401 && path !== '/api/login') {
+  if (response.status === 401 && path !== '/api/login' && path !== '/api/passkey-login') {
     throw new SignedOutError()
   }
   if (!response.ok) {
@@ -91,6 +98,35 @@ export async function createOwner(username: string, password: string, setupCode:
 
 export async function signIn(username: string, password: string) {
   return await call<AccountInfo>('/api/login', { username, password })
+}
+
+/* ---------- passkeys ---------- */
+
+export async function listPasskeys() {
+  return await call<PasskeyInfo[]>('/api/passkeys')
+}
+
+export async function passkeyOptions() {
+  return await call<PublicKeyCredentialCreationOptionsJSON>('/api/passkeys/options', {})
+}
+
+export async function savePasskey(response: RegistrationResponseJSON) {
+  return await call<PasskeyInfo[]>('/api/passkeys', { response })
+}
+
+export async function removePasskey(id: string) {
+  return await call<PasskeyInfo[]>(`/api/passkeys/${encodeURIComponent(id)}/remove`, {})
+}
+
+export async function passkeyLoginOptions() {
+  return await call<{ challengeId: string; options: PublicKeyCredentialRequestOptionsJSON }>(
+    '/api/passkey-login/options',
+    {},
+  )
+}
+
+export async function passkeyLogin(challengeId: string, response: AuthenticationResponseJSON) {
+  return await call<AccountInfo>('/api/passkey-login', { challengeId, response })
 }
 
 /** Settings → Security (installation owner). */

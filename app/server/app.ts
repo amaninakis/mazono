@@ -34,6 +34,7 @@ import {
 } from './auth.ts'
 import { inTransaction, nextSeq } from './database.ts'
 import { redeemOwnerReset } from './ownerReset.ts'
+import { registerPasskeyRoutes, removePasskeys } from './passkeys.ts'
 import {
   isNewDevice,
   logSecurity,
@@ -487,6 +488,7 @@ export async function buildServer(options: ServerOptions) {
       )
       .run(await hashPassword(password), owner.id)
     database.prepare('DELETE FROM sessions WHERE user_id = ?').run(owner.id)
+    removePasskeys(database, owner.id)
     logSecurity(
       database,
       { kind: 'owner-reset', username: owner.username, detail: { address: request.ip } },
@@ -864,6 +866,8 @@ export async function buildServer(options: ServerOptions) {
         .prepare('UPDATE users SET password_hash = ?, must_change_password = 1 WHERE id = ?')
         .run(passwordHash, userId)
       database.prepare('DELETE FROM sessions WHERE user_id = ?').run(userId)
+      // A lost or stolen phone keeps no way in: its passkey goes with the old password.
+      removePasskeys(database, userId)
       logSecurity(
         database,
         { kind: 'password-reset', username: target.username, detail: { by: admin.username } },
@@ -963,6 +967,8 @@ export async function buildServer(options: ServerOptions) {
 
   function deleteUser(userId: string) {
     database.prepare('DELETE FROM sessions WHERE user_id = ?').run(userId)
+    removePasskeys(database, userId)
+    database.prepare('DELETE FROM known_devices WHERE user_id = ?').run(userId)
     database.prepare('DELETE FROM memberships WHERE user_id = ?').run(userId)
     database.prepare('DELETE FROM users WHERE id = ? AND is_owner = 0').run(userId)
   }
@@ -1096,6 +1102,7 @@ export async function buildServer(options: ServerOptions) {
         return await reply.code(404).send({ error: 'not-found' })
       }
       database.prepare('DELETE FROM sessions WHERE user_id = ?').run(userId)
+      removePasskeys(database, userId)
       const target = database
         .prepare('SELECT username FROM users WHERE id = ?')
         .get(userId) as { username: string } | undefined
@@ -1146,6 +1153,26 @@ export async function buildServer(options: ServerOptions) {
       return reply.send(serverAccounts(owner))
     },
   )
+
+  registerPasskeyRoutes(app, {
+    database,
+    now,
+    signedInUser,
+    userById: (id) =>
+      database.prepare('SELECT * FROM users WHERE id = ?').get(id) as UserRow | undefined,
+    startSession,
+    accountInfo,
+    deviceKey,
+    noteSignIn,
+    blocked: (key) => limiter.isBlocked(key, now()),
+    failed: (key) => limiter.fail(key, now()),
+    logged: (kind, user, device) =>
+      logSecurity(
+        database,
+        { kind, username: user.username, detail: device ? { device } : {} },
+        now(),
+      ),
+  })
 
   app.all(
     '/api/*',

@@ -1186,5 +1186,22 @@
       "passkey-added": "{{name}} added a passkey ({{device}})",
       "passkey-removed": "{{name}} removed a passkey"
     }
+  },
+  "passkeys": {
+    "title": "Passkeys",
+    "help": "Sign in with your phone’s fingerprint, face or screen lock, without typing a password. Only needed when you sign in, not every time you open the app. Your password keeps working.",
+    "add": "Add on this device",
+    "added": "Passkey added",
+    "remove": "Remove",
+    "removed": "Passkey ({{name}}) removed",
+    "addedOn": "added {{date}}",
+    "usedOn": "last used {{date}}",
+    "notPossible": "This device or address does not support passkeys. They need an https address.",
+    "errorAlready": "This device already has a passkey for your account.",
+    "errorSite": "Passkeys do not work at this address. Open the app from the server’s https address.",
+    "errorFailed": "That did not work with a passkey. Try again or use your password.",
+    "signIn": "Sign in with a passkey",
+    "or": "or",
+    "errorUnknown": "This passkey no longer works (it may have been removed, or a new password was given). Sign in with your password."
   }
 }
