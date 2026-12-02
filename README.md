@@ -186,9 +186,26 @@ docker compose up -d --build
 Phones pick up the new version by themselves the next time the app is opened.
 
 **Data and backups.** Data lives in the `mazono_data` Docker volume (`/data` in the
-container): the database `mazono.db` and the last 14 daily copies in `backups/`. To keep a copy
-elsewhere, copy the newest file from `backups/`, or save a backup file from any phone
-(Settings → Data → Export backup). Never run `docker compose down -v`: `-v` deletes the data volume.
+container): the database `mazono.db` and the last 14 daily copies in `backups/`. Never run
+`docker compose down -v`: `-v` deletes the data volume.
+
+- **Keep a copy elsewhere:** in the app, Settings → Data → Server backups → **Download a backup
+  now** (or one of the daily ones). Keep it on another computer or drive.
+- **Restore** (everything: every grove and account, as they were in that backup): in the app,
+  **Restore** next to a backup, or **Restore from a file…**, then type the word asked for. The
+  server keeps a copy of how things were first (`mazono-before-restore-…`), everyone is signed
+  out, and every phone loads the restored data after signing in (changes they had not sent are
+  dropped). If the app cannot be opened, do the same on the server:
+
+  ```bash
+  docker compose exec mazono restore-backup                          # lists the backups
+  docker compose exec mazono restore-backup mazono-2026-11-24.db --yes
+  ```
+
+  To restore a file from elsewhere, copy it in first:
+  `docker compose cp ./mazono-2026-11-24.db mazono:/data/backups/` .
+- A single grove can also be saved and loaded as a file from any phone (Settings → Data →
+  Export backup).
 
 **Forgot the owner's password?** Nobody else can reset the installation owner, so the server
 gives a one-time code. In the `mazono` folder run:

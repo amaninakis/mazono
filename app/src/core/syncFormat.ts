@@ -63,8 +63,21 @@ export interface AccountInfo {
     mayCreateGrove: boolean
   }
   farms: { id: string; role: Role; permissions: Permissions }[]
+  /**
+   * Changes when the server is restored from a backup: a phone that saw another one drops its
+   * data and loads the restored data (server/restore.ts).
+   */
+  generation?: string
   /** Installation owner only: security events not looked at yet (Settings → Security). */
   security?: SecuritySummary
+}
+
+/** One of the server's backups (Settings → Data, installation owner). */
+export interface ServerBackup {
+  name: string
+  size: number
+  /** When it was written (ms). */
+  at: number
 }
 
 /** A passkey of the signed-in account (Settings → Account). */

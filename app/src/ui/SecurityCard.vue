@@ -26,6 +26,7 @@ const ICON: Record<SecurityKind, IconName> = {
   'blocked': 'alert',
   'backup-failed': 'alert',
   'disk-low': 'disk',
+  'backup-restored': 'backup',
   'passkey-added': 'key',
   'passkey-removed': 'key',
 }
@@ -51,6 +52,10 @@ function title(event: SecurityEvent) {
     by: event.detail.by ?? '',
     device: event.detail.device ?? '',
     freeMb: event.detail.freeMb ?? '',
+    from:
+      event.detail.from === 'file'
+        ? translate('security.fromFile')
+        : (event.detail.from ?? ''),
   })
 }
 

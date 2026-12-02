@@ -1184,8 +1184,10 @@
       "backup-failed": "The daily backup failed",
       "disk-low": "The server’s disk is almost full: {{freeMb}} MB left",
       "passkey-added": "{{name}} added a passkey ({{device}})",
-      "passkey-removed": "{{name}} removed a passkey"
-    }
+      "passkey-removed": "{{name}} removed a passkey",
+      "backup-restored": "The server was restored from a backup ({{from}})"
+    },
+    "fromFile": "a file"
   },
   "passkeys": {
     "title": "Passkeys",
@@ -1203,5 +1205,27 @@
     "signIn": "Sign in with a passkey",
     "or": "or",
     "errorUnknown": "This passkey no longer works (it may have been removed, or a new password was given). Sign in with your password."
+  },
+  "serverBackups": {
+    "title": "Server backups",
+    "help": "The server keeps a copy every day for 14 days, with every grove and account. Download one and keep it somewhere else (e.g. another computer), so nothing is lost if the disk fails.",
+    "downloadNow": "Download a backup now",
+    "download": "Download",
+    "restore": "Restore",
+    "restoreFile": "Restore from a file…",
+    "restoring": "Restoring…",
+    "beforeRestore": "Before the restore ({{date}})",
+    "sizeKb": "{{size}} KB",
+    "sizeMb": "{{size}} MB",
+    "confirmTitle": "Restore the whole server",
+    "confirmWhat": "Restore from: {{name}}",
+    "warnAll": "Every grove and every account will be as they were in this backup.",
+    "warnLost": "Anything logged since is lost, and changes phones have not sent yet.",
+    "warnSignOut": "Everyone is signed out, you too. After signing in, every device loads the data again.",
+    "warnKept": "Before restoring, the server keeps a copy of how things are now, so you can go back if needed.",
+    "confirmWord": "restore",
+    "typeWord": "To go ahead, type “{{word}}”:",
+    "errorNotBackup": "This file is not a Mazono server backup.",
+    "errorNoOwner": "This backup has no installation administrator, so it cannot be restored."
   }
 }

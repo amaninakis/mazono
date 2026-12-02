@@ -109,6 +109,7 @@ async function start() {
     database,
     staticDir,
     version: pkg.version,
+    backupDir,
     setupCode: needsSetup ? setupCode : undefined,
     onSetupOpened: setupOpened,
     onSetUp: setUp,
