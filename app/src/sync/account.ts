@@ -1,5 +1,6 @@
 import type { Access } from '../core/access'
 import type { AccountInfo } from '../core/syncFormat'
+import { startAuthentication } from '@simplewebauthn/browser'
 import { reactive } from 'vue'
 import { PRESETS } from '../core/access'
 import { localDb, onLocalChange } from '../db/db'
@@ -7,6 +8,8 @@ import {
   ApiError,
   changePassword as changePasswordCall,
   createOwner,
+  passkeyLogin,
+  passkeyLoginOptions,
   resetOwner,
   serverStatus,
   SignedOutError,
@@ -299,6 +302,16 @@ export async function createAdministrator(
 
 export async function signIn(username: string, password: string): Promise<void> {
   await afterSignIn(await signInCall(username, password), password)
+}
+
+/**
+ * Sign in with a passkey: the phone shows its own screen (fingerprint, face or screen lock)
+ * and offers the passkeys it has for this address. Throws if it was cancelled.
+ */
+export async function signInWithPasskey(): Promise<void> {
+  const { challengeId, options } = await passkeyLoginOptions()
+  const response = await startAuthentication({ optionsJSON: options })
+  await afterSignIn(await passkeyLogin(challengeId, response), '')
 }
 
 /** The installation owner forgot their password (see server/ownerReset.ts). */
