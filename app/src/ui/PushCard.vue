@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { PushTexts, SecurityKind } from '../core/security'
+import type { PushDevice, PushResult, PushTexts, SecurityKind } from '../core/security'
 import { useTranslation } from 'i18next-vue'
 import { computed, onMounted, ref } from 'vue'
 import { ApiError, pushStatus, pushSubscribe, pushTest, pushUnsubscribe } from '../sync/api'
@@ -39,6 +39,28 @@ const busy = ref(false)
 const error = ref('')
 const denied = ref(supported && Notification.permission === 'denied')
 const on = computed(() => !!subscription.value)
+/** Every device of the owner with notifications on, this one marked. */
+const devices = ref<PushDevice[]>([])
+/** How the last test went, device by device. */
+const results = ref<PushResult[] | null>(null)
+
+/** "Chrome on Windows" from "Chrome · Windows". */
+function deviceLabel(device: string) {
+  const [browser, system] = device.split(' · ').map((part) => (part === '?' ? '' : part))
+  if (browser && system) {
+    return translate('devices.browserOn', { browser, system })
+  }
+
+  return browser || system || translate('devices.unknown')
+}
+
+async function refreshDevices() {
+  try {
+    devices.value = (await pushStatus()).devices
+  } catch {
+    // Offline: the list shows again next time.
+  }
+}
 
 /** The texts in this phone's language, with {{name}} and the like left for the server. */
 function texts(): PushTexts {
@@ -81,6 +103,8 @@ onMounted(async () => {
     return
   }
 
+  void refreshDevices()
+
   try {
     const existing = await (await registration()).pushManager.getSubscription()
     if (existing) {
@@ -114,6 +138,7 @@ async function turnOn() {
     })
     await pushSubscribe(created.toJSON(), texts())
     subscription.value = created
+    await refreshDevices()
     showToast({ title: translate('security.pushOn') })
   } catch (caught) {
     error.value =
@@ -136,6 +161,8 @@ async function turnOff() {
     await pushUnsubscribe(current.endpoint)
     await current.unsubscribe()
     subscription.value = null
+    results.value = null
+    await refreshDevices()
   } catch {
     error.value = translate('account.errorOffline')
   } finally {
@@ -144,11 +171,38 @@ async function turnOff() {
 }
 
 async function test() {
+  error.value = ''
+
   try {
-    await pushTest()
+    results.value = await pushTest()
   } catch {
     error.value = translate('account.errorOffline')
   }
+}
+
+/** Another device of the owner: stop sending to it (e.g. an old computer). */
+async function removeDevice(device: PushDevice) {
+  try {
+    await pushUnsubscribe(device.endpoint)
+    if (device.endpoint === subscription.value?.endpoint) {
+      await subscription.value.unsubscribe()
+      subscription.value = null
+    }
+    await refreshDevices()
+  } catch {
+    error.value = translate('account.errorOffline')
+  }
+}
+
+function resultLine(result: PushResult) {
+  const device = deviceLabel(result.device)
+  if (result.ok) {
+    return translate('security.pushSent', { device })
+  }
+
+  return result.status
+    ? translate('security.pushNotSent', { device, status: result.status })
+    : translate('security.pushNoAnswer', { device })
 }
 </script>
 
@@ -164,9 +218,6 @@ async function test() {
     <div v-else class="actions wrap">
       <template v-if="on">
         <span class="push-on">{{ $t('security.pushOnHere') }}</span>
-        <button type="button" class="btn ghost small" @click="test">
-          {{ $t('security.pushTest') }}
-        </button>
         <button type="button" class="btn ghost small" :disabled="busy" @click="turnOff">
           {{ $t('security.pushTurnOff') }}
         </button>
@@ -174,6 +225,34 @@ async function test() {
       <button v-else type="button" class="btn" :disabled="busy" @click="turnOn">
         {{ $t('security.pushTurnOn') }}
       </button>
+    </div>
+    <template v-if="devices.length">
+      <h3 class="push-devices-title">{{ $t('security.pushDevices') }}</h3>
+      <ul class="device-list">
+        <li v-for="device in devices" :key="device.endpoint">
+          <span class="device-name">
+            <strong>{{ deviceLabel(device.device) }}</strong>
+            <small v-if="device.endpoint === subscription?.endpoint" class="muted">
+              {{ $t('security.pushThisDevice') }}
+            </small>
+          </span>
+          <button type="button" class="btn ghost small" @click="removeDevice(device)">
+            {{ $t('passkeys.remove') }}
+          </button>
+        </li>
+      </ul>
+      <button type="button" class="btn ghost small" @click="test">
+        {{ $t('security.pushTest') }}
+      </button>
+    </template>
+    <div v-if="results" class="push-results" role="status">
+      <p v-if="!results.length" class="muted">{{ $t('security.pushNoDevices') }}</p>
+      <p v-for="(result, i) in results" :key="i" :class="result.ok ? 'ok' : 'error'">
+        {{ resultLine(result) }}
+      </p>
+      <p v-if="results.some((result) => result.ok)" class="hint">
+        {{ $t('security.pushNotShowing') }}
+      </p>
     </div>
     <p v-if="error" class="error" role="alert">{{ error }}</p>
   </section>

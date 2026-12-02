@@ -42,6 +42,22 @@ export interface SecuritySummary {
   important: number
 }
 
+/** A device the owner turned notifications on for, and how the last send to it went. */
+export interface PushDevice {
+  endpoint: string
+  /** "Chrome · Windows" */
+  device: string
+  createdAt: number
+}
+
+export interface PushResult {
+  device: string
+  /** The push service took it; whether it shows is up to the device. */
+  ok: boolean
+  /** The push service's answer when it refused, e.g. 403 or 410. */
+  status?: number
+}
+
 /**
  * A phone's notification texts, in its language, sent when it subscribes (the server has no
  * translations): {{name}}, {{by}}, {{device}}, {{freeMb}} and {{from}} are filled in.

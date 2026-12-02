@@ -1188,7 +1188,7 @@
       "backup-restored": "The server was restored from a backup ({{from}})"
     },
     "fromFile": "a file",
-    "pushHeading": "Phone notifications",
+    "pushHeading": "Notifications",
     "pushHelp": "Hear right away about anything that shows here, with a notification on this device. Optional: the list and the dot on Settings work without them.",
     "pushTurnOn": "Turn on for this device",
     "pushTurnOff": "Turn off",
@@ -1200,7 +1200,14 @@
     "pushDenied": "Notifications are blocked for this app. Allow them in the browser’s or phone’s settings.",
     "pushFailed": "Notifications could not be turned on for this device.",
     "pushTitle": "Mazono · Security",
-    "pushTestText": "Notifications work."
+    "pushTestText": "Notifications work.",
+    "pushDevices": "Devices with notifications",
+    "pushThisDevice": "this device",
+    "pushSent": "✓ Sent: {{device}}",
+    "pushNotSent": "✗ Not sent: {{device}} (answer {{status}})",
+    "pushNoDevices": "No device has notifications on.",
+    "pushNotShowing": "If it was sent but did not show: on a computer the browser must be running and be allowed to show notifications by the computer itself too (Windows: Settings → System → Notifications; Mac: System Settings → Notifications). Also check Do Not Disturb or Focus.",
+    "pushNoAnswer": "✗ Not sent: {{device}} (the server could not reach the notification service; is it connected to the internet?)"
   },
   "passkeys": {
     "title": "Passkeys",

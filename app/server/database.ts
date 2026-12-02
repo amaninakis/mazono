@@ -99,6 +99,7 @@ export function openDatabase(path: string): DatabaseSync {
   // v0.5b: per-member permissions, and users allowed to start their own grove.
   addColumn(database, 'memberships', 'permissions', "TEXT NOT NULL DEFAULT '{}'")
   addColumn(database, 'users', 'may_create_grove', 'INTEGER NOT NULL DEFAULT 0')
+  addColumn(database, 'push_subscriptions', 'device', "TEXT NOT NULL DEFAULT ''")
 
   return database
 }
