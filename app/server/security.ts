@@ -16,6 +16,21 @@ const KEEP_COUNT = 500
 const LIST_COUNT = 100
 const SEEN_KEY = 'securitySeen'
 
+type SecurityListener = (event: {
+  kind: SecurityKind
+  username?: string
+  detail: Record<string, string>
+}) => void
+
+const listeners = new WeakMap<DatabaseSync, Set<SecurityListener>>()
+
+/** Called for every new event of this database, e.g. to tell the owner's phone (push.ts). */
+export function onSecurityEvent(database: DatabaseSync, listener: SecurityListener): void {
+  const set = listeners.get(database) ?? new Set<SecurityListener>()
+  set.add(listener)
+  listeners.set(database, set)
+}
+
 export function logSecurity(
   database: DatabaseSync,
   event: { kind: SecurityKind; username?: string; detail?: Record<string, string> },
@@ -30,6 +45,10 @@ export function logSecurity(
          SELECT id FROM security_events ORDER BY id DESC LIMIT 1 OFFSET ?)`,
     )
     .run(now - KEEP_DAYS * 86_400_000, KEEP_COUNT)
+
+  for (const listener of listeners.get(database) ?? []) {
+    listener({ kind: event.kind, username: event.username, detail: event.detail ?? {} })
+  }
 }
 
 /** Was there an event of this kind since `since`? (Not to repeat "disk low" every hour.) */

@@ -1,5 +1,6 @@
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import type { DatabaseSync } from 'node:sqlite'
+import type { PushSubscription } from 'web-push'
 import type { Access, Role } from '../src/core/access.ts'
 import type {
   AccountInfo,
@@ -36,6 +37,7 @@ import { registerBackupRoutes } from './backupRoutes.ts'
 import { inTransaction, nextSeq } from './database.ts'
 import { redeemOwnerReset } from './ownerReset.ts'
 import { registerPasskeyRoutes, removePasskeys } from './passkeys.ts'
+import { registerPushRoutes } from './push.ts'
 import { dataGeneration } from './restore.ts'
 import {
   isNewDevice,
@@ -92,6 +94,8 @@ export interface ServerOptions {
   onSetUp?: () => void
   /** Where the daily backups are (Settings → Data, installation owner). */
   backupDir?: string
+  /** For tests: instead of sending phone notifications. */
+  sendPush?: (subscription: PushSubscription, payload: string) => Promise<void>
   /** For tests. */
   now?: () => number
 }
@@ -1178,6 +1182,8 @@ export async function buildServer(options: ServerOptions) {
         now(),
       ),
   })
+
+  registerPushRoutes(app, { database, now, installationOwner, send: options.sendPush })
 
   if (options.backupDir) {
     registerBackupRoutes(app, {

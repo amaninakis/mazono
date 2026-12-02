@@ -69,6 +69,14 @@ const SCHEMA = [
     created_at INTEGER NOT NULL,
     last_used INTEGER
   )`,
+  // Phones of the installation owner that get security notifications (server/push.ts).
+  `CREATE TABLE IF NOT EXISTS push_subscriptions (
+    endpoint TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    subscription TEXT NOT NULL,
+    texts TEXT NOT NULL DEFAULT '{}',
+    created_at INTEGER NOT NULL
+  )`,
   // The devices each account signed in from, to tell the owner about new ones.
   `CREATE TABLE IF NOT EXISTS known_devices (
     user_id TEXT NOT NULL,

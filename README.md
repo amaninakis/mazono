@@ -102,7 +102,8 @@ changed, in words), one chart, then **Details** (the full tables and a CSV downl
 - Stay signed in for 90 days, and see or sign out your **signed-in devices** in Settings.
   Wrong passwords are slowed down, and passwords that are easy to guess are turned down.
   The owner sees a **security list** (new devices, password changes, blocked accounts, failed
-  backups, low disk) with a dot on Settings when there is something new.
+  backups, low disk) with a dot on Settings when there is something new, and can get them as
+  **phone notifications** (Settings → Security; the server needs to reach the internet for that).
   Sign in with a **passkey** (fingerprint, face or screen lock) once the app is on an https address.
   Changing your password signs out your other devices. The owner can get a new password with a
   code from the server (`reset-owner`).
