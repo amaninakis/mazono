@@ -125,6 +125,50 @@ async function rememberAccount(
     : localDb().meta.delete(ACCOUNT_KEY))
 }
 
+/* ---------- after the server was restored from a backup ---------- */
+
+const GENERATION_KEY = 'serverGeneration'
+
+/**
+ * The server was put back to a backup since this device last synced (its data "generation"
+ * changed; server/restore.ts): drop everything this device holds for its groves, also changes
+ * not sent yet, so they do not undo the restore, and load the restored data. True when the
+ * page is reloading.
+ */
+async function followRestore(generation: string | undefined): Promise<boolean> {
+  if (!generation) {
+    return false
+  }
+  const seen = (await localDb().meta.get(GENERATION_KEY))?.value
+  if (seen === generation) {
+    return false
+  }
+  if (seen) {
+    const database = localDb()
+    await database.transaction('rw', database.tables, async () => {
+      for (const table of database.tables) {
+        if (table.name !== 'meta') {
+          await table.clear()
+        }
+      }
+      const rows = await database.meta.toArray()
+      await database.meta.bulkDelete(
+        rows
+          .map((row) => row.key)
+          .filter((key) => key.startsWith('sync:') || key === 'currentFarmId'),
+      )
+      await database.meta.put({ key: GENERATION_KEY, value: generation })
+    })
+    location.reload()
+
+    return true
+  }
+  // First time this device sees it (an install from before restores existed): remember it.
+  await localDb().meta.put({ key: GENERATION_KEY, value: generation })
+
+  return false
+}
+
 /* ---------- syncing ---------- */
 
 let running: Promise<void> | undefined
@@ -139,6 +183,9 @@ let timer: ReturnType<typeof setTimeout> | undefined
 async function syncEverything() {
   const info = await whoAmI()
   await rememberAccount(info.user, info.farms, info.security)
+  if (await followRestore(info.generation)) {
+    return
+  }
   if (info.user.mustChangePassword) {
     throw new ApiError(403, 'change-password')
   }

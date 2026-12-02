@@ -11,6 +11,7 @@ import type {
   Member,
   PasskeyInfo,
   ServerAccount,
+  ServerBackup,
   SignedInDevice,
   SyncRequest,
   SyncResponse,
@@ -127,6 +128,51 @@ export async function passkeyLoginOptions() {
 
 export async function passkeyLogin(challengeId: string, response: AuthenticationResponseJSON) {
   return await call<AccountInfo>('/api/passkey-login', { challengeId, response })
+}
+
+/* ---------- the server's backups (installation owner) ---------- */
+
+export async function listBackups() {
+  return await call<ServerBackup[]>('/api/backups')
+}
+
+/** Where the browser downloads a backup; `now` makes a copy this moment. */
+export function backupDownloadUrl(name: string) {
+  return `/api/backups/${encodeURIComponent(name)}/download`
+}
+
+export interface RestoreResult {
+  ok: boolean
+  accounts: number
+  groves: number
+}
+
+export async function restoreServerBackup(name: string) {
+  return await call<RestoreResult>(
+    `/api/backups/${encodeURIComponent(name)}/restore`,
+    {},
+    120_000,
+  )
+}
+
+/** Sends a backup file from this device and restores it. */
+export async function restoreBackupFile(file: File) {
+  const response = await fetch('/api/backups/restore-file', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/octet-stream' },
+    body: file,
+    credentials: 'same-origin',
+    signal: timeout(300_000),
+  })
+  if (response.status === 401) {
+    throw new SignedOutError()
+  }
+  if (!response.ok) {
+    const reason = (await response.json().catch(() => ({}))) as { error?: string }
+    throw new ApiError(response.status, reason.error ?? `http-${response.status}`)
+  }
+
+  return (await response.json()) as RestoreResult
 }
 
 /** Settings → Security (installation owner). */

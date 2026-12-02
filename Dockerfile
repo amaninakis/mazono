@@ -24,6 +24,9 @@ RUN rm -f server/*.test.ts src/core/*.test.ts && mkdir -p /data && chown node:no
 # `docker compose exec mazono reset-owner`: a code for the owner to choose a new password
 RUN printf '#!/bin/sh\nexec node --disable-warning=ExperimentalWarning /app/server/reset-owner.ts "$@"\n' \
     > /usr/local/bin/reset-owner && chmod +x /usr/local/bin/reset-owner
+# `docker compose exec mazono restore-backup`: put the server back to one of its backups
+RUN printf '#!/bin/sh\nexec node --disable-warning=ExperimentalWarning /app/server/restore-backup.ts "$@"\n' \
+    > /usr/local/bin/restore-backup && chmod +x /usr/local/bin/restore-backup
 USER node
 VOLUME /data
 EXPOSE 8080

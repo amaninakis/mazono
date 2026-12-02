@@ -11,6 +11,7 @@ export type SecurityKind =
   | 'blocked'
   | 'backup-failed'
   | 'disk-low'
+  | 'backup-restored'
   | 'passkey-added'
   | 'passkey-removed'
 
@@ -20,6 +21,7 @@ export const IMPORTANT_SECURITY: ReadonlySet<SecurityKind> = new Set<SecurityKin
   'owner-reset',
   'backup-failed',
   'disk-low',
+  'backup-restored',
 ])
 
 export interface SecurityEvent {

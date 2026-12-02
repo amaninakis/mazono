@@ -32,9 +32,11 @@ import {
   SignInLimiter,
   verifyPassword,
 } from './auth.ts'
+import { registerBackupRoutes } from './backupRoutes.ts'
 import { inTransaction, nextSeq } from './database.ts'
 import { redeemOwnerReset } from './ownerReset.ts'
 import { registerPasskeyRoutes, removePasskeys } from './passkeys.ts'
+import { dataGeneration } from './restore.ts'
 import {
   isNewDevice,
   logSecurity,
@@ -88,6 +90,8 @@ export interface ServerOptions {
   onSetupOpened?: (address: string) => void
   /** Called once the administrator has been created. */
   onSetUp?: () => void
+  /** Where the daily backups are (Settings → Data, installation owner). */
+  backupDir?: string
   /** For tests. */
   now?: () => number
 }
@@ -169,6 +173,7 @@ export async function buildServer(options: ServerOptions) {
         role: row.role,
         permissions: cleanPermissions(JSON.parse(row.permissions)),
       })),
+      generation: dataGeneration(database),
       ...(user.is_owner ? { security: securitySummary(database) } : {}),
     }
   }
@@ -1173,6 +1178,17 @@ export async function buildServer(options: ServerOptions) {
         now(),
       ),
   })
+
+  if (options.backupDir) {
+    registerBackupRoutes(app, {
+      database,
+      backupDir: options.backupDir,
+      now,
+      installationOwner,
+      restored: (from) =>
+        logSecurity(database, { kind: 'backup-restored', detail: { from } }, now()),
+    })
+  }
 
   app.all(
     '/api/*',

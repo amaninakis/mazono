@@ -26,6 +26,7 @@ import { canDo, categoryName, chargeName, locationName, taskName, useFarm } from
 import PasskeysCard from '../ui/PasskeysCard.vue'
 import SecurityCard from '../ui/SecurityCard.vue'
 import ServerAccountsCard from '../ui/ServerAccountsCard.vue'
+import ServerBackupsCard from '../ui/ServerBackupsCard.vue'
 import SettingInput from '../ui/SettingInput.vue'
 import TaskIcon from '../ui/TaskIcon.vue'
 import { showToast } from '../ui/toast'
@@ -1144,6 +1145,9 @@ watch(
       </div>
     </section>
 
+    <ServerBackupsCard
+      v-if="section === 'data' && account.mode === 'server' && account.user?.isOwner"
+    />
     <ServerAccountsCard
       v-if="section === 'data' && account.mode === 'server' && account.user?.isOwner"
     />
