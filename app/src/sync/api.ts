@@ -92,6 +92,11 @@ export async function signIn(username: string, password: string) {
   return await call<AccountInfo>('/api/login', { username, password })
 }
 
+/** The owner's new password, with the code printed by `reset-owner` on the server. */
+export async function resetOwner(code: string, password: string) {
+  return await call<AccountInfo>('/api/owner-reset', { code, password })
+}
+
 export async function signOut() {
   return await call<{ ok: boolean }>('/api/logout', {})
 }
