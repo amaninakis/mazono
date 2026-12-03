@@ -1126,7 +1126,9 @@ fieldset.plain:disabled .btn, fieldset.plain:disabled .input { opacity: 0.7; }
   font: inherit; font-size: 0.92rem; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .oil-tabs button.selected, .part-tabs button.selected { background: var(--accent); color: var(--on-accent); font-weight: 600; }
-.page.oil > .tab-hidden { display: none; }
+.page.oil .tab-hidden { display: none; }
+/* Extractions and fields share the left column on a computer; on a phone the box is invisible. */
+.oil-main { display: contents; }
 .oil-panel-title, .oil-x-table { display: none; }
 .x-card .x-label { font-size: 0.85rem; color: var(--muted); }
 .x-card .x-yield, .oil-summary-net { white-space: nowrap; }
@@ -1141,11 +1143,13 @@ fieldset.plain:disabled .btn, fieldset.plain:disabled .input { opacity: 0.7; }
 @media (min-width: 1024px) {
   /* The extractions table on the left, stock and fields on the right; no tabs. */
   .page.oil { max-width: 1180px; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); }
-  .page.oil > .oil-productions { grid-column: 1; grid-row: span 20; }
-  .page.oil > .oil-stock, .page.oil > .oil-fields { grid-column: 2; }
-  .page.oil > .tab-hidden { display: block; }
+  .page.oil > .oil-main { display: flex; flex-direction: column; gap: 16px; grid-column: 1; grid-row: span 20; }
+  .page.oil > .oil-main > .card { margin: 0; }
+  .page.oil > .oil-stock { grid-column: 2; }
+  .page.oil .tab-hidden { display: block; }
   .oil-tabs, .oil-x-cards, .oil-summary-line { display: none; }
-  .oil-x-table, .oil-panel-title { display: block; }
+  .oil-panel-title { display: block; }
+  table.oil-x-table { display: table; width: 100%; }
   .oil-stats > .oil-stat-net { display: flex; }
   .page.oil .oil-bar .btn { flex: 0 1 auto; padding: 0 28px; }
   .oil-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
