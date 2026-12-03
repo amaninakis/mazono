@@ -121,6 +121,15 @@ html { scroll-padding-top: calc(var(--page-top) + var(--head-row) + 22px); }
   overflow-y: auto; border-radius: 20px 20px 0 0; background: var(--bg); box-shadow: 0 -8px 30px rgba(20, 12, 18, 0.25); }
 .sheet-handle { position: absolute; top: 6px; left: 50%; z-index: 5; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: var(--muted); opacity: 0.5; }
 .sheet .page { --page-top: 0px; display: flex; flex-direction: column; min-height: 100%; padding-top: 0; padding-bottom: 0; }
+/* On a computer the wave keeps its phone size and repeats across the width, instead of
+   stretching into a flat line. */
+@media (min-width: 768px) {
+  .page > :first-child::before {
+    -webkit-mask: var(--hill-edge) bottom left / 400px 14px repeat-x, linear-gradient(#000 0 0) top / 100% calc(100% - 13px) no-repeat;
+    mask: var(--hill-edge) bottom left / 400px 14px repeat-x, linear-gradient(#000 0 0) top / 100% calc(100% - 13px) no-repeat;
+  }
+}
+
 /* Pop-up forms (sheets) have no hill and no logo: those belong to the main pages. The title
    row stays at the top on the sheet's own ground, with a thin line under it once the form
    scrolls beneath. */
