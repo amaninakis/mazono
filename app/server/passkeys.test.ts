@@ -64,7 +64,9 @@ describe('passkeys', () => {
       payload: {},
     })
 
-    expect(elsewhere.json()).toMatchObject({ error: 'passkey-site' })
+    // Refused before it gets there: a change from a page at another address.
+    expect(elsewhere.statusCode).toBe(403)
+    expect(elsewhere.json()).toMatchObject({ error: 'origin' })
   })
 
   it('lists and removes the account’s own passkeys only', async () => {

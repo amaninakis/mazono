@@ -1247,5 +1247,17 @@
     "typeWord": "To go ahead, type “{{word}}”:",
     "errorNotBackup": "This file is not a Mazono server backup.",
     "errorNoOwner": "This backup has no installation administrator, so it cannot be restored."
+  },
+  "httpWarning": {
+    "title": "This connection is not encrypted (http)",
+    "summary": "The app works as usual, but everything you send, your password too, travels unencrypted.",
+    "risks": "On a shared or public Wi‑Fi, someone else on the same network could see your password and data, or get into your account. Without https, passkeys, notifications, installing on the home screen and offline use do not work either.",
+    "fine": "It is fine only on your own locked network, or through a VPN such as Tailscale, which encrypts the connection by itself.",
+    "waysTitle": "Easy ways to https:",
+    "wayTailscale": "With Tailscale (nothing opened to the internet): on the server type “tailscale serve --bg 8080” and open https://<machine-name>.<tailnet>.ts.net.",
+    "wayDomain": "With your own domain: point it at the server and run “SITE_ADDRESS=your-domain docker compose --profile https up -d”. The certificate is made by itself.",
+    "guide": "Step-by-step guide",
+    "more": "What does this mean?",
+    "dismiss": "Got it, don’t show again"
   }
 }
