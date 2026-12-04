@@ -78,6 +78,14 @@ const PAGE_SIZE = 2000
 /** Phone clocks within a minute of the server's are trusted as they are. */
 const CLOCK_TOLERANCE = 60_000
 
+/**
+ * Whose "X-Forwarded-For" (the visitor's address) and "X-Forwarded-Proto" (https) to believe:
+ * only proxies on this computer or a private network (Tailscale serve, Caddy, Docker). Anyone
+ * else could make up an address on every try and get around the limit on wrong passwords.
+ * TRUST_PROXY overrides it, e.g. the exact address of a proxy elsewhere.
+ */
+const TRUSTED_PROXIES = process.env.TRUST_PROXY ?? 'loopback, linklocal, uniquelocal'
+
 export interface ServerOptions {
   database: DatabaseSync
   /** Folder with the built web app (dist); not served when missing (e.g. in tests). */
@@ -130,8 +138,36 @@ export async function buildServer(options: ServerOptions) {
    * by it; devices already signed in keep working either way.
    */
   const accountLimiter = new SignInLimiter(30)
-  const app = Fastify({ trustProxy: true, bodyLimit: 20 * 1024 * 1024 })
+  const app = Fastify({ trustProxy: TRUSTED_PROXIES, bodyLimit: 20 * 1024 * 1024 })
   await app.register(fastifyCookie)
+
+  /**
+   * A change sent from a page at another address is refused, even when the browser sends the
+   * cookie along (a site on a sibling address counts as the "same site" for cookies). Browsers
+   * always say where a request comes from (Origin); requests without one (scripts) pass.
+   */
+  app.addHook('onRequest', async (request, reply) => {
+    if (
+      request.method === 'GET' ||
+      request.method === 'HEAD' ||
+      !request.url.startsWith('/api/')
+    ) {
+      return
+    }
+    const origin = request.headers.origin
+    if (typeof origin !== 'string') {
+      return
+    }
+    let hostname = ''
+    try {
+      hostname = new URL(origin).hostname
+    } catch {
+      // "null" or nonsense: not this app.
+    }
+    if (hostname !== request.hostname) {
+      await reply.code(403).send({ error: 'origin' })
+    }
+  })
 
   app.addHook('onRequest', (request, reply, done) => {
     reply.header('X-Content-Type-Options', 'nosniff')
@@ -226,6 +262,8 @@ export async function buildServer(options: ServerOptions) {
   function startSession(request: FastifyRequest, reply: FastifyReply, user: UserRow) {
     const { token, hash } = newSessionToken()
     const time = now()
+    // Housekeeping: sessions that ran out are of no use to anyone.
+    database.prepare('DELETE FROM sessions WHERE expires_at < ?').run(time)
     database
       .prepare(
         'INSERT INTO sessions (token_hash, user_id, created_at, last_used, expires_at, device) VALUES (?, ?, ?, ?, ?, ?)',

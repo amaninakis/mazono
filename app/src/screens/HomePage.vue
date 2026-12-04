@@ -37,6 +37,7 @@ import { account } from '../sync/account'
 import AppIcon from '../ui/AppIcon.vue'
 import { entryDetails } from '../ui/entryDetails'
 import { canDo, taskName, useFarm } from '../ui/farm'
+import HttpWarning from '../ui/HttpWarning.vue'
 import OilDrop from '../ui/OilDrop.vue'
 import PageLink from '../ui/PageLink.vue'
 import SwipeTrack from '../ui/SwipeTrack.vue'
@@ -460,6 +461,8 @@ function millName(id: string | undefined) {
     </header>
 
     <p v-if="!inHarvest" class="home-date muted">{{ dateLine }}</p>
+
+    <HttpWarning v-if="account.mode === 'server'" />
 
     <!-- Installation owner: something important in Settings → Security -->
     <RouterLink

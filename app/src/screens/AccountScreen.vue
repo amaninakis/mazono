@@ -13,6 +13,7 @@ import {
 import { ApiError } from '../sync/api'
 import AppIcon from '../ui/AppIcon.vue'
 import { useFieldChecks } from '../ui/fieldChecks'
+import HttpWarning from '../ui/HttpWarning.vue'
 import { passkeysPossible, wasCancelled } from '../ui/passkeySupport'
 import { passwordMessage } from '../ui/passwordMessage'
 
@@ -255,6 +256,7 @@ async function submit() {
     </template>
     <template v-else>
       <h1>{{ creating ? $t('account.createTitle') : $t('account.signInTitle') }}</h1>
+      <HttpWarning />
       <p class="muted">{{ creating ? $t('account.createHelp') : $t('account.signInHelp') }}</p>
 
       <form class="card" novalidate @submit.prevent="submit">

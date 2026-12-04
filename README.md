@@ -136,8 +136,10 @@ home screen and secure sign-in over HTTPS. Choose one:
 - **Public server with a domain:** point the domain's DNS to the server, then
   `SITE_ADDRESS=elies.example.org docker compose --profile https up -d --build`.
   Caddy runs in front and gets an HTTPS certificate automatically.
-- **Just trying it out:** `http://<server-ip>:8080` works too, without offline use or
-  installing.
+- **Plain http** (`http://<server-ip>:8080`) works too, on your own network or through a VPN
+  such as Tailscale, which encrypts by itself. Everything else works; passkeys, notifications,
+  offline use and installing need https. The app shows a warning about it, which can be
+  dismissed.
 
 **3. Create the administrator with the setup code.** A new server only lets someone in who can
 see its log, so a stranger cannot take it over:
@@ -173,6 +175,7 @@ at first sign-in, and sees only what you allow.
 | `MAZONO_URL=https://elies.example.org` | The address people open; shown in the log at setup. |
 | `MAZONO_DATA_VOLUME=my_volume` | Keep the data in a Docker volume you already have. |
 | `SITE_ADDRESS=elies.example.org` | The domain for the HTTPS front (`--profile https`). |
+| `TRUST_PROXY=10.0.0.5` | Only if a proxy in front is not on this computer or a private network: its address (see Security). |
 
 After changing `.env`, run `docker compose up -d` again.
 
@@ -222,6 +225,33 @@ out. Anyone else asks their grove's administrator for a new temporary password.
 **Using it on one phone first?** If you used the app on its own before setting up the server,
 open it on that phone at step 3: after the administrator is created it uploads everything the
 phone holds.
+
+### Security
+
+What Mazono does on its own: passwords stored with scrypt and very common ones refused; wrong
+passwords slowed down per address and per account; session cookies that page scripts cannot
+read and other sites cannot use; changes sent from pages at other addresses refused;
+permissions checked on the server for every change; strict browser security headers; setup
+and owner reset only with codes shown on the server.
+
+What is up to you:
+
+- **Don't forward the port on your router.** Reach Mazono from outside only through Tailscale
+  or the HTTPS front. To keep the plain-http port for this computer only (e.g. with
+  `tailscale serve` or Caddy in front), change the `ports` line in `docker-compose.yml` to
+  `"127.0.0.1:${MAZONO_PORT:-8080}:8080"`.
+- **Plain http is for your own network or a VPN.** On a shared Wi‑Fi others could read
+  passwords and data.
+- **Proxies.** The visitor's address forwarded by a proxy is believed only from this computer
+  or a private network (Docker, Tailscale serve, Caddy). If your proxy is elsewhere, set
+  `TRUST_PROXY` to its address.
+- **Downloaded backups contain everything**, password hashes too: keep them somewhere private.
+- **Keep it updated**: `git pull && docker compose build --pull && docker compose up -d`.
+- **Phones stay signed in for 90 days** and keep the grove's data: use a screen lock. If a phone
+  is lost, give that person a new password (Settings → People): it signs them out everywhere
+  and removes their passkeys.
+- **Whoever can use the server's computer can read or reset everything**: protect it like the
+  data on it.
 
 ### For development
 
