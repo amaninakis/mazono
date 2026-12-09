@@ -613,7 +613,7 @@
       "breakEvenOnly": "To not lose money, each kilo must sell for at least",
       "breakEven": "Break-even",
       "price": "Average price",
-      "lineNote": "per kilo · the green part is your profit",
+      "lineNote": "per kilo · green: profit, purple: loss",
       "expenses": "Expenses this year",
       "otherIncome": "Income other than sales",
       "netOil": "Net olive oil",
