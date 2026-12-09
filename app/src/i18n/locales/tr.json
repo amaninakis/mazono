@@ -300,9 +300,10 @@
     "day": "Tarih",
     "mill": "Fabrika",
     "fieldsTab": "Tarlalar",
+    "extractionsTab": "Sıkımlar",
     "stockTab": "Stok",
     "transferShort": "Taşı",
-    "ownUseShort": "Kendi tüketimi veya hediye",
+    "ownUseShort": "Tüketim, hediye",
     "sellShort": "Sat"
   },
   "extraction": {

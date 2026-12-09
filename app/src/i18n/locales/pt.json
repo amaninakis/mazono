@@ -300,9 +300,10 @@
     "day": "Data",
     "mill": "Lagar",
     "fieldsTab": "Parcelas",
+    "extractionsTab": "Moendas",
     "stockTab": "Stock",
     "transferShort": "Mudar",
-    "ownUseShort": "Autoconsumo ou oferta",
+    "ownUseShort": "Consumo ou oferta",
     "sellShort": "Vender"
   },
   "extraction": {

@@ -300,9 +300,10 @@
     "day": "Data",
     "mill": "Frantoio",
     "fieldsTab": "Terreni",
+    "extractionsTab": "Moliture",
     "stockTab": "Magazzino",
     "transferShort": "Sposta",
-    "ownUseShort": "Autoconsumo o regalo",
+    "ownUseShort": "Consumo o regalo",
     "sellShort": "Vendi"
   },
   "extraction": {

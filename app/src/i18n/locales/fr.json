@@ -95,7 +95,7 @@
     "fieldsOrder": "Saisissez-les dans l’ordre où vous les travaillez d’habitude\u00a0: elles apparaîtront dans cet ordre partout dans l’appli. Vous pourrez le changer plus tard dans les Réglages."
   },
   "today": {
-    "title": "Qu’avez-vous fait aujourd’hui\u00a0?",
+    "title": "Qu’avez-vous fait\u00a0?",
     "editTitle": "Modifier la note",
     "date": "Date",
     "today": "Aujourd’hui",
@@ -275,7 +275,7 @@
   "oil": {
     "title": "Huile",
     "season": "Campagne",
-    "newExtraction": "Ajouter une trituration",
+    "newExtraction": "Trituration",
     "extractions": "Triturations",
     "noExtractions": "Pas encore de trituration cette campagne.",
     "olives": "Olives",
@@ -300,9 +300,10 @@
     "day": "Date",
     "mill": "Huilerie",
     "fieldsTab": "Parcelles",
+    "extractionsTab": "Triturations",
     "stockTab": "Stock",
     "transferShort": "Déplacer",
-    "ownUseShort": "Autoconsommation ou cadeau",
+    "ownUseShort": "Autoconso ou don",
     "sellShort": "Vendre"
   },
   "extraction": {

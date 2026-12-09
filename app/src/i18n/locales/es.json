@@ -275,7 +275,7 @@
   "oil": {
     "title": "Aceite",
     "season": "Campaña",
-    "newExtraction": "Añadir molturación",
+    "newExtraction": "Molturación",
     "extractions": "Molturaciones",
     "noExtractions": "Aún no hay molturaciones esta campaña.",
     "olives": "Aceituna",
@@ -300,9 +300,10 @@
     "day": "Fecha",
     "mill": "Almazara",
     "fieldsTab": "Parcelas",
-    "stockTab": "Existencias",
+    "extractionsTab": "Moliendas",
+    "stockTab": "Stock",
     "transferShort": "Mover",
-    "ownUseShort": "Autoconsumo o regalo",
+    "ownUseShort": "Consumo o regalo",
     "sellShort": "Vender"
   },
   "extraction": {
