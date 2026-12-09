@@ -10,29 +10,32 @@ for generations for harvesting their olives (see [the brand guide](docs/BRAND.md
 Open-source, self-hosted app for olive growers: log field work in seconds, follow olive oil
 production season by season, and compare fields and years.
 
-Available in **English** and **Ελληνικά**. Works offline on your phone as an installable web app (PWA).
+Available in **English**, **Ελληνικά**, **Español**, **Italiano**, **Português**, **Türkçe**,
+**Français** and **العربية** (right to left), each with the words growers there use. Works
+offline on your phone as an installable web app (PWA).
 
 ## What it does
 
 Season's work is grouped by **farming year**: from the spring work to the end of the harvest and
-the last mill visit (possibly end of February), named by its year. Money is counted per calendar year.
+the last pressing (possibly end of February), named by its year. Money is counted per calendar year.
 
 ### Home page
 
 - **The season at a glance**: in the harvest, a ring of trees harvested with fields finished and
-  where to carry on, plus the olives and oil so far. The rest of the year it shows the tasks in
+  where to carry on, plus the olives and olive oil so far. The rest of the year it shows the tasks in
   season (pruning, fertilizer as small rings; weed whacking as a checklist of fields), a countdown
-  to the next harvest, and the oil in stock and sold this year.
+  to the next harvest, and the olive oil in stock and sold this year.
 - **This week** with a dot for each kind of work done; drag it sideways to look at earlier weeks.
-- **The latest work and mill visits**, one tap from changing them.
+- **The latest work and pressings**, one tap from changing them.
 - On a phone the menu is Home · Oil · **+** · Money · Reports, with the journal one tap away from
   the home page and Settings behind the gear at the top right. On a computer, a side menu.
 
 ### Field work
 
-- **Quick setup**: language, collection units (sack, half sack, crate, pallet bin… or your own,
-  with an optional approximate weight) and your fields with tree counts, in the order you usually
-  work them.
+- **Quick setup**: language, currency, kilos or pounds, collection units (sack, half sack,
+  crate, pallet bin… or your own, with an optional approximate weight) and your fields with tree
+  counts, in the order you usually work them. The currency and the weight unit are guessed from
+  where you are (Tunisia → dinar, Türkiye → lira, United States → dollar and pounds).
 - **Log work with the +**: the form slides up over the page you were on. The task for the season is preselected (harvest, pruning, fertilizer,
   weed whacking, or your own task types), and so is the field you worked last while it still has
   trees left. Each field shows how many trees are left; finished fields go to the end.
@@ -45,27 +48,31 @@ the last mill visit (possibly end of February), named by its year. Money is coun
 - Swipe dates, months and years to step through them, and swipe between pages. Forms slide up
   over the page you were on and close with ×, a tap above them, or a drag down.
 
-### Mill and oil
+### Mill and olive oil
 
-- **Mill visits**: olives and oil kg with live yield (1/4.3 or %), acidity, receipt number and mill.
-- **Charges kept in oil** (mill fee, bug spraying, VAT, or your own), each shown as % of the oil and
-  filled in from your usual % if you set one. The net delivered oil is calculated for you.
-- **Where the oil went**: split it between the mill, home or your own places.
-- **Harvest days → mill visit**: tick the harvest days whose olives went to the mill (pre-ticked since
-  the last visit), or only part of a day. Oil is shared between fields in proportion to the olives,
-  and the weight of each unit (e.g. per sack) is learned from your visits.
-- **Oil page**: year totals, every mill visit, oil per field and per tree, and **oil in stock**
-  by year and place, with transfers (mill → home) and own use / gifts.
+- **Pressings** (each visit to the mill): olives and olive oil produced with live yield (1/4.3 or
+  %), acidity, receipt number and mill.
+- **Charges kept in olive oil** (mill fee, bug spraying, VAT, or your own), each shown as % of the
+  olive oil and filled in from your usual % if you set one. The **net olive oil** is calculated
+  for you.
+- **Where the olive oil went**: split it between the mill, home or your own places.
+- **Harvest days → pressing**: tick the harvest days whose olives went to the mill (pre-ticked
+  since the last pressing), or only part of a day. Olive oil is shared between fields in
+  proportion to the olives, and the weight of each unit (e.g. per sack) is learned from your
+  pressings.
+- **Olive oil page**: year totals, every pressing, olive oil per field and per tree, and **olive
+  oil in stock** by year and place, with moves (mill → home) and own use or gifts.
 
 ### Money
 
 - **Expenses** with business name (remembered, with its category), amount, category and invoice no.
-- **Oil sales**: buyer, kg and € per kg → total, with an optional fee (% or €, remembered per buyer).
-  The oil is taken out of stock, by default from the oldest year at the mill, and you cannot sell
-  more than you have.
+- **Olive oil sales**: buyer, kg and price per kg → total, with an optional fee (% or an amount,
+  remembered per buyer). The olive oil is taken out of stock, by default from the oldest year at
+  the mill, and you cannot sell more than you have.
 - **Other income** such as subsidies or VAT refunds.
-- **Totals** by calendar year: oil sales (kg and average price), other income, expenses,
-  net result, an optional tax estimate, and the value of the oil still in stock.
+- **Totals** by calendar year: olive oil sales (kg and average price), other income, expenses,
+  net result, an optional tax estimate, and the value of the olive oil still in stock.
+- Amounts are in the grove's **currency** (€, ₺, DT, $…); changing it changes only the symbol.
 
 ### Reports
 
@@ -75,16 +82,26 @@ changed, in words), one chart, then **Details** (the full tables and a CSV downl
 
 - **This year**: olive oil and olives so far, including what is still to come from olives not yet
   taken to the mill, trees and harvest days, compared with last year or the average.
-- **Fields**: the fields ranked by oil or olives (per tree or per field) or yield, each against its
+- **Fields**: the fields ranked by olive oil or olives (per tree or per field) or yield, each against its
   own average; every field and year in a shaded table under Details.
 - **Years**: the best year and the average, and a bar per year.
-- **Yield**: the yield of each mill visit by date, for up to three years, to help decide when to
+- **Yield**: the yield of each pressing by date, for up to three years, to help decide when to
   harvest.
 - **Costs**: what each kilo sold left above break-even (all expenses minus all other income, per
   kg of olive oil), with break-even and the average price on one line, year by year.
 - **Records**: records broken this year, the bests with a light touch, records within reach,
   lifetime totals and the numbers put another way.
-- **CSV export** of every report, ready for Excel (Greek or English number style).
+- **CSV export** of every report, ready for Excel, in your number format and weight unit.
+
+### Languages and formats
+
+- **Eight languages**, chosen per phone. Each uses the words olive growers there use (*almazara*,
+  *frantoio*, *lagar*, *sıkım*, *huilerie*, *معصرة*…), not a word-for-word translation. Arabic is
+  right to left: the whole app is mirrored, swipes included; charts still run left to right.
+- **Number format** (1.234,5 · 1,234.5 · 1 234,5) and **date format** (15/11/2026 ·
+  11/15/2026 · 2026-11-15), chosen apart and available in every language.
+- **Kilos or pounds**: everything you see and type follows your choice; the data is always kept
+  in kilos, so you can switch at any time.
 
 ### People, sync and backups
 
@@ -279,7 +296,8 @@ app/                 the web app (Vue 3 + TypeScript + Vite)
   src/db/            local database (Dexie / IndexedDB), multi-farm from the start
   src/i18n/locales/  translation files (en, el, es, it, pt, tr, fr, ar)
   src/screens/       Home, task form, Journal, Oil, Money, Reports, Settings (Vue single-file components)
-  src/ui/            shared components (Stepper, Toggle, Modal, Toast, page swiping, sheets) and farm state
+  src/ui/            shared components (Stepper, Toggle, Modal, Toast, page swiping, sheets,
+                     right-to-left helpers) and farm state
   src/sync/          sign-in and sync with the server (api, sync engine, account state)
 app/server/          the server: Fastify + SQLite (Node's built-in), accounts, sync, backups
 deploy/Caddyfile     optional HTTPS front for a public server (docker compose --profile https)
@@ -288,11 +306,14 @@ deploy/Caddyfile     optional HTTPS front for a public server (docker compose --
 ## Translating
 
 1. Copy `app/src/i18n/locales/en.json` to `app/src/i18n/locales/<code>.json` (e.g. `de.json`).
-2. Translate the values (keep the keys and the `{{placeholders}}`).
-3. Register the language in `app/src/i18n/index.ts`, `LANGUAGE_CODES` and `FORMATS` in
-   `app/src/core/locale.ts`, the `Language` type and the locales test.
-4. Use the words olive growers in that country use (the mill, the pressing, the yield, the
-   mill's share), not a word-for-word translation.
+2. Translate the values (keep the keys and the `{{placeholders}}`). Use the words olive growers
+   in that country use (the mill, the pressing, the yield, the mill's share), not a
+   word-for-word translation.
+3. Register the language in `app/src/i18n/index.ts` (`LANGUAGES` and `resources`),
+   `LANGUAGE_CODES` and `FORMATS` in `app/src/core/locale.ts`, the `Language` type in
+   `app/src/core/types.ts`, the unit presets in `app/src/core/units.ts` and the locales test.
+4. If the language says "kilo" in its own way, add its word for pounds to `POUND_WORDS` in
+   `app/src/core/weight.ts`. For a right-to-left language, set `dir` in `setLanguage`.
 
 A test checks that every language has the same keys and `{{placeholders}}` as English
 (Arabic also has its own plural forms: `_zero`, `_two`, `_few` and `_many`).

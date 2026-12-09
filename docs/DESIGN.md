@@ -26,7 +26,7 @@ Mazono is a self-hosted, open-source app that replaces the yearly olive spreadsh
 
 - One screen per task, smart defaults, minimal typing.
 - Offline-first: data is saved on the device and syncs to the server when online.
-- English and Greek from day one, with every string translatable. Numbers and dates follow the user's locale (Greek uses comma decimals).
+- English and Greek from day one, every string translatable; since v0.46–0.47 also Spanish, Italian, Portuguese, Turkish, French and Arabic (right to left). Number format, date format, currency and kilos or pounds are each the user's choice, with defaults from their language and country.
 - Web first (installable PWA), with a code structure that can be wrapped into Android/iOS apps later without a rewrite.
 
 **Users are not technical.** Many growers are not tech-savvy. Using the app must need nothing beyond general familiarity with phone apps:
@@ -71,7 +71,7 @@ The app is a TypeScript PWA with a local database on the device and a small sync
 | Server (v0.5) | Node + Fastify, SQLite by default | One small container; easy to back up. |
 | Packaging | One Docker image (Caddy) + docker-compose | Home server, Raspberry Pi, NAS or VPS. |
 | Mobile (later) | Capacitor wrapper of the same web app | No rewrite; adds native camera and notifications. |
-| i18n | i18next with i18next-vue, one JSON file per language | Translators only edit JSON; Greek plural forms handled. |
+| i18n | i18next with i18next-vue, one JSON file per language | Translators only edit JSON; plural forms per language (Arabic has six); a post-processor says pounds instead of kilos when chosen. |
 | Licence | AGPL-3.0-or-later, with a CLA | Keeps forks and hosted copies open; the CLA keeps paid plans, paid features and app-store releases possible. The name and logo are protected separately (TRADEMARKS.md). MIT up to version 0.12.0. |
 
 **Design rules (keep these in every PR)**
@@ -100,8 +100,8 @@ The app is a TypeScript PWA with a local database on the device and a small sync
 - **Arabic is right to left** (v0.47): `dir="rtl"` on the page, CSS in logical properties (`margin-inline-start`, `inset-inline-end`, `text-align: start`), so the whole layout mirrors: the menu on the right on a computer, "previous" arrows on the right pointing right, toggles switched on to the left. Swipes follow: the next page and the next date come from the left (`ui/rtl.ts`). Charts and the price line keep running left to right, as numbers do. Digits stay 0-9 (Maghreb style, `-u-nu-latn`), and Arabic digits or invisible direction marks typed or pasted are still read. Words lean Tunisian where common: *غابة* for the grove, *شكارة* for a sack, *معلوم العصر* for the mill fee, *الموسم الفارط*, months as in Tunisia (فيفري).
 - **Other languages use the growers' own words** rather than translations of the Greek or English (December 2026, needs review by native growers): mill / pressing / yield / grove / mill's share in kind / own use are *almazara, molturación, rendimiento, olivar, maquila, autoconsumo* (es), *frantoio, molitura, resa, uliveto, trattenute in olio, autoconsumo* (it), *lagar, moenda, rendimento, olival, maquia, autoconsumo* (pt), *zeytinyağı fabrikası, sıkım, randıman, zeytinlik, sıkım ücreti, kendi tüketimi* (tr), *huilerie, trituration, rendement, oliveraie, retenues en huile, autoconsommation* (fr). Where "olive oil" is one word or the plain word in the trade (*azeite*, *zeytinyağı*, *aceite*, *olio*, *huile*) that is used. The farming year is the *campaña / annata / campanha / sezon / campagne*; money stays per calendar year. Unit names typed by the grower get plurals by that language's rules (`pluralOf`); Turkish keeps the singular after a number.
 - Write for non-technical users: plain words, no jargon on the main screens, a default for every choice.
-- Say **olive oil** (*ελαιόλαδο*), never just "oil" (*λάδι*), in every text the user reads, in both languages. The one exception is the short menu label (**Λάδι** / **Oil**).
-- **The same thing always has the same name** (settled one by one, December 2026; `src/i18n/locales.test.ts` checks both languages fill in the same `{{names}}`, curly apostrophes in English and no «kg» in Greek):
+- Say **olive oil** (*ελαιόλαδο*), never just "oil" (*λάδι*), in every text the user reads, in English and Greek (other languages use the plain word of their trade, e.g. *aceite*, *azeite*, *zeytinyağı*). The one exception is the short menu label (**Λάδι** / **Oil**).
+- **The same thing always has the same name** (settled one by one, December 2026; `src/i18n/locales.test.ts` checks every language fills in the same `{{names}}` as English, curly apostrophes outside Greek and no «kg» in Greek):
 
   | Thing | Greek | English | Notes |
   |---|---|---|---|
@@ -162,16 +162,16 @@ The **farming year** (called "season" in the code, *χρονιά* in Greek) is t
 
 | Entity | Key fields | Status |
 | --- | --- | --- |
-| Farm | name | v0.1 |
+| Farm | name; settings: season start, yield format, number style, date order, currency, weight unit (kg / lb), tax %, … | v0.1 (formats, currency, weight v0.46–0.49) |
 | Field | name, trees, notes, archived | v0.1 |
-| Unit | name, approx. kg (optional), default flag | v0.1 |
+| Unit | name, approx. kg (optional, always stored in kilos), default flag | v0.1 |
 | Task type | name, colour, icon, input kind (harvest / trees / quantity / done), active months | v0.1 |
 | Task entry | date, field, task type, trees?, unit quantities?, product + amount?, field finished, workers/hours?, notes | v0.1 |
 | Extraction | date, mill, receipt no., olives kg, oil kg, acidity % | v0.2 |
 | Allocation | harvest entry, extraction, units assigned | v0.2 |
 | Charge | extraction, charge type, kg (or % applied) | v0.2 |
 | Stock movement | date, vintage, location, kg (+ in / − out), reason (extraction, sale, transfer, own use) | v0.2 |
-| Transaction | date, type (expense / sale / other income), counterparty, category, € amount, kg and €/kg for sales, vintage | v0.3 |
+| Transaction | date, type (expense / sale / other income), counterparty, category, amount (grove's currency), kg and price per kg for sales, vintage | v0.3 |
 | User, membership | username, password hash, must-change flag; per grove: role (administrator / user) and a level per area (none / see / change) | v0.5b |
 
 Trees remaining in a field for a task = trees in the field − trees logged for that task type in the current season. All task types that record a harvest count together (a tree harvested under one harvest task is not left for another), and share "field finished"; other tasks such as pruning or spraying count on their own. A field also counts as finished when an entry marks it "field finished", because not every tree is harvested every year.
@@ -301,9 +301,9 @@ Here n is the number of units of type u in entry i, and w is that unit's weight.
 
 | Entry | Fields | Behaviour |
 | --- | --- | --- |
-| Expense | date, business name (autocomplete), € amount, category, invoice no.?, receipt photo? | Category is remembered per business. Expenses are not linked to fields. |
-| Oil sale | date, buyer, kg, €/kg → total, optional fee (% or €), vintage + location sold from | Deducts from that stock; warns if stock would go negative. Default = oldest vintage at the mill. The fee is remembered per buyer. |
-| Other income | date, source, € amount, category (subsidy, VAT refund, other) | Autocomplete like expenses. |
+| Expense | date, business name (autocomplete), amount, category, invoice no.?, receipt photo? | Category is remembered per business. Expenses are not linked to fields. |
+| Oil sale | date, buyer, kg, price per kg → total, optional fee (% or €), vintage + location sold from | Deducts from that stock; warns if stock would go negative. Default = oldest vintage at the mill. The fee is remembered per buyer. |
+| Other income | date, source, amount, category (subsidy, VAT refund, other) | Autocomplete like expenses. |
 
 Totals per **calendar year**: income, expenses, net result, and the value of remaining stock, **place by place**: each place's kg × the price of its own last sale (oil sold at the mill goes for less than oil sold from home). A store with no sale yet takes the last price from another store (not the mill), and failing that the latest price of all; each line says which (`stockValueByPlace()`). The user chooses which places' oil counts for that value (e.g. only the oil at the mill). Farming years are used only for field work, mill production and oil stock. An optional tax estimate % shows an after-tax figure.
 
@@ -314,9 +314,9 @@ Totals per **calendar year**: income, expenses, net result, and the value of rem
 - An oil sale stores its kg, € per kg, season (vintage) and place; `stockLevels()` subtracts it, so stock and money cannot disagree. The kg cannot exceed what that season's oil has in that place.
 - **Oil not recorded in the app** (e.g. sold before the user started): a sale can come from a season with no extractions in the app. It counts as income but does not reduce stock, and is marked "not from recorded stock". As soon as that season's extractions are entered, the sale is deducted from that season's stock automatically (`isUntrackedSale()` / `trackedVintages()`), so entering past data later never double-counts.
 - The category last used with a business is filled in when the business is typed again (`categoryForParty()`).
-- **Sale fee** (optional, e.g. a mill's 1% transaction fee): entered as % of kg × price or as euros. The sale's `amount` is the money received (after the fee); the fee is kept in `fee` (and `feePercent` when given as %). Totals count the money received and show the fees; the average price per kg is before fees. The last fee used with a buyer is filled in again (`feeForBuyer()`).
+- **Sale fee** (optional, e.g. a mill's 1% transaction fee): entered as % of kg × price or as an amount in the grove's currency. The sale's `amount` is the money received (after the fee); the fee is kept in `fee` (and `feePercent` when given as %). Totals count the money received and show the fees; the average price per kg is before fees. The last fee used with a buyer is filled in again (`feeForBuyer()`).
 - Tax estimate = net result × tax % when the result is positive, counting only the sales, income and expenses marked "counts towards the tax estimate" (a checkbox shown when a tax % is set; on by default). A new entry starts with the choice last used for the same buyer, business or source, else for the same category (`taxChoiceFor`). Entries left out are marked "not for tax" in the list, and the tax line says what amount it was worked out on. Remaining stock is valued at the price of the most recent sale.
-- Money amounts use the date and number format setting: "1.234,50 €" in Greek style, "€1,234.50" otherwise.
+- Money amounts use the number format and the grove's currency, with the symbol where the language puts it: "1.234,50 €" in Greek, "€1,234.50" in English, "₺1.234,50" in Turkish (`formatMoney`).
 - Receipt photos are left for later (v1.0+).
 - **The Money page** opens with the calendar year and the three add buttons (− Έξοδο · Πώληση ελαιολάδου · + Έσοδο), then the **year's result**: the net result large (green when positive, red with "−" when not), a bar splitting income (green) from expenses (plum, `--spend`) with both amounts, and below it the result after tax and the value of the oil in stock. Then **Όλα · Έσοδα · Έξοδα** (with counts) picks what is shown in both the category bars and the list; the choice is kept while an entry is edited. The bars (`categoryBars()`): with Όλα, income categories (oil sales first, with kg sold, average price and fees under them) and then expense categories, on one scale so a small cost looks small beside the sales, with "+"/"−" and each one's share of its kind; with Έσοδα "Where the income came from", with Έξοδα "Where the money went", each on its own scale. On a computer the summary and bars are on the left and the choice and the list on the right.
 - After saving an entry the form closes back to the page beneath; the Money page is then on the calendar year of its date (the Oil page on the season of an extraction), and the save message names it, so past entries never seem to disappear.
@@ -441,4 +441,5 @@ These are planned but not yet scheduled in detail. Open an issue before starting
 5. **v0.5a — Server and sync** ✅: server in the Docker image, administrator account, sign-in, offline sync between devices, daily backups.
 6. **v0.5b — Users** ✅: administrators and users; per page, a user can see it or also change it; ready-made sets (worker, family, accountant); a temporary first password (typed by the admin or suggested) that must be changed at first sign-in; data a user may not see never reaches their phone; the installation owner can create new groves with their own administrator; one person in several groves; the last administrator cannot be removed; entries show who logged them.
 7. **v0.29–0.32 — Home page** ✅: a home page with the season at a glance (rings, field checklist, harvest countdown, oil in stock and sold), this week with past weeks a drag away, and the latest work; a raised + in the middle of the phone's menu; the entry forms slide up as sheets over the page they came from; logo and settings gear at the top right of every phone page.
-8. **v1.0+**: Android/iOS builds (Capacitor), weather integration, daily reminders, location-aware default field, equipment log, tasks per tree (tree numbers and NFC tags), Labour reports, spreadsheet import, receipt photos, more languages.
+8. **v0.46–0.49 — Languages and formats** ✅: Spanish, Italian, Portuguese, Turkish, French and Arabic (right to left), with each country's harvest words; currency; kilos or pounds; number format and date format chosen apart. The new languages still need review by native growers.
+9. **v1.0+**: Android/iOS builds (Capacitor), weather integration, daily reminders, location-aware default field, equipment log, tasks per tree (tree numbers and NFC tags), Labour reports, spreadsheet import, receipt photos, more languages.

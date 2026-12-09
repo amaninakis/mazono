@@ -12,6 +12,7 @@ Read `docs/DESIGN.md` (what to build and why) and `CONTRIBUTING.md` before chang
   `const { t: translate } = useTranslation()` in scripts.
 - Function declarations, not arrow-function constants. No nested ternaries (use lookups or `if`).
 - Components have multi-word names (`TodayPage.vue`, `NumberStepper.vue`); import `RouterLink`/`RouterView`.
-- Business logic goes in `app/src/core/` with unit tests. Every user-facing string goes in both
-  `en.json` and `el.json`.
+- Business logic goes in `app/src/core/` with unit tests. Every user-facing string goes in every
+  file in `app/src/i18n/locales/` (en, el, es, it, pt, tr, fr, ar). Keep weights in kilos (show them
+  with `showKg`), and use logical CSS properties so Arabic mirrors.
 - Users are not technical: plain words, sensible defaults, easy undo (see `docs/DESIGN.md`).
