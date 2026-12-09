@@ -61,7 +61,7 @@
   },
   "setup": {
     "welcome": "Welcome to Mazono",
-    "tagline": "Harvesting olives is hard work. Managing your grove shouldn't be.",
+    "tagline": "Harvesting olives is hard work. Managing your grove shouldn’t be.",
     "intro": "Log field work in seconds, then follow your olive oil production year by year. Everything is stored on this device and works without signal.",
     "language": "Language",
     "farmName": "Farm name",
@@ -81,7 +81,7 @@
     "finish": "Start logging",
     "restore": "Restore from a backup file",
     "saveFailed": "Something went wrong while saving. Please try again.",
-    "notSecure": "This address doesn't start with https, so the app can't work offline or be added to the home screen. Everything else works. Ask the person who set it up to give you the https address.",
+    "notSecure": "This address doesn’t start with https, so the app can’t work offline or be added to the home screen. Everything else works. Ask the person who set it up to give you the https address.",
     "fieldsOrder": "Enter them in the order you usually work them: this is the order they will appear in throughout the app. You can change it later in Settings."
   },
   "today": {
@@ -152,7 +152,7 @@
     "nextMonth": "Next month",
     "goToday": "Go to today",
     "unknownField": "Deleted field",
-    "extractionLine": "{{olives}} kg olives → {{olive oil}} kg olive oil",
+    "extractionLine": "{{olives}} kg olives → {{oil}} kg olive oil",
     "prevYear": "Previous year",
     "nextYear": "Next year",
     "loggedBy": "Logged by {{name}}",
@@ -441,7 +441,7 @@
     },
     "field": "Field",
     "fieldsNote": "Olive oil per field is an estimate: each mill visit is split between the fields that went into it by the weight of their olives. “Per tree” uses the trees you entered as harvested, or all the field’s trees if you didn’t enter any. Tap a cell for details.",
-    "fieldCellDetail": "{{field}} · {{season}}: {{olive oil}} kg olive oil from {{units}}, {{trees}} trees",
+    "fieldCellDetail": "{{field}} · {{season}}: {{oil}} kg olive oil from {{units}}, {{trees}} trees",
     "kgNote": "Amounts in kg.",
     "yieldNote": "Choose up to three years. Tap a point for its date, yield and acidity.",
     "breakEven": "Break-even price",
@@ -500,22 +500,22 @@
       "notWeighed": "Not weighed yet: {{units}}",
       "perUnit": "{{kg}} per {{unit}}",
       "from": {
-        "thisYear": "at {{perUnit}}, from this year's weigh-ins",
-        "earlier": "at {{perUnit}}, from other years' weigh-ins",
+        "thisYear": "at {{perUnit}}, from this year’s weigh-ins",
+        "earlier": "at {{perUnit}}, from other years’ weigh-ins",
         "user": "at {{perUnit}}, as set in Settings"
       },
-      "unknownWeight": "We don't know yet what {{units}} weigh. The first weigh-in will tell, or set roughly how many kg they are in Settings.",
+      "unknownWeight": "We don’t know yet what {{units}} weigh. The first weigh-in will tell, or set roughly how many kg they are in Settings.",
       "madeAndExpected": "{{made}} made + about {{expected}} from the olives not weighed yet",
       "oilTitle": "Olive oil to expect",
       "oilFromWaiting": "From about {{olives}} of olives not weighed yet",
       "oilAt": {
-        "thisYear": "at this year's yield, {{yield}}",
-        "earlier": "at the {{season}} yield, {{yield}}, until this year's first production"
+        "thisYear": "at this year’s yield, {{yield}}",
+        "earlier": "at the {{season}} yield, {{yield}}, until this year’s first production"
       },
-      "oilAfterCharges": "After the mill's charges",
+      "oilAfterCharges": "After the mill’s charges",
       "oilWholeYear": "The whole year",
       "oilMadeAlready": "{{kg}} made already",
-      "oilNothingYet": "Once you record the year's first harvest, you'll see here how much olive oil to expect.",
+      "oilNothingYet": "Once you record the year’s first harvest, you’ll see here how much olive oil to expect.",
       "oilNeedsYield": "The estimate for the olive oil from the olives not weighed yet will appear here after your first production at the mill.",
       "oilNeedsWeight": "The olive oil from {{units}} will be added as soon as we know what they weigh: at the first weigh-in, or set roughly how many kg they are in Settings.",
       "expectedOnly": "about {{expected}} from the olives not weighed yet",
@@ -879,7 +879,7 @@
   },
   "serverAccounts": {
     "title": "Accounts on this server",
-    "help": "As the owner of this installation you can help anyone: give them a new temporary password or delete their account. You do not see what is in other people's groves.",
+    "help": "As the owner of this installation you can help anyone: give them a new temporary password or delete their account. You do not see what is in other people’s groves.",
     "onlyYou": "Nobody else has an account yet.",
     "manage": "Manage",
     "lastActive": "last active {{date}}",
@@ -890,9 +890,9 @@
     "otherGrove_one": "{{role}} of their own grove (only them)",
     "otherGrove_other": "{{role}} in a grove of {{count}} people",
     "delete": "Delete account",
-    "deleteHelp": "Delete {{name}}'s account? They are signed out and the username can be used again. What they logged in shared groves stays.",
-    "deleteGroves_one": "Delete {{name}}'s account? Their grove, which nobody else uses, is deleted too, with everything in it. This cannot be undone (only from the server's daily backups).",
-    "deleteGroves_other": "Delete {{name}}'s account? {{count}} groves that nobody else uses are deleted too, with everything in them. This cannot be undone (only from the server's daily backups).",
+    "deleteHelp": "Delete {{name}}’s account? They are signed out and the username can be used again. What they logged in shared groves stays.",
+    "deleteGroves_one": "Delete {{name}}’s account? Their grove, which nobody else uses, is deleted too, with everything in it. This cannot be undone (only from the server’s daily backups).",
+    "deleteGroves_other": "Delete {{name}}’s account? {{count}} groves that nobody else uses are deleted too, with everything in them. This cannot be undone (only from the server’s daily backups).",
     "typeName": "To confirm, type {{name}}",
     "resetHelp": "They are signed out on all devices and choose their own password at the next sign-in.",
     "errorOnlyAdmin": "They are the only administrator of a grove other people use. Ask them to make someone else administrator first.",
@@ -904,7 +904,7 @@
     "help": "After this change, more olive oil would have been sold or moved out than there is:",
     "line_one": "{{place}}, {{season}}: {{kg}} kg missing",
     "line_other": "{{place}}, {{season}}: {{kg}} kg missing",
-    "fix": "Check the sale or transfer of that season and place, or the production's charges and storage, so the numbers match the receipts.",
+    "fix": "Check the sale or transfer of that season and place, or the production’s charges and storage, so the numbers match the receipts.",
     "saveAnyway": "Save anyway",
     "deleteAnyway": "Delete anyway",
     "noteTitle": "More olive oil was sold or moved out than there is:"
@@ -966,9 +966,9 @@
         "of": "a bucket"
       },
       "carTank": {
-        "one": "a car's fuel tank",
+        "one": "a car’s fuel tank",
         "many": "{{count}} car fuel tanks",
-        "of": "a car's fuel tank"
+        "of": "a car’s fuel tank"
       },
       "bathtub": {
         "one": "a bathtub",
@@ -1078,7 +1078,7 @@
     }
   },
   "brand": {
-    "line": "Harvesting olives is hard work. Managing your grove shouldn't be."
+    "line": "Harvesting olives is hard work. Managing your grove shouldn’t be."
   },
   "taskIcon": {
     "olive": "Olives",
