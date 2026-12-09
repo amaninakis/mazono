@@ -97,15 +97,15 @@ changed, in words), one chart, then **Details** (the full tables and a CSV downl
   **change** (Work, Oil, Money, Reports, Settings), or pick **Worker**, **Family** or **Accountant**.
   The server checks every change, and data someone may not see never reaches their phone.
 - The Journal shows **who logged** each entry; what someone logged stays when they are removed.
-- One installation can hold more than one grove. The owner sees every account on the server
+- One installation can hold more than one grove. The installation administrator sees every account on the server
   (without other people's data).
 - Stay signed in for 90 days, and see or sign out your **signed-in devices** in Settings.
   Wrong passwords are slowed down, and passwords that are easy to guess are turned down.
-  The owner sees a **security list** (new devices, password changes, blocked accounts, failed
+  The installation administrator sees a **security list** (new devices, password changes, blocked accounts, failed
   backups, low disk) with a dot on Settings when there is something new, and can get them as
   **phone notifications** (Settings → Security; the server needs to reach the internet for that).
   Sign in with a **passkey** (fingerprint, face or screen lock) once the app is on an https address.
-  Changing your password signs out your other devices. The owner can get a new password with a
+  Changing your password signs out your other devices. The installation administrator can get a new password with a
   code from the server (`reset-owner`).
 - The server keeps **14 daily backups** of its database, and any phone can save or restore a
   backup file (Settings → Data).
@@ -211,14 +211,14 @@ container): the database `mazono.db` and the last 14 daily copies in `backups/`.
 - A single grove can also be saved and loaded as a file from any phone (Settings → Data →
   Export backup).
 
-**Forgot the owner's password?** Nobody else can reset the installation owner, so the server
+**Forgot the installation administrator’s password?** Nobody else can reset them, so the server
 gives a one-time code. In the `mazono` folder run:
 
 ```bash
 docker compose exec mazono reset-owner
 ```
 
-It prints the owner's username and a reset code that works for 15 minutes. In the app tap
+It prints the installation administrator’s username and a reset code that works for 15 minutes. In the app tap
 **Forgot your password?**, enter the code and choose a new password; every device is signed
 out. Anyone else asks their grove's administrator for a new temporary password.
 
@@ -232,7 +232,7 @@ What Mazono does on its own: passwords stored with scrypt and very common ones r
 passwords slowed down per address and per account; session cookies that page scripts cannot
 read and other sites cannot use; changes sent from pages at other addresses refused;
 permissions checked on the server for every change; strict browser security headers; setup
-and owner reset only with codes shown on the server.
+and the installation administrator’s reset only with codes shown on the server.
 
 What is up to you:
 

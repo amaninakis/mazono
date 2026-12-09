@@ -1113,7 +1113,7 @@ fieldset.plain:disabled .btn, fieldset.plain:disabled .input { opacity: 0.7; }
 /* Oil page. A short summary of the season, then on a phone one part at a time (tabs):
    extractions, oil per field, stock. On a computer everything shows side by side. */
 .oil-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.oil-stats > div { display: flex; flex-direction: column; align-items: center; min-width: 0; text-align: center; }
+.oil-stats > div { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-width: 0; text-align: center; }
 .oil-stats strong { font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 .oil-stats > .oil-stat-net { display: none; }
 .oil-summary-line { text-align: center; margin: 10px 0 0; padding-top: 10px; border-top: 1px solid var(--line); }
@@ -1286,7 +1286,9 @@ fieldset.plain:disabled .btn, fieldset.plain:disabled .input { opacity: 0.7; }
 /* Oil page stock: move, own use and sell as equal buttons in one row, sell filled. */
 .oil-actions.count-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .oil-actions.count-1 { grid-template-columns: minmax(0, 1fr); }
-.oil-actions .btn { gap: 6px; white-space: nowrap; }
+.oil-actions .btn { gap: 6px; padding-inline: 10px; line-height: 1.2; text-align: center; }
+/* Longer words («Ιδία χρήση ή δώρο») take two lines rather than push the row off the screen. */
+.oil-actions .btn { min-width: 0; }
 
 /* Money: what the olive oil in stock is worth, one line per place */
 .stock-place {
@@ -1302,7 +1304,7 @@ fieldset.plain:disabled .btn, fieldset.plain:disabled .input { opacity: 0.7; }
 .value-places .chip { min-height: 44px; padding: 0 12px; font-size: 0.92rem; }
 .value-places .chip.selected { font-weight: 600; }
 /* Very narrow phones: the words alone, so all three buttons fit */
-@media (max-width: 359px) {
+@media (max-width: 419px) {
   .oil-actions .btn svg { display: none; }
 }
 
