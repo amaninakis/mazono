@@ -1249,6 +1249,7 @@ fieldset.plain:disabled .btn, fieldset.plain:disabled .input { opacity: 0.7; }
 .price-line { position: relative; height: 96px; margin: 8px 6px 4px; }
 .price-line-track { position: absolute; left: 0; right: 0; top: 43px; height: 10px; border-radius: 5px; background: var(--line); }
 .price-line-profit { position: absolute; top: 43px; height: 10px; border-radius: 0 5px 5px 0; background: var(--grow); opacity: 0.45; }
+.price-line-profit.loss { border-radius: 5px 0 0 5px; background: var(--spend); opacity: 0.6; }
 .price-mark { position: absolute; top: 38px; width: 2px; height: 20px; margin-left: -1px; background: var(--ink); }
 .price-mark.price { background: var(--grow); }
 .price-mark-text { position: absolute; left: 50%; transform: translateX(-50%); width: 84px; text-align: center; font-size: 0.72rem;

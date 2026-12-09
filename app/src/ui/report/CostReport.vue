@@ -166,12 +166,14 @@ function exportCsv() {
       </template>
       <div v-if="marks.length" class="price-line" aria-hidden="true">
         <span class="price-line-track"></span>
+        <!-- Between break-even and the average price: profit (green) or loss (like expenses). -->
         <span
-          v-if="line.breakEven != null && line.price != null && line.price > line.breakEven"
+          v-if="line.breakEven != null && line.price != null && line.price !== line.breakEven"
           class="price-line-profit"
+          :class="{ loss: line.price < line.breakEven }"
           :style="{
-            left: `${line.breakEven * 100}%`,
-            width: `${(line.price - line.breakEven) * 100}%`,
+            left: `${Math.min(line.price, line.breakEven) * 100}%`,
+            width: `${Math.abs(line.price - line.breakEven) * 100}%`,
           }"
         ></span>
         <span v-if="line.from > 0" class="price-line-end start">{{ eur(line.from) }}</span>
