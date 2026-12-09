@@ -99,6 +99,22 @@ The app is a TypeScript PWA with a local database on the device and a small sync
 - Every user-facing string goes through i18n, in both `en.json` and `el.json`.
 - Write for non-technical users: plain words, no jargon on the main screens, a default for every choice.
 - Say **olive oil** (*ελαιόλαδο*), never just "oil" (*λάδι*), in every text the user reads, in both languages. The one exception is the short menu label (**Λάδι** / **Oil**).
+- **The same thing always has the same name** (settled one by one, December 2026; `src/i18n/locales.test.ts` checks both languages fill in the same `{{names}}`, curly apostrophes in English and no «kg» in Greek):
+
+  | Thing | Greek | English | Notes |
+  |---|---|---|---|
+  | Olive oil before the mill's charges | **Παραχθέν ελαιόλαδο** | **Olive oil produced** | Just «Ελαιόλαδο» / "Olive oil" where only one kind appears (home box, This year box, in stock). Sentences keep the verb: «βγήκαν», «Βγάλατε» / "produced". Short «Παραχθέν» / "Produced" only where space is tight and olive oil is already named. |
+  | Olive oil after the charges | **Καθαρό ελαιόλαδο** | **Net olive oil** | Short «Καθαρό» / "Net" where space is tight and olive oil is already named (Oil page summary, cards, table; This year box; Years table). «μετά τις κρατήσεις» only as an explanation. |
+  | The olives | **Καρπός** in labels, **ελιές** in sentences | **Olives** | Never «ελιές» for trees: «24 δέντρα σε 3 μέρες». |
+  | A visit to the mill | **Παραγωγή** | **Pressing** | Not extraction, production or mill visit in English. |
+  | Olive oil kept or given | **Ιδία χρήση ή δώρο** | **Own use or gift** | The same on the button, the form and the stock line. |
+  | One grove's .json file | **Εξαγωγή ελαιώνα σε αρχείο** · **Φόρτωση ελαιώνα από αρχείο** | **Save this grove to a file** · **Load a grove from a file** | Adds, never deletes. |
+  | Going back to a server backup | **Επαναφορά** | **Restore** | Only this; it replaces everything. Archived fields and units come back with «Ξανά σε χρήση» / "Use again". |
+  | The grove | **Ελαιώνας** (Όνομα ελαιώνα) | **Grove** (Grove name) | Never εκμετάλλευση / farm. |
+  | A date in a form or table | **Ημερομηνία** (Ημ/νία if tight) | **Date** | «μέρα» for days of work. «έτος» and «χρονιά» are both fine in Greek. |
+  | Whoever set up the server | **Διαχειριστής εγκατάστασης** | **Installation administrator** | Always in full; never ιδιοκτήτης / owner. |
+  | A grove's administrator | **Διαχειριστής** (role), **διαχειριστής ελαιώνα** in sentences | **Administrator** / **grove administrator** | |
+  | Kilos | **κιλά** | **kg** | |
 - Code follows `@maninak/eslint-config`: `npm run lint` must report 0 problems (enforced in CI and by a pre-commit hook).
 - Every record has a UUID `id`, a `farmId`, `updatedAt`, and is soft-deleted (`deletedAt`) so it can sync.
 - Data can always be exported (JSON now, CSV later), so users are never locked in.
