@@ -80,6 +80,7 @@ The app is a TypeScript PWA with a local database on the device and a small sync
 - No server-only features in the core flows. The app must work fully offline.
 - Touch targets are at least 48 px. Steppers must be usable with gloves.
 - Text is never below 12 px, and only three font weights are used (400, 500, 600); hierarchy comes from size.
+- **Light and dark**: Automatic (the phone's setting, the default), Light or Dark, chosen in setup and in Settings → Appearance, kept per phone like the language (`ui/theme.ts`). The dark colours hang off a `dark` class on the page, never `@media (prefers-color-scheme)`: write dark rules as `:where(:root.dark) .thing { … }` so they keep the same weight as the light rule. `public/theme.js` sets the class before the page is drawn, so there is no flash of the other theme.
 - Dialogs work by keyboard too: focus moves in and stays in, Escape closes, focus returns to what opened them.
 - **Drafts**: the work, production and money forms keep what was typed but not saved on the device (`core/drafts.ts`, `ui/draft.ts`), only the values changed from how the form started. Coming back shows "Continuing your unsaved entry" with *Start over*; leaving shows a gentle note that it was kept; saving clears it. Drafts older than 7 days are dropped.
 - **Checking a box when you leave it** (forms with rules: account, new password, adding a person, dates): never while typing; the message goes as soon as it is corrected; saving checks every box and moves to the first problem (`ui/fieldChecks.ts`).

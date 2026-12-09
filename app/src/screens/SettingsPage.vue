@@ -45,6 +45,7 @@ import ServerAccountsCard from '../ui/ServerAccountsCard.vue'
 import ServerBackupsCard from '../ui/ServerBackupsCard.vue'
 import SettingInput from '../ui/SettingInput.vue'
 import TaskIcon from '../ui/TaskIcon.vue'
+import { setTheme, THEME_CHOICES, themeChoice } from '../ui/theme'
 import { showToast } from '../ui/toast'
 import ToggleSwitch from '../ui/ToggleSwitch.vue'
 import UsersCard from '../ui/UsersCard.vue'
@@ -615,6 +616,25 @@ watch(
         </button>
       </div>
       <p class="hint">{{ $t('settings.languageHelp') }}</p>
+    </section>
+
+    <section v-if="!section" class="card">
+      <h2>{{ $t('settings.theme') }}</h2>
+      <div class="chips" role="radiogroup" :aria-label="$t('settings.theme')">
+        <button
+          v-for="choice in THEME_CHOICES"
+          :key="choice"
+          type="button"
+          role="radio"
+          class="chip"
+          :class="[{ selected: themeChoice === choice }]"
+          :aria-checked="themeChoice === choice"
+          @click="setTheme(choice)"
+        >
+          {{ $t(`settings.theme_${choice}`) }}
+        </button>
+      </div>
+      <p class="hint">{{ $t('settings.themeHelp') }}</p>
     </section>
 
     <nav class="settings-nav" :aria-label="$t('settings.sections')">
