@@ -244,15 +244,6 @@ export function relativeDay(date: ISODate, today: ISODate): 'today' | 'yesterday
   return date === addDays(today, -1) ? 'yesterday' : undefined
 }
 
-/** A name for the greeting from a sign-in name: letters only, first letter capital. */
-export function greetingName(username: string | undefined): string | undefined {
-  if (!username || !/^\p{L}{2,}$/u.test(username)) {
-    return undefined
-  }
-
-  return username.charAt(0).toLocaleUpperCase() + username.slice(1)
-}
-
 /**
  * The olive oil the home page shows: all the oil the mill made (gross, the default) or what
  * is left after the mill's charges (net), chosen in Settings.

@@ -69,6 +69,11 @@ html { scroll-padding-top: calc(var(--page-top) + var(--head-row) + 22px); }
 .page > :first-child { position: sticky; top: var(--page-top); z-index: 3; min-height: var(--head-row); margin: 0 0 22px; padding-inline-end: 160px;
   display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; column-gap: 8px; row-gap: 20px; }
 .page > :first-child h1 { margin: 0; min-width: 0; line-height: var(--head-row); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Home's greeting with a long name: the logo keeps only its icon, then the title shrinks a
+   little, so "Καλησπέρα, Ανδρέα!" fits (HomePage.vue, fitGreeting). */
+.page.home > .home-head.compact-logo { padding-inline-end: 104px; }
+.page.home > .home-head.small-title h1 { font-size: 1.15rem; }
+.shell:has(.page-host.current .home-head.compact-logo) > .brand-bar .app-logo picture { display: none; }
 /* A settings section's row, with its back arrow, keeps the whole width on phones: the logo
    steps aside there. */
 .page > .row-between:first-child, .page.settings.in-section > .page-head { padding-inline-end: 0; }

@@ -100,6 +100,7 @@ export function openDatabase(path: string): DatabaseSync {
   addColumn(database, 'memberships', 'permissions', "TEXT NOT NULL DEFAULT '{}'")
   addColumn(database, 'users', 'may_create_grove', 'INTEGER NOT NULL DEFAULT 0')
   addColumn(database, 'push_subscriptions', 'device', "TEXT NOT NULL DEFAULT ''")
+  addColumn(database, 'users', 'display_name', "TEXT NOT NULL DEFAULT ''")
 
   return database
 }

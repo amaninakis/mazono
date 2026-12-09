@@ -1,7 +1,7 @@
 import type { Access } from '../core/access'
 import type { AccountInfo } from '../core/syncFormat'
 import { startAuthentication } from '@simplewebauthn/browser'
-import { reactive } from 'vue'
+import { computed, reactive, ref } from 'vue'
 import { PRESETS } from '../core/access'
 import { localDb, onLocalChange } from '../db/db'
 import {
@@ -11,6 +11,7 @@ import {
   passkeyLogin,
   passkeyLoginOptions,
   resetOwner,
+  saveMyName,
   serverStatus,
   SignedOutError,
   signIn as signInCall,
@@ -296,6 +297,45 @@ export async function retryLoad(): Promise<void> {
   await loadData(true)
 }
 
+/* ---------- the person's own name ---------- */
+
+const NAME_KEY = 'mazono.name'
+
+function readLocalName(): string {
+  try {
+    return localStorage.getItem(NAME_KEY) ?? ''
+  } catch {
+    return ''
+  }
+}
+
+/** The name typed on this device (used without a server, or before signing in). */
+const localName = ref(readLocalName())
+
+/**
+ * The name this person wants to be greeted by ("" when they gave none): the account's when
+ * signed in (the same on all their phones), else the one kept on this device.
+ */
+export const myName = computed(() =>
+  account.user ? (account.user.displayName ?? '') : localName.value,
+)
+
+/** Keep the name on this device and, when signed in, on the account (all their phones). */
+export async function setMyName(name: string): Promise<void> {
+  const cleaned = name.replaceAll(/\s+/g, ' ').trim().slice(0, 60)
+  localName.value = cleaned
+
+  try {
+    localStorage.setItem(NAME_KEY, cleaned)
+  } catch {
+    // private browsing: the name lasts until the app is closed
+  }
+  if (account.mode === 'server' && account.user) {
+    const info = await saveMyName(cleaned)
+    await rememberAccount(info.user, info.farms, info.security)
+  }
+}
+
 /* ---------- start, sign in, sign out ---------- */
 
 /** Find out whether there is a server and who is signed in on this device. */
@@ -329,6 +369,10 @@ export async function startAccount(): Promise<void> {
 async function afterSignIn(info: AccountInfo, password: string) {
   account.needsSetup = false
   await rememberAccount(info.user, info.farms, info.security)
+  // A name typed on this device before signing in goes to the account, if it has none.
+  if (localName.value && !info.user.displayName) {
+    await setMyName(localName.value).catch(() => undefined)
+  }
   startSyncing()
   if (info.user.mustChangePassword) {
     // First sign-in with a temporary password: the new-password screen comes first.

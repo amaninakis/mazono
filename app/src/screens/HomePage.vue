@@ -1,7 +1,15 @@
 <script setup lang="ts">
 import type { TaskType } from '../core/types'
 import { useTranslation } from 'i18next-vue'
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  useTemplateRef,
+  watch,
+} from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import {
   addDays,
@@ -17,8 +25,8 @@ import {
   formatYield,
   monthName as standaloneMonth,
 } from '../core/format'
+import { greetingName } from '../core/greeting'
 import {
-  greetingName,
   greetingTime,
   homeFocus,
   homeOil,
@@ -33,7 +41,7 @@ import {
 import { stockLevels } from '../core/oil'
 import { oilEstimate, oliveEstimate, yearSummary } from '../core/yearReport'
 import { currencyPref, dateLocale, formatLocale, showKg, showPerKg } from '../i18n'
-import { account } from '../sync/account'
+import { account, myName } from '../sync/account'
 import AppIcon from '../ui/AppIcon.vue'
 import { entryDetails } from '../ui/entryDetails'
 import { canDo, taskName, useFarm } from '../ui/farm'
@@ -69,13 +77,16 @@ const figuresLink = computed(() => seeOil.value && seeReports.value)
 
 /* ---------- greeting ---------- */
 /**
- * "Καλημέρα!" as the page's title, with the person's name ("Καλημέρα, Νίκο!") only when it
- * fits beside the logo and gear in full; otherwise the name is left out rather than cut.
+ * "Καλημέρα!" as the page's title, with the person's name ("Καλημέρα, Νίκο!") when it fits
+ * beside the logo and gear in full. If it does not, the logo keeps only its icon, then the
+ * title gets a little smaller; only if it still does not fit is the name left out, never cut.
  */
-const showName = ref(true)
+const FIT_STEPS = ['full', 'compactLogo', 'smallTitle', 'noName'] as const
+const fitStep = ref<(typeof FIT_STEPS)[number]>('full')
+const showName = computed(() => fitStep.value !== 'noName')
 const greeting = computed(() => {
   const hello = translate(`home.greeting.${greetingTime(new Date().getHours())}`)
-  const name = greetingName(account.user?.username)
+  const name = greetingName(myName.value, account.user?.username)
 
   return name && showName.value
     ? translate('home.greetingName', { greeting: hello, name })
@@ -85,12 +96,15 @@ const head = useTemplateRef<HTMLElement>('head')
 const title = useTemplateRef<HTMLElement>('title')
 /** Try the name, and drop it if the title would end in "…". */
 async function fitGreeting() {
-  showName.value = true
-  await nextTick()
-  if (title.value && title.value.scrollWidth > title.value.clientWidth) {
-    showName.value = false
+  for (const step of FIT_STEPS) {
+    fitStep.value = step
+    await nextTick()
+    if (!title.value || title.value.scrollWidth <= title.value.clientWidth) {
+      return
+    }
   }
 }
+watch(myName, () => void fitGreeting())
 let headObserver: ResizeObserver | undefined
 onMounted(() => {
   void fitGreeting()
@@ -457,7 +471,14 @@ function millName(id: string | undefined) {
 
 <template>
   <main class="page home">
-    <header ref="head" class="page-head home-head">
+    <header
+      ref="head"
+      class="page-head home-head"
+      :class="{
+        'compact-logo': fitStep === 'compactLogo' || fitStep === 'smallTitle',
+        'small-title': fitStep === 'smallTitle',
+      }"
+    >
       <h1 ref="title">{{ greeting }}</h1>
     </header>
 
