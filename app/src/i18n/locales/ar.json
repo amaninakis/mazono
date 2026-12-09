@@ -147,7 +147,8 @@
     "treesLeft_other": "بقي {{left}} من {{total}} شجرة",
     "treesLeft_many": "بقي {{left}} من {{total}} شجرة",
     "treesLeft_zero": "بقي {{left}} من {{total}} شجرة",
-    "treesFilled": "بما أن القطعة انتهت، كُتبت كل الأشجار الباقية: {{count}} بدل {{before}}. إن لم يُجنَ بعضها، أنقص العدد."
+    "treesFilled": "بما أن القطعة انتهت، كُتبت كل الأشجار الباقية: {{count}} بدل {{before}}. إن لم يُجنَ بعضها، أنقص العدد.",
+    "fieldDone": "أحسنت! انتهت {{field}}"
   },
   "inputKind": {
     "harvest": "الأشجار والأوعية",
@@ -1307,7 +1308,11 @@
     "moreInfo": "معلومات أكثر",
     "details": "التفاصيل",
     "oilNet": "الزيت الصافي",
-    "grossPlusEstimate": "{{made}} منتَج + ≈ {{estimated}} تقديرًا"
+    "grossPlusEstimate": "{{made}} منتَج + ≈ {{estimated}} تقديرًا",
+    "harvestDone": "انتهى القطاف!",
+    "harvestDoneStats": "الأشجار: {{trees}} · القطع: {{fields}} · أيام العمل: {{days}}",
+    "goodHarvest": "موسم مبارك!",
+    "seeYear": "عرض الموسم"
   },
   "security": {
     "title": "الأمان",

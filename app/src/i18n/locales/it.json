@@ -143,7 +143,8 @@
     "clearTrees": "Cancella ulivi",
     "treesLeft_one": "Restano {{left}} di {{total}} ulivi",
     "treesLeft_other": "Restano {{left}} di {{total}} ulivi",
-    "treesFilled": "Dato che il terreno è finito, sono stati inseriti tutti gli ulivi rimasti: {{count}} invece di {{before}}. Se alcuni non sono stati raccolti, abbassa il numero."
+    "treesFilled": "Dato che il terreno è finito, sono stati inseriti tutti gli ulivi rimasti: {{count}} invece di {{before}}. Se alcuni non sono stati raccolti, abbassa il numero.",
+    "fieldDone": "Ben fatto! {{field}} è finito"
   },
   "inputKind": {
     "harvest": "Ulivi e contenitori",
@@ -1187,7 +1188,11 @@
     "moreInfo": "Altre informazioni",
     "details": "Dettagli",
     "oilNet": "Olio netto",
-    "grossPlusEstimate": "{{made}} prodotti + ≈ {{estimated}} stimati"
+    "grossPlusEstimate": "{{made}} prodotti + ≈ {{estimated}} stimati",
+    "harvestDone": "La raccolta è finita!",
+    "harvestDoneStats": "Ulivi: {{trees}} · Terreni: {{fields}} · Giorni di lavoro: {{days}}",
+    "goodHarvest": "Buon raccolto!",
+    "seeYear": "Vedi l’annata"
   },
   "security": {
     "title": "Sicurezza",

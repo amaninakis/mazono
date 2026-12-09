@@ -41,6 +41,9 @@ the last pressing (possibly end of February), named by its year. Money is counte
   to the next harvest, and the olive oil in stock and sold this year.
 - **This week** with a dot for each kind of work done; drag it sideways to look at earlier weeks.
 - **The latest work and pressings**, one tap from changing them.
+- **You feel the work add up**: every save pulses green, a finished field gets a small burst,
+  the ring counts up when you get back to the home page, and finishing the harvest gets its own
+  celebration. All of it calms down to simple fades when the phone is set to reduce motion.
 - On a phone the menu is Home · Oil · **+** · Money · Reports, with the journal one tap away from
   the home page and Settings behind the gear at the top right. On a computer, a side menu.
 

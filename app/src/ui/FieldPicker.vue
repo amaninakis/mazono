@@ -17,7 +17,11 @@ import { centreInRow, forwardSign, scrolledFromStart } from './rtl'
  * in two rows that scroll sideways: the next column peeks in at the edge, with a fade and an
  * arrow button, so it is clear there are more. The chosen field stays in the middle.
  */
-const props = defineProps<{ fields: FieldProgress[] }>()
+const props = defineProps<{
+  fields: FieldProgress[]
+  /** A field just finished: its chip gets a short burst. */
+  celebrate?: string
+}>()
 const model = defineModel<string | undefined>({ required: true })
 
 const scrolling = computed(() => props.fields.length > 4)
@@ -75,7 +79,13 @@ watch(
         :key="p.field.id"
         type="button"
         class="field-chip"
-        :class="[{ selected: p.field.id === model, done: p.finished }]"
+        :class="[
+          {
+            'selected': p.field.id === model,
+            'done': p.finished,
+            'just-done': p.field.id === celebrate,
+          },
+        ]"
         :aria-pressed="p.field.id === model"
         @click="model = p.field.id"
       >

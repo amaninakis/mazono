@@ -143,7 +143,8 @@
     "clearTrees": "Clear trees",
     "treesLeft_one": "{{left}} of {{total}} trees remaining",
     "treesLeft_other": "{{left}} of {{total}} trees remaining",
-    "treesFilled": "As the field is finished, all the trees left were filled in: {{count}} instead of {{before}}. If some were not harvested, lower the number."
+    "treesFilled": "As the field is finished, all the trees left were filled in: {{count}} instead of {{before}}. If some were not harvested, lower the number.",
+    "fieldDone": "Well done! {{field}} is finished"
   },
   "inputKind": {
     "harvest": "Trees and collection units",
@@ -1187,7 +1188,11 @@
     "moreInfo": "More information",
     "details": "Details",
     "oilNet": "Net olive oil",
-    "grossPlusEstimate": "{{made}} produced + ≈ {{estimated}} estimated"
+    "grossPlusEstimate": "{{made}} produced + ≈ {{estimated}} estimated",
+    "harvestDone": "The harvest is done!",
+    "harvestDoneStats": "Trees: {{trees}} · Fields: {{fields}} · Days of work: {{days}}",
+    "goodHarvest": "Here’s to a good crop!",
+    "seeYear": "See the year"
   },
   "security": {
     "title": "Security",

@@ -143,7 +143,8 @@
     "clearTrees": "Borrar olivos",
     "treesLeft_one": "Quedan {{left}} de {{total}} olivos",
     "treesLeft_other": "Quedan {{left}} de {{total}} olivos",
-    "treesFilled": "Como la parcela está terminada, se han puesto todos los olivos que quedaban: {{count}} en vez de {{before}}. Si algunos no se recogieron, baje el número."
+    "treesFilled": "Como la parcela está terminada, se han puesto todos los olivos que quedaban: {{count}} en vez de {{before}}. Si algunos no se recogieron, baje el número.",
+    "fieldDone": "¡Bien hecho! {{field}} está terminada"
   },
   "inputKind": {
     "harvest": "Olivos y envases",
@@ -1187,7 +1188,11 @@
     "moreInfo": "Más información",
     "details": "Detalles",
     "oilNet": "Aceite neto",
-    "grossPlusEstimate": "{{made}} producidos + ≈ {{estimated}} estimados"
+    "grossPlusEstimate": "{{made}} producidos + ≈ {{estimated}} estimados",
+    "harvestDone": "¡La recolección ha terminado!",
+    "harvestDoneStats": "Olivos: {{trees}} · Parcelas: {{fields}} · Días de trabajo: {{days}}",
+    "goodHarvest": "¡Buena cosecha!",
+    "seeYear": "Ver la campaña"
   },
   "security": {
     "title": "Seguridad",

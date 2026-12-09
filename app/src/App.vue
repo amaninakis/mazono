@@ -32,7 +32,7 @@ import { useLiveQuery } from './ui/live'
 import { OPEN_PAGE } from './ui/pageLink'
 import PageSheet from './ui/PageSheet.vue'
 import PageSwiper from './ui/PageSwiper.vue'
-import { isSheetPath, sheetBackdrop, sheetParent } from './ui/sheet'
+import { isSheetPath, sheetBackdrop, sheetIsOpen, sheetParent } from './ui/sheet'
 
 /** The grove data on this phone (picked before the app started). */
 const db = localDb()
@@ -46,6 +46,7 @@ const router = useRouter()
  * app opens on it), which stays drawn beneath it, dimmed and out of reach.
  */
 const sheetOpen = computed(() => isSheetPath(route.path))
+watch(sheetOpen, (open) => (sheetIsOpen.value = open), { immediate: true })
 /** Something new in Settings → Security (installation owner). */
 const securityDot = computed(() => account.mode === 'server' && account.security.unseen > 0)
 let routesSeen = 0

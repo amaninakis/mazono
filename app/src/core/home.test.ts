@@ -2,6 +2,7 @@ import type { Extraction, Field, TaskEntry, TaskType, Transaction } from './type
 import { describe, expect, it } from 'vitest'
 import {
   greetingTime,
+  harvestDays,
   homeFocus,
   homeOil,
   latestActivity,
@@ -259,5 +260,28 @@ describe('homeOil', () => {
       expectedKg: 374,
       totalKg: 205,
     })
+  })
+})
+
+describe('harvestDays', () => {
+  it('counts each day of harvest work once, in that farming year only', () => {
+    const entries = [
+      entry('a', '2026-10-20', 'harvest', 'north'),
+      entry('b', '2026-10-20', 'harvest', 'south'),
+      entry('c', '2026-11-02', 'harvest', 'south'),
+      entry('d', '2026-11-03', 'pruning', 'south'),
+      entry('e', '2026-11-04', 'harvest', 'north', { deletedAt: 5 }),
+      entry('f', '2025-11-04', 'harvest', 'north'),
+    ]
+
+    expect(
+      harvestDays({
+        task: harvest,
+        taskTypes: types,
+        entries,
+        season: 2026,
+        seasonStartMonth: 3,
+      }),
+    ).toBe(2)
   })
 })

@@ -6,7 +6,7 @@
 
 import type { Extraction, Field, ISODate, TaskEntry, TaskType, Transaction } from './types'
 import { addDays, monthOf, parseISODate, seasonOf } from './dates'
-import { defaultFieldId, fieldProgress } from './progress'
+import { countedTogether, defaultFieldId, fieldProgress } from './progress'
 
 function live<T extends { deletedAt?: number }>(rows: T[]) {
   return rows.filter((row) => !row.deletedAt)
@@ -264,4 +264,30 @@ export function homeOil(input: {
   }
 
   return { madeKg: estimate.madeKg, expectedKg: estimate.expectedKg, totalKg: total.oilKg }
+}
+
+/**
+ * The days of harvest work in a farming year (each day counted once, whichever field), for
+ * the card that celebrates the end of the harvest.
+ */
+export function harvestDays(input: {
+  task: TaskType
+  taskTypes: TaskType[]
+  entries: TaskEntry[]
+  season: number
+  seasonStartMonth?: number
+}): number {
+  const ids = new Set(countedTogether(input.task, input.taskTypes))
+  const days = new Set(
+    input.entries
+      .filter(
+        (entry) =>
+          ids.has(entry.taskTypeId) &&
+          !entry.deletedAt &&
+          seasonOf(entry.date, input.seasonStartMonth) === input.season,
+      )
+      .map((entry) => entry.date),
+  )
+
+  return days.size
 }

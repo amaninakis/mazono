@@ -9,6 +9,7 @@ import { addDays, todayISO } from '../core/dates'
 import { AMOUNT_UNITS } from '../core/defaults'
 import { arrangeFields, learnedFieldOrder } from '../core/fieldOrder'
 import { formatNumber } from '../core/format'
+import { harvestFinished } from '../core/landing'
 import {
   averageTreesPerDay,
   countedTogether,
@@ -28,6 +29,7 @@ import { useDraft } from '../ui/draft'
 import DraftNotice from '../ui/DraftNotice.vue'
 import { canDo, taskName, useFarm } from '../ui/farm'
 import FieldPicker from '../ui/FieldPicker.vue'
+import { buzz, harvestJustFinished } from '../ui/moments'
 import NewTaskModal from '../ui/NewTaskModal.vue'
 import NewUnitModal from '../ui/NewUnitModal.vue'
 import NumberStepper from '../ui/NumberStepper.vue'
@@ -426,6 +428,26 @@ function resetForNext() {
 
 const { saving, once } = useSaving()
 
+/** The Save button turns green with a ✓ for a moment after each save. */
+const savedFlash = ref(false)
+let flashTimer: ReturnType<typeof setTimeout> | undefined
+function flashSaved() {
+  savedFlash.value = false
+  clearTimeout(flashTimer)
+  void nextTick(() => {
+    savedFlash.value = true
+    flashTimer = setTimeout(() => (savedFlash.value = false), 1200)
+  })
+}
+/** The field just finished, whose chip gets a short burst. */
+const celebrated = ref<string>()
+let celebrateTimer: ReturnType<typeof setTimeout> | undefined
+function celebrateField(id: string) {
+  celebrated.value = id
+  clearTimeout(celebrateTimer)
+  celebrateTimer = setTimeout(() => (celebrated.value = undefined), 900)
+}
+
 async function save() {
   await once(saveEntry)
 }
@@ -478,15 +500,6 @@ async function saveEntry() {
     return
   }
 
-  showToast({
-    title: `${translate('today.saved')} · ${taskName(translate, tt)} · ${fieldName(fieldId.value)}`,
-    lines: summaryLines(saved),
-    action: {
-      label: translate('common.undo'),
-      run: () => void farm.value.repo.softDelete('entries', saved.id),
-    },
-  })
-  resetForNext()
   const after = fieldProgress(
     farm.value.fields,
     withEntry(saved),
@@ -496,10 +509,55 @@ async function saveEntry() {
     undefined,
     farm.value.taskTypes,
   )
+  const finishedCount = {
+    done: after.filter((row) => row.finished).length,
+    total: after.length,
+  }
+  const harvestDone =
+    saved.fieldFinished && tt.inputKind === 'harvest' && harvestNowFinished(saved)
+  showToast({
+    title: saved.fieldFinished
+      ? translate('today.fieldDone', { field: fieldName(saved.fieldId) })
+      : `${translate('today.saved')} · ${taskName(translate, tt)} · ${fieldName(fieldId.value)}`,
+    lines: summaryLines(saved, finishedCount),
+    action: {
+      label: translate('common.undo'),
+      run: () => void farm.value.repo.softDelete('entries', saved.id),
+    },
+  })
+  flashSaved()
+  if (harvestDone) {
+    // The one real celebration: on the home page, where the season's ring fills up.
+    buzz([30, 80, 30, 80, 60])
+    harvestJustFinished.value = true
+    setTimeout(() => void router.push('/'), 650)
+  } else if (saved.fieldFinished) {
+    buzz([20, 60, 30])
+    celebrateField(saved.fieldId)
+  } else {
+    buzz(20)
+  }
+  resetForNext()
   fieldId.value = defaultFieldId(inOrder(after, tt, date.value))
   // The form is ready for the next entry: that is the new start, not a draft.
   await nextTick()
   draft.clear()
+}
+
+/** Whether this save is the one that finished the harvest in every field. */
+function harvestNowFinished(entry: TaskEntry) {
+  const others = farm.value.entries.filter((x) => x.id !== entry.id)
+  const input = {
+    fields: farm.value.fields,
+    taskTypes: farm.value.taskTypes,
+    today: entry.date,
+    seasonStartMonth: seasonStart(),
+  }
+
+  return (
+    !harvestFinished({ ...input, entries: others }) &&
+    harvestFinished({ ...input, entries: [...others, entry] })
+  )
 }
 
 /** Task types whose trees count together with this one (all harvest tasks share a count). */
@@ -513,7 +571,7 @@ function withEntry(entry: TaskEntry) {
   return [...farm.value.entries.filter((x) => x.id !== entry.id), entry]
 }
 
-function summaryLines(entry: TaskEntry): string[] {
+function summaryLines(entry: TaskEntry, finished: { done: number; total: number }): string[] {
   const lines: string[] = []
   const fieldLabel = fieldName(entry.fieldId)
   const fld = farm.value.fields.find((x) => x.id === entry.fieldId)
@@ -556,7 +614,7 @@ function summaryLines(entry: TaskEntry): string[] {
     )
   }
   if (entry.fieldFinished) {
-    lines.push(translate('today.fieldClosed', { field: fieldLabel }))
+    lines.push(translate('home.fieldsFinished', finished))
   }
 
   return lines
@@ -634,7 +692,12 @@ const canEditSettings = computed(() => canDo(farm.value, 'settings', 'change'))
           $t('today.addFields')
         }}</RouterLink>
       </p>
-      <FieldPicker v-else v-model="fieldId" :fields="sortForPicker(progress)" />
+      <FieldPicker
+        v-else
+        v-model="fieldId"
+        :fields="sortForPicker(progress)"
+        :celebrate="celebrated"
+      />
     </section>
 
     <template v-if="fieldId">
@@ -770,8 +833,17 @@ const canEditSettings = computed(() => canDo(farm.value, 'settings', 'change'))
       >
         {{ $t('common.cancel') }}
       </button>
-      <button type="button" class="btn primary big" :disabled="saving" @click="save">
-        {{ $t('common.save') }}
+      <button
+        type="button"
+        class="btn primary big save-btn"
+        :class="{ done: savedFlash }"
+        :disabled="saving"
+        @click="save"
+      >
+        <template v-if="savedFlash">
+          <AppIcon name="check" :size="22" />{{ $t('today.saved') }}
+        </template>
+        <template v-else>{{ $t('common.save') }}</template>
       </button>
     </div>
 
