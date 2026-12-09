@@ -10,7 +10,13 @@ import { landingPage } from './core/landing'
 import { pickLanguage } from './core/locale'
 import { localDb } from './db/db'
 import { FarmRepo } from './db/repo'
-import { chosenLanguage, dateFormatPref, deviceLanguage, setLanguage } from './i18n'
+import {
+  chosenLanguage,
+  currencyPref,
+  dateFormatPref,
+  deviceLanguage,
+  setLanguage,
+} from './i18n'
 import AccountScreen from './screens/AccountScreen.vue'
 import NewPasswordScreen from './screens/NewPasswordScreen.vue'
 import SetupWizard from './screens/SetupWizard.vue'
@@ -146,6 +152,12 @@ watch(
 watch(
   () => data.value?.settings.dateFormat,
   (format) => (dateFormatPref.value = format ?? 'auto'),
+  { immediate: true },
+)
+
+watch(
+  () => data.value?.settings.currency,
+  (currency) => (currencyPref.value = currency ?? 'EUR'),
   { immediate: true },
 )
 

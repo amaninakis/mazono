@@ -5,7 +5,7 @@ import { useTranslation } from 'i18next-vue'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { seasonLabel, seasonOf, todayISO } from '../core/dates'
-import { formatMoney, formatNumber } from '../core/format'
+import { currencySymbol, formatMoney, formatNumber } from '../core/format'
 import {
   categoryForParty,
   countsForTax,
@@ -17,7 +17,7 @@ import {
   taxChoiceFor,
 } from '../core/money'
 import { stockLevels, trackedVintages } from '../core/oil'
-import { formatLocale } from '../i18n'
+import { currencyPref, formatLocale } from '../i18n'
 import AppModal from '../ui/AppModal.vue'
 import DateField from '../ui/DateField.vue'
 import { useDraft } from '../ui/draft'
@@ -482,8 +482,14 @@ async function remove() {
           </option>
           <option value="__new">{{ $t('tx.newCategory') }}</option>
         </select>
-        <label class="label" for="tx-amount">{{ $t('tx.amount') }}</label>
-        <NumberStepper id="tx-amount" v-model="amount" :label="$t('tx.amount')" />
+        <label class="label" for="tx-amount">{{
+          $t('tx.amount', { currency: currencySymbol(formatLocale, currencyPref) })
+        }}</label>
+        <NumberStepper
+          id="tx-amount"
+          v-model="amount"
+          :label="$t('tx.amount', { currency: currencySymbol(formatLocale, currencyPref) })"
+        />
       </template>
 
       <template v-if="kind === 'expense'">
@@ -523,11 +529,15 @@ async function remove() {
         <p v-if="!chosen?.untracked" class="hint">
           {{ $t('tx.available', { kg: fmt(available, 3) }) }}
         </p>
-        <label class="label" for="tx-price">{{ $t('tx.pricePerKg') }}</label>
+        <label class="label" for="tx-price">{{
+          $t('tx.pricePerKg', { currency: currencySymbol(formatLocale, currencyPref) })
+        }}</label>
         <NumberStepper
           id="tx-price"
           v-model="price"
-          :label="$t('tx.pricePerKg')"
+          :label="
+            $t('tx.pricePerKg', { currency: currencySymbol(formatLocale, currencyPref) })
+          "
           :step="0.1"
         />
         <label class="label" for="tx-acidity">{{ $t('tx.acidity') }}</label>
@@ -565,7 +575,7 @@ async function remove() {
               :class="[{ selected: feeKind === 'euro' }]"
               @click="setFeeKind('euro')"
             >
-              €
+              {{ currencySymbol(formatLocale, currencyPref) }}
             </button>
           </div>
         </div>
@@ -573,16 +583,16 @@ async function remove() {
           <tbody>
             <tr>
               <th>{{ $t('tx.total') }}</th>
-              <td>{{ formatMoney(amounts.gross, formatLocale) }}</td>
+              <td>{{ formatMoney(amounts.gross, formatLocale, currencyPref) }}</td>
             </tr>
             <template v-if="amounts.fee">
               <tr class="sub">
                 <th>{{ $t('tx.feeShort') }}</th>
-                <td>− {{ formatMoney(amounts.fee, formatLocale) }}</td>
+                <td>− {{ formatMoney(amounts.fee, formatLocale, currencyPref) }}</td>
               </tr>
               <tr class="strong">
                 <th>{{ $t('tx.received') }}</th>
-                <td>{{ formatMoney(amounts.received, formatLocale) }}</td>
+                <td>{{ formatMoney(amounts.received, formatLocale, currencyPref) }}</td>
               </tr>
             </template>
           </tbody>

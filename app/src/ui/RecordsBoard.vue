@@ -21,7 +21,7 @@ import {
 } from '../core/reportViews'
 import { unitLabel } from '../core/units'
 import { oliveEstimate } from '../core/yearReport'
-import { formatLocale } from '../i18n'
+import { currencyPref, formatLocale } from '../i18n'
 import { canDo, useFarm } from './farm'
 import AnswerTile from './report/AnswerTile.vue'
 import DetailsFold from './report/DetailsFold.vue'
@@ -159,7 +159,11 @@ const cards = computed<Card[]>(() => {
         key: 'bestPrice',
         icon: '💶',
         value: translate('reports.perKg', {
-          price: formatMoney(best.bestPrice.pricePerKg, formatLocale.value),
+          price: formatMoney(
+            best.bestPrice.pricePerKg,
+            formatLocale.value,
+            currencyPref.value,
+          ),
         }),
         detail: `${best.bestPrice.party} · ${day(best.bestPrice.date)}`,
       },
@@ -266,7 +270,10 @@ const totalLines = computed(() =>
     { key: 'productions', value: fmt(totals.value.productions) },
     { key: 'harvestDays', value: fmt(totals.value.harvestDays) },
     { key: 'trees', value: fmt(totals.value.treesHarvested) },
-    { key: 'sales', value: formatMoney(totals.value.salesAmount, formatLocale.value) },
+    {
+      key: 'sales',
+      value: formatMoney(totals.value.salesAmount, formatLocale.value, currencyPref.value),
+    },
   ].filter((line) => line.key !== 'sales' || canDo(farm.value, 'money')),
 )
 

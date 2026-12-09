@@ -277,7 +277,7 @@ npm run build    # production build in app/dist
 app/                 the web app (Vue 3 + TypeScript + Vite)
   src/core/          business logic, no UI (seasons, field progress, defaults) + tests
   src/db/            local database (Dexie / IndexedDB), multi-farm from the start
-  src/i18n/locales/  translation files (en.json, el.json)
+  src/i18n/locales/  translation files (en, el, es, it, pt, tr, fr)
   src/screens/       Home, task form, Journal, Oil, Money, Reports, Settings (Vue single-file components)
   src/ui/            shared components (Stepper, Toggle, Modal, Toast, page swiping, sheets) and farm state
   src/sync/          sign-in and sync with the server (api, sync engine, account state)
@@ -289,9 +289,17 @@ deploy/Caddyfile     optional HTTPS front for a public server (docker compose --
 
 1. Copy `app/src/i18n/locales/en.json` to `app/src/i18n/locales/<code>.json` (e.g. `de.json`).
 2. Translate the values (keep the keys and the `{{placeholders}}`).
-3. Register the language in `app/src/i18n/index.ts`.
+3. Register the language in `app/src/i18n/index.ts`, `LANGUAGE_CODES` and `FORMATS` in
+   `app/src/core/locale.ts`, the `Language` type and the locales test.
+4. Use the words olive growers in that country use (the mill, the pressing, the yield, the
+   mill's share), not a word-for-word translation.
 
-A test checks that every language has the same keys as English.
+A test checks that every language has the same keys and `{{placeholders}}` as English.
+
+**Needs review by a native speaker who grows olives:** Español, Italiano, Português, Türkçe
+and Français were written in December 2026 from official glossaries (International Olive
+Council) and local farming sources, but no grower has checked them yet. Corrections are
+very welcome.
 
 ## Roadmap
 

@@ -40,7 +40,7 @@ constants, no nested ternaries, explicit `public`/`private` in classes, multi-wo
 - In VS Code, install the recommended extensions; the workspace settings fix files on save.
 
 - Put business logic in `app/src/core/` with unit tests.
-- Add every new user-facing text to both `en.json` and `el.json` (a test checks they match).
+- Add every new user-facing text to every file in `app/src/i18n/locales/` (a test checks they match). If you cannot write a language, add the English text there and say so in the pull request.
   If you don't speak Greek, add the English text to `el.json` too and mention it in the pull request.
 - Make sure the app still works offline and on a phone-sized screen.
 - Remember that many users are not technical: use plain words and give every choice a sensible default.

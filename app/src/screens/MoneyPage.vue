@@ -16,7 +16,7 @@ import {
   taxEstimate,
 } from '../core/money'
 import { isUntrackedSale, stockLevels, trackedVintages } from '../core/oil'
-import { formatLocale } from '../i18n'
+import { currencyPref, formatLocale } from '../i18n'
 import { canDo, categoryName, locationName, useFarm } from '../ui/farm'
 import OilDrop from '../ui/OilDrop.vue'
 import { moneyPeriod } from '../ui/periods'
@@ -28,7 +28,7 @@ const router = useRouter()
 const startMonth = computed(() => farm.value.settings.seasonStartMonth)
 
 function eur(value: number) {
-  return formatMoney(value, formatLocale.value)
+  return formatMoney(value, formatLocale.value, currencyPref.value)
 }
 
 function kgFmt(value: number) {

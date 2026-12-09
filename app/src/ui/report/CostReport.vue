@@ -4,7 +4,7 @@ import { computed, ref } from 'vue'
 import { formatMoney, formatNumber } from '../../core/format'
 import { yearEconomics } from '../../core/reports'
 import { priceLine } from '../../core/reportViews'
-import { formatLocale } from '../../i18n'
+import { currencyPref, formatLocale } from '../../i18n'
 import AppIcon from '../AppIcon.vue'
 import { downloadCsv } from '../csv'
 import { useFarm } from '../farm'
@@ -26,7 +26,7 @@ const farm = useFarm()
 const startMonth = computed(() => farm.value.settings.seasonStartMonth)
 
 function eur(value: number) {
-  return formatMoney(value, formatLocale.value)
+  return formatMoney(value, formatLocale.value, currencyPref.value)
 }
 
 function kg(value: number) {

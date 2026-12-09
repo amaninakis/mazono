@@ -24,7 +24,7 @@ export interface Farm {
 }
 
 export type YieldFormat = 'ratio' | 'percent'
-export type Language = 'en' | 'el'
+export type Language = 'en' | 'el' | 'es' | 'it' | 'pt' | 'tr' | 'fr'
 /** Date and number style: Greek (15/11/2026, 1.234,5), British, American, or detected. */
 export type DateFormat = 'auto' | 'GR' | 'GB' | 'US'
 
@@ -35,6 +35,8 @@ export interface FarmSettings {
   language: Language
   yieldFormat: YieldFormat
   dateFormat?: DateFormat
+  /** ISO code of the grove's money, e.g. 'EUR' or 'TRY'. Euros when not set. */
+  currency?: string
   /** Optional tax estimate, % of a positive net result. */
   taxPercent?: number
   seasonStartMonth: number // 1-12, default 3 (March)

@@ -4,6 +4,7 @@ import type { IconName } from '../ui/icons'
 import { useTranslation } from 'i18next-vue'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { currencyOptions } from '../core/currency'
 import { todayISO } from '../core/dates'
 import { TASK_COLORS, TASK_ICONS } from '../core/defaults'
 import { earlierYearsWithWork, moveOnePlace } from '../core/fieldOrder'
@@ -57,23 +58,46 @@ const months = computed(() =>
   })),
 )
 
-/** Example "15/11/2026 · 1.234,5" for each date and number style. */
-const formatOptions = computed(() =>
-  (['auto', 'GR', 'GB', 'US'] as DateFormat[]).map((dateFormat) => {
-    const loc =
-      dateFormat === 'auto'
-        ? formatLocaleFor(
-            locale.value as Language,
-            'auto',
-            navigator.languages ?? [navigator.language],
-            new Intl.DateTimeFormat().resolvedOptions().timeZone,
-          )
-        : formatLocaleFor(locale.value as Language, dateFormat, [])
-    const example = `${new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'numeric', year: 'numeric' }).format(new Date(2026, 10, 15))} · ${new Intl.NumberFormat(loc).format(1234.5)}`
+const currencies = computed(() => currencyOptions(locale.value, settings.value.currency))
 
-    return { dateFormat, example }
-  }),
+/**
+ * Example "15/11/2026 · 1.234,5" for each date and number style; styles that look the same
+ * in this language as one before them are left out.
+ */
+const formatOptions = computed(() =>
+  uniqueFormats(
+    (['auto', 'GR', 'GB', 'US'] as DateFormat[]).map((dateFormat) => {
+      const loc =
+        dateFormat === 'auto'
+          ? formatLocaleFor(
+              locale.value as Language,
+              'auto',
+              navigator.languages ?? [navigator.language],
+              new Intl.DateTimeFormat().resolvedOptions().timeZone,
+            )
+          : formatLocaleFor(locale.value as Language, dateFormat, [])
+      const example = `${new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'numeric', year: 'numeric' }).format(new Date(2026, 10, 15))} · ${new Intl.NumberFormat(loc).format(1234.5)}`
+
+      return { dateFormat, example }
+    }),
+  ),
 )
+
+function uniqueFormats<T extends { dateFormat: DateFormat; example: string }>(options: T[]) {
+  const seen = new Set<string>()
+
+  return options.filter((option) => {
+    if (option.dateFormat === 'auto') {
+      return true
+    }
+    if (seen.has(option.example)) {
+      return false
+    }
+    seen.add(option.example)
+
+    return true
+  })
+}
 
 function visible<T extends { archived: boolean }>(rows: T[]) {
   return rows.filter((row) => showArchived.value || !row.archived)
@@ -589,6 +613,18 @@ watch(
             {{ $t(`settings.format_${o.dateFormat}`) }} ({{ o.example }})
           </option>
         </select>
+        <label class="label" for="s-currency">{{ $t('settings.currency') }}</label>
+        <select
+          id="s-currency"
+          class="input select"
+          :value="settings.currency ?? 'EUR'"
+          @change="(e) => repo.updateSettings({ currency: val(e) })"
+        >
+          <option v-for="c in currencies" :key="c.code" :value="c.code">
+            {{ c.label }}
+          </option>
+        </select>
+        <p class="muted small">{{ $t('settings.currencyHelp') }}</p>
         <label class="label" for="s-season">{{ $t('settings.seasonStart') }}</label>
         <select
           id="s-season"

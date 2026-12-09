@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { detectDateFormat, formatLocaleFor, pickLanguage } from './locale'
+import { browserLanguage, detectDateFormat, formatLocaleFor, pickLanguage } from './locale'
 
 function fmt(loc: string) {
   return `${new Intl.DateTimeFormat(loc).format(new Date(2026, 10, 15))} ${new Intl.NumberFormat(loc).format(1234.5)}`
@@ -42,6 +42,28 @@ describe('pickLanguage', () => {
   })
 
   it('ignores anything that is not a language', () => {
-    expect(pickLanguage('fr', undefined, 'el')).toBe('el')
+    expect(pickLanguage('de', undefined, 'el')).toBe('el')
+  })
+})
+
+describe('other languages', () => {
+  it("use their own style, or the browser's country", () => {
+    expect(fmt(formatLocaleFor('es', 'auto', ['es-ES'], 'Europe/Madrid'))).toBe(
+      '15/11/2026 1234,5',
+    )
+
+    expect(formatLocaleFor('fr', 'auto', ['fr-TN'], 'Africa/Tunis')).toBe('fr-TN')
+    expect(formatLocaleFor('pt', 'auto', ['en-US'], undefined)).toBe('pt-PT')
+    expect(fmt(formatLocaleFor('tr', 'auto', [], undefined))).toBe('15.11.2026 1.234,5')
+  })
+
+  it('a point for decimals where the language has one', () => {
+    expect(fmt(formatLocaleFor('es', 'GB', ['es-ES'], undefined))).toBe('15/11/2026 1,234.5')
+  })
+
+  it('pick the first browser language the app has', () => {
+    expect(browserLanguage(['de-DE', 'it-IT', 'en'])).toBe('it')
+    expect(browserLanguage(['pt-BR'])).toBe('pt')
+    expect(browserLanguage(['ja'])).toBe('en')
   })
 })

@@ -1,13 +1,40 @@
 import type { DateFormat, Language } from './types'
 
-/** Locales that give each date and number style, per app language. */
+/**
+ * Locales that give each date and number style, per app language. Languages without a
+ * locale for a style use their own (Greek is always "15/11/2026 · 1.234,5").
+ */
 const FORMATS: Record<Exclude<DateFormat, 'auto'>, Record<Language, string>> = {
-  // 15/11/2026 · 1.234,5
-  GR: { en: 'en-DE', el: 'el-GR' },
-  // 15/11/2026 · 1,234.5
-  GB: { en: 'en-GB', el: 'el-GR' },
+  // 15/11/2026 · 1.234,5 (comma for decimals)
+  GR: {
+    en: 'en-DE',
+    el: 'el-GR',
+    es: 'es-ES',
+    it: 'it-IT',
+    pt: 'pt-PT',
+    tr: 'tr-TR',
+    fr: 'fr-FR',
+  },
+  // 15/11/2026 · 1,234.5 (point for decimals)
+  GB: {
+    en: 'en-GB',
+    el: 'el-GR',
+    es: 'es-MX',
+    it: 'it-CH',
+    pt: 'pt-PT',
+    tr: 'tr-TR',
+    fr: 'fr-FR',
+  },
   // 11/15/2026 · 1,234.5
-  US: { en: 'en-US', el: 'el-GR' },
+  US: {
+    en: 'en-US',
+    el: 'el-GR',
+    es: 'es-US',
+    it: 'it-CH',
+    pt: 'pt-PT',
+    tr: 'tr-TR',
+    fr: 'fr-FR',
+  },
 }
 
 const GREEK_TIME_ZONES = ['Europe/Athens', 'Asia/Nicosia', 'Asia/Famagusta']
@@ -22,7 +49,7 @@ export function detectDateFormat(
   browserLanguages: readonly string[],
   timeZone?: string,
 ): Exclude<DateFormat, 'auto'> {
-  if (lang === 'el') {
+  if (lang !== 'en') {
     return 'GR'
   }
   const tags = browserLanguages.map((language) => language.toLowerCase())
@@ -47,13 +74,125 @@ export function formatLocaleFor(
   browserLanguages: readonly string[],
   timeZone?: string,
 ): string {
+  if (!pref || pref === 'auto') {
+    const regional = regionalLocale(lang, browserLanguages)
+    if (regional) {
+      return regional
+    }
+  }
   const format: Exclude<DateFormat, 'auto'> =
     !pref || pref === 'auto' ? detectDateFormat(lang, browserLanguages, timeZone) : pref
 
   return FORMATS[format][lang]
 }
 
-const LANGUAGE_CODES: readonly Language[] = ['en', 'el']
+/**
+ * The browser's own locale for the app language, when it names a country: Spanish in
+ * Argentina formats as es-AR, French in Tunisia as fr-TN. English and Greek keep the
+ * detection above.
+ */
+function regionalLocale(lang: Language, browserLanguages: readonly string[]): string | null {
+  if (lang === 'en' || lang === 'el') {
+    return null
+  }
+  const tag = browserLanguages.find((language) =>
+    language.toLowerCase().startsWith(`${lang}-`),
+  )
+  if (!tag) {
+    return null
+  }
+
+  try {
+    return Intl.NumberFormat.supportedLocalesOf([tag])[0] ?? null
+  } catch {
+    return null
+  }
+}
+
+export const LANGUAGE_CODES: readonly Language[] = ['en', 'el', 'es', 'it', 'pt', 'tr', 'fr']
+
+/** The first of the browser's languages that the app has, else English. */
+export function browserLanguage(browserLanguages: readonly string[]): Language {
+  for (const tag of browserLanguages) {
+    const code = tag.toLowerCase().split('-')[0]
+    if (isLanguage(code)) {
+      return code
+    }
+  }
+
+  return 'en'
+}
+
+/** Currencies offered for money, most used by olive growers first. */
+export const CURRENCIES = [
+  'EUR',
+  'TRY',
+  'TND',
+  'MAD',
+  'DZD',
+  'EGP',
+  'USD',
+  'GBP',
+  'AUD',
+  'ARS',
+  'CLP',
+  'BRL',
+  'ZAR',
+] as const
+
+const CURRENCY_BY_REGION: Record<string, string> = {
+  tr: 'TRY',
+  tn: 'TND',
+  ma: 'MAD',
+  dz: 'DZD',
+  eg: 'EGP',
+  us: 'USD',
+  gb: 'GBP',
+  au: 'AUD',
+  ar: 'ARS',
+  cl: 'CLP',
+  br: 'BRL',
+  za: 'ZAR',
+}
+
+const CURRENCY_BY_TIME_ZONE: Record<string, string> = {
+  'Europe/Istanbul': 'TRY',
+  'Africa/Tunis': 'TND',
+  'Africa/Casablanca': 'MAD',
+  'Africa/Algiers': 'DZD',
+  'Africa/Cairo': 'EGP',
+  'Europe/London': 'GBP',
+  'America/Argentina/Buenos_Aires': 'ARS',
+  'America/Santiago': 'CLP',
+  'America/Sao_Paulo': 'BRL',
+  'Africa/Johannesburg': 'ZAR',
+}
+
+/**
+ * A first guess at the grove's currency, offered in setup: from the time zone, else the
+ * browser's country, else Turkish lira for Turkish, else euros.
+ */
+export function guessCurrency(
+  lang: Language,
+  browserLanguages: readonly string[],
+  timeZone?: string,
+): string {
+  if (timeZone && CURRENCY_BY_TIME_ZONE[timeZone]) {
+    return CURRENCY_BY_TIME_ZONE[timeZone]
+  }
+  if (timeZone?.startsWith('Australia/')) {
+    return 'AUD'
+  }
+  if (timeZone?.startsWith('Europe/')) {
+    return 'EUR'
+  }
+  const region = browserLanguages[0]?.toLowerCase().split('-')[1]
+  if (region && CURRENCY_BY_REGION[region]) {
+    return CURRENCY_BY_REGION[region]
+  }
+
+  return lang === 'tr' ? 'TRY' : 'EUR'
+}
 
 function isLanguage(value: unknown): value is Language {
   return typeof value === 'string' && (LANGUAGE_CODES as readonly string[]).includes(value)

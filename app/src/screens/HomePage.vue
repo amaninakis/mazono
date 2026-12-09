@@ -32,7 +32,7 @@ import {
 } from '../core/home'
 import { stockLevels } from '../core/oil'
 import { oilEstimate, oliveEstimate, yearSummary } from '../core/yearReport'
-import { formatLocale } from '../i18n'
+import { currencyPref, formatLocale } from '../i18n'
 import { account } from '../sync/account'
 import AppIcon from '../ui/AppIcon.vue'
 import { entryDetails } from '../ui/entryDetails'
@@ -356,10 +356,10 @@ const soldNote = computed(() => {
     return ''
   }
   const loc = formatLocale.value
-  const money = formatMoney(sold.value.amount, loc)
+  const money = formatMoney(sold.value.amount, loc, currencyPref.value)
 
   return sold.value.pricePerKg
-    ? `${money} · ${translate('reports.perKg', { price: formatMoney(sold.value.pricePerKg, loc) })}`
+    ? `${money} · ${translate('reports.perKg', { price: formatMoney(sold.value.pricePerKg, loc, currencyPref.value) })}`
     : money
 })
 
