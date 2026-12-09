@@ -18,7 +18,8 @@ import {
   stockLevels,
 } from '../core/oil'
 import { unitLabel } from '../core/units'
-import { formatLocale } from '../i18n'
+import { roundKg } from '../core/weight'
+import { formatLocale, saveKg, showKg, weightPref } from '../i18n'
 import AppModal from '../ui/AppModal.vue'
 import DateField from '../ui/DateField.vue'
 import { useDraft } from '../ui/draft'
@@ -87,8 +88,23 @@ const lastMill = [...farm.value.extractions]
 const date = ref(editing?.date ?? today)
 const millId = ref(editing?.millId ?? lastMill ?? mills.value[0]?.id ?? '')
 const receiptNo = ref(editing?.receiptNo ?? '')
-const oliveKg = ref<number | null>(editing?.oliveKg ?? null)
-const oilKg = ref<number | null>(editing?.oilKg ?? null)
+/** A saved weight as shown in a box: kilos as saved, or pounds to two decimals. */
+function shownOrNull(kg: number | undefined) {
+  if (kg == null) {
+    return null
+  }
+
+  return weightPref.value === 'kg' ? kg : Math.round(showKg(kg) * 100) / 100
+}
+
+/** A weight from a box, in kilos: the saved one when the box still shows it unchanged. */
+function backToKg(value: number, savedKg: number | undefined) {
+  return savedKg != null && value === shownOrNull(savedKg) ? savedKg : roundKg(saveKg(value))
+}
+
+// Every weight on this page is typed and shown in kilos or pounds, and saved in kilos.
+const oliveKg = ref<number | null>(shownOrNull(editing?.oliveKg))
+const oilKg = ref<number | null>(shownOrNull(editing?.oilKg))
 const acidity = ref<number | null>(editing?.acidity ?? null)
 const notes = ref(editing?.notes ?? '')
 const error = ref('')
@@ -101,7 +117,7 @@ const newChargeName = ref('')
 const charges = reactive<Record<string, number | null>>({})
 const manualCharge = new Set<string>()
 for (const charge of editing?.charges ?? []) {
-  charges[charge.chargeTypeId] = charge.kg
+  charges[charge.chargeTypeId] = shownOrNull(charge.kg)
   manualCharge.add(charge.chargeTypeId)
 }
 /** Charges not typed by hand follow the oil, from each charge's usual %. */
@@ -131,7 +147,7 @@ const net = computed(() => Math.max((oilKg.value ?? 0) - totalCharges.value, 0))
 const stored = reactive<Record<string, number | null>>({})
 for (const kept of editing?.storage ?? []) {
   if (kept.locationId !== mainLocation.value?.id) {
-    stored[kept.locationId] = kept.kg
+    stored[kept.locationId] = shownOrNull(kept.kg)
   }
 }
 const storedElsewhere = computed(() =>
@@ -486,15 +502,23 @@ async function saveExtraction(confirmed = false) {
       locationId: location.id,
       kg: stored[location.id] ?? 0,
     })),
-  ].filter((share) => share.kg > 0)
+  ]
+    .filter((share) => share.kg > 0)
+    .map((share) => ({
+      ...share,
+      kg: backToKg(
+        share.kg,
+        editing?.storage.find((kept) => kept.locationId === share.locationId)?.kg,
+      ),
+    }))
   if (!confirmed) {
     const draft: Extraction = {
       id: editing?.id ?? 'draft',
       farmId: farm.value.repo.farmId,
       updatedAt: 0,
       date: date.value,
-      oliveKg: oliveKg.value,
-      oilKg: oilKg.value,
+      oliveKg: backToKg(oliveKg.value, editing?.oliveKg),
+      oilKg: backToKg(oilKg.value, editing?.oilKg),
       charges: [],
       storage,
       allocations: [],
@@ -511,12 +535,18 @@ async function saveExtraction(confirmed = false) {
     date: date.value,
     millId: millId.value || undefined,
     receiptNo: receiptNo.value.trim() || undefined,
-    oliveKg: oliveKg.value,
-    oilKg: oilKg.value,
+    oliveKg: backToKg(oliveKg.value, editing?.oliveKg),
+    oilKg: backToKg(oilKg.value, editing?.oilKg),
     acidity: acidity.value ?? undefined,
     charges: Object.entries(charges)
       .filter(([, kg]) => (kg ?? 0) > 0)
-      .map(([chargeTypeId, kg]) => ({ chargeTypeId, kg: kg! })),
+      .map(([chargeTypeId, kg]) => ({
+        chargeTypeId,
+        kg: backToKg(
+          kg!,
+          editing?.charges.find((charge) => charge.chargeTypeId === chargeTypeId)?.kg,
+        ),
+      })),
     storage,
     allocations: allocations.value,
     notes: notes.value.trim() || undefined,
@@ -531,7 +561,9 @@ async function saveExtraction(confirmed = false) {
   }
   const trees = batchTrees(saved, farm.value.entries)
   if (trees > 0) {
-    lines.push(translate('extraction.summaryTree', { kg: fmt(saved.oilKg / trees, 2) }))
+    lines.push(
+      translate('extraction.summaryTree', { kg: fmt(showKg(saved.oilKg) / trees, 2) }),
+    )
   }
   oilPeriod.season = seasonOf(date.value, farm.value.settings.seasonStartMonth)
   showToast({

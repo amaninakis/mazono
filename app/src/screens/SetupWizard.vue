@@ -1,13 +1,14 @@
 <script setup lang="ts">
-import type { Language } from '../core/types'
+import type { Language, WeightUnit } from '../core/types'
 import { useTranslation } from 'i18next-vue'
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { currencyOptions } from '../core/currency'
 import { UNIT_PRESETS } from '../core/defaults'
 import { guessCurrency } from '../core/locale'
 import { parseDecimal } from '../core/progress'
+import { guessWeightUnit, roundKg, savedWeight } from '../core/weight'
 import { createFarm, importFarm } from '../db/repo'
-import { chooseLanguage, LANGUAGES } from '../i18n'
+import { chooseLanguage, LANGUAGES, weightPref } from '../i18n'
 import AppLogo from '../ui/AppLogo.vue'
 
 interface UnitDraft {
@@ -33,6 +34,14 @@ const currency = ref(
   ),
 )
 const currencies = computed(() => currencyOptions(lang.value, currency.value))
+const weightUnit = ref<WeightUnit>(
+  guessWeightUnit(
+    typeof navigator !== 'undefined' ? (navigator.languages ?? [navigator.language]) : [],
+    new Intl.DateTimeFormat().resolvedOptions().timeZone,
+  ),
+)
+// Texts in setup ("≈ kg") follow the choice straight away.
+watch(weightUnit, (unit) => (weightPref.value = unit), { immediate: true })
 const units = ref<UnitDraft[]>(
   UNIT_PRESETS.map((preset, i) => ({
     key: preset.key,
@@ -48,6 +57,12 @@ const error = ref('')
 const busy = ref(false)
 /** Offline mode and installing need https (or localhost). */
 const insecure = typeof window !== 'undefined' && !window.isSecureContext
+
+/** A weight typed in the unit chosen, in kilos. */
+function typedKg(text: string) {
+  const value = parseDecimal(text)
+  return value == null ? undefined : roundKg(savedWeight(value, weightUnit.value))
+}
 
 function unitLabel(draft: UnitDraft) {
   return draft.name || translate(`unitPreset.${draft.key}`)
@@ -111,7 +126,7 @@ async function saveSetup() {
     await repo.addUnit({
       name: unitLabel(draft),
       pluralName: draft.name ? undefined : translate(`unitPresetPlural.${draft.key}`),
-      approxKg: parseDecimal(draft.approxKg) ?? undefined,
+      approxKg: typedKg(draft.approxKg),
       isDefault: draft.key === def,
       archived: false,
     })
@@ -128,7 +143,11 @@ async function saveSetup() {
       order: order++,
     })
   }
-  await repo.updateSettings({ currency: currency.value, setupDone: true })
+  await repo.updateSettings({
+    currency: currency.value,
+    weightUnit: weightUnit.value,
+    setupDone: true,
+  })
 }
 
 async function restore(event: Event) {
@@ -173,6 +192,19 @@ async function restore(event: Event) {
       <select id="setup-currency" v-model="currency" class="input select">
         <option v-for="c in currencies" :key="c.code" :value="c.code">{{ c.label }}</option>
       </select>
+      <span class="label">{{ $t('setup.weightUnit') }}</span>
+      <div class="chips">
+        <button
+          v-for="unit in ['kg', 'lb'] as const"
+          :key="unit"
+          type="button"
+          class="chip"
+          :class="[{ selected: weightUnit === unit }]"
+          @click="weightUnit = unit"
+        >
+          {{ $t(unit === 'kg' ? 'setup.weightKg' : 'setup.weightLb') }}
+        </button>
+      </div>
       <label class="label" for="farm-name">{{ $t('setup.farmName') }}</label>
       <input
         id="farm-name"

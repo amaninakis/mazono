@@ -16,7 +16,7 @@ import {
   taxEstimate,
 } from '../core/money'
 import { isUntrackedSale, stockLevels, trackedVintages } from '../core/oil'
-import { currencyPref, formatLocale } from '../i18n'
+import { currencyPref, formatLocale, showKg, showPerKg } from '../i18n'
 import { canDo, categoryName, locationName, useFarm } from '../ui/farm'
 import OilDrop from '../ui/OilDrop.vue'
 import { moneyPeriod } from '../ui/periods'
@@ -31,8 +31,14 @@ function eur(value: number) {
   return formatMoney(value, formatLocale.value, currencyPref.value)
 }
 
+/** Kilos (saved) in the unit shown, kilos or pounds. */
 function kgFmt(value: number) {
-  return formatNumber(value, formatLocale.value, 1)
+  return formatNumber(showKg(value), formatLocale.value, 1)
+}
+
+/** A price per kilo, per unit shown. */
+function perKgMoney(value: number) {
+  return eur(showPerKg(value))
 }
 
 function day(isoDate: string) {
@@ -201,7 +207,7 @@ const tracked = computed(() =>
 )
 function detail(x: Transaction) {
   if (x.kind === 'sale') {
-    let base = `${kgFmt(x.kg ?? 0)} ${translate('common.kg')} × ${eur(x.pricePerKg ?? 0)}`
+    let base = `${kgFmt(x.kg ?? 0)} ${translate('common.kg')} × ${perKgMoney(x.pricePerKg ?? 0)}`
     if (x.fee) {
       base += ` · ${translate('money.feeLine', { fee: eur(x.fee) })}`
     }
@@ -303,7 +309,10 @@ const canEditSettings = computed(() => canDo(farm.value, 'settings', 'change'))
             </span>
             <span class="muted"
               >{{
-                $t('money.stockPlaceLine', { kg: kgFmt(row.kg), price: eur(row.pricePerKg) })
+                $t('money.stockPlaceLine', {
+                  kg: kgFmt(row.kg),
+                  price: perKgMoney(row.pricePerKg),
+                })
               }}
               · {{ priceNote(row) }}</span
             >
@@ -364,7 +373,7 @@ const canEditSettings = computed(() => canDo(farm.value, 'settings', 'change'))
           </div>
           <small v-if="bar.key === 'sales' && totals.salesKg" class="muted">
             {{ $t('money.soldKg', { kg: kgFmt(totals.salesKg) }) }} ·
-            {{ $t('money.averagePrice', { price: eur(totals.averagePrice ?? 0) }) }}
+            {{ $t('money.averagePrice', { price: perKgMoney(totals.averagePrice ?? 0) }) }}
             <template v-if="totals.salesFees">
               · {{ $t('money.feeLine', { fee: eur(totals.salesFees) }) }}</template
             >

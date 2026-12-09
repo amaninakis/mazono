@@ -23,7 +23,7 @@ import {
   valueOnDay,
   yearSummary,
 } from '../core/yearReport'
-import { formatLocale } from '../i18n'
+import { formatLocale, showKg } from '../i18n'
 import CumulativeChart from './CumulativeChart.vue'
 import { taskName, useFarm } from './farm'
 import { seasonMonthTicks } from './monthTicks'
@@ -70,8 +70,9 @@ function fmt(value: number, decimals = 0) {
   return formatNumber(value, formatLocale.value, decimals)
 }
 
+/** Kilos (saved) in the unit shown, with the unit. */
 function kg(value: number) {
-  return `${fmt(value)} ${translate('common.kg')}`
+  return `${fmt(showKg(value))} ${translate('common.kg')}`
 }
 
 function unitById(id: string) {
@@ -169,7 +170,7 @@ const oilRateText = computed(() => {
 /** "44,2 kg per sack". */
 function perUnit(unitId: string, kgPerUnit: number) {
   return translate('reports.year.perUnit', {
-    kg: `${fmt(kgPerUnit, 1)} ${translate('common.kg')}`,
+    kg: `${fmt(showKg(kgPerUnit), 1)} ${translate('common.kg')}`,
     unit: unitName(unitId, 1),
   })
 }
@@ -318,7 +319,7 @@ function valueText(value: number) {
 }
 
 function axisText(value: number) {
-  return fmt(value)
+  return fmt(metricChoice.value.metric.kind === 'oil' ? showKg(value) : value)
 }
 
 function shortDate(isoDate: string) {

@@ -7,7 +7,7 @@ import { formatNumber, formatYield } from '../../core/format'
 import { seasonHistory } from '../../core/reports'
 import { percentChange, seasonStats, unitsBySeason } from '../../core/reportViews'
 import { inSentence, unitLabel, unitPlural } from '../../core/units'
-import { formatLocale } from '../../i18n'
+import { formatLocale, showKg } from '../../i18n'
 import AppIcon from '../AppIcon.vue'
 import { downloadCsv } from '../csv'
 import { useFarm } from '../farm'
@@ -68,7 +68,16 @@ function yieldText(olives: number, oil: number) {
   return formatYield(olives, oil, farm.value.settings.yieldFormat, formatLocale.value)
 }
 
-const history = computed(() => seasonHistory(farm.value.extractions, startMonth.value))
+/** Every year's totals, in kilos or pounds as shown (yields are the same either way). */
+const history = computed(() =>
+  seasonHistory(farm.value.extractions, startMonth.value).map((row) => ({
+    ...row,
+    oliveKg: showKg(row.oliveKg),
+    oilKg: showKg(row.oilKg),
+    netKg: showKg(row.netKg),
+    chargesKg: showKg(row.chargesKg),
+  })),
+)
 const newestFirst = computed(() => [...history.value].reverse())
 
 /**

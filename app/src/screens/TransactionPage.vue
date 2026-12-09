@@ -17,7 +17,16 @@ import {
   taxChoiceFor,
 } from '../core/money'
 import { stockLevels, trackedVintages } from '../core/oil'
-import { currencyPref, formatLocale } from '../i18n'
+import { roundKg } from '../core/weight'
+import {
+  currencyPref,
+  formatLocale,
+  saveKg,
+  savePerKg,
+  showKg,
+  showPerKg,
+  weightPref,
+} from '../i18n'
 import AppModal from '../ui/AppModal.vue'
 import DateField from '../ui/DateField.vue'
 import { useDraft } from '../ui/draft'
@@ -264,13 +273,36 @@ const chosen = computed(() => {
     untracked,
   }
 })
+/** A converted number for a box: as saved in kilos, or to two decimals in pounds. */
+function roundShown(value: number) {
+  return weightPref.value === 'kg' ? value : Math.round(value * 100) / 100
+}
+
+/**
+ * The saved value when the box still shows it unchanged, else the typed one converted back.
+ */
+function keptOr(
+  value: number,
+  saved: number | undefined,
+  show: (saved: number) => number,
+  back: (value: number) => number,
+) {
+  return saved != null && value === roundShown(show(saved)) ? saved : back(value)
+}
+
+/** Olive oil here, in the unit shown (kilos or pounds), like the amount typed. */
 const available = computed(() =>
-  chosen.value && !chosen.value.untracked
-    ? (stock.value[chosen.value.vintage]?.[chosen.value.locationId] ?? 0)
-    : 0,
+  showKg(
+    chosen.value && !chosen.value.untracked
+      ? (stock.value[chosen.value.vintage]?.[chosen.value.locationId] ?? 0)
+      : 0,
+  ),
 )
-const kg = ref<number | null>(editing?.kg ?? null)
-const price = ref<number | null>(editing?.pricePerKg ?? null)
+// Typed and shown in kilos or pounds (and the price per kilo or per pound); saved in kilos.
+const kg = ref<number | null>(editing?.kg == null ? null : roundShown(showKg(editing.kg)))
+const price = ref<number | null>(
+  editing?.pricePerKg == null ? null : roundShown(showPerKg(editing.pricePerKg)),
+)
 /** Acidity of the oil sold; a new sale starts with the previous sale's value. */
 const acidity = ref<number | null>(
   editing ? (editing.acidity ?? null) : (lastSaleAcidity(farm.value.transactions) ?? null),
@@ -294,7 +326,7 @@ function setFee(value: number | null) {
 
 function sourceLabel(isoDate: { vintage: number; locationId: string; kg: number }) {
   const location = farm.value.locations.find((x) => x.id === isoDate.locationId)
-  return `${seasonLabel(isoDate.vintage)} · ${location ? locationName(translate, location) : '?'} (${fmt(isoDate.kg, 3)})`
+  return `${seasonLabel(isoDate.vintage)} · ${location ? locationName(translate, location) : '?'} (${fmt(showKg(isoDate.kg), 3)})`
 }
 
 /* ---------- unsaved work survives a call or a wrong tap ---------- */
@@ -388,7 +420,7 @@ async function saveTransaction() {
     const keepsOwnKg =
       editing?.vintage === chosen.value.vintage &&
       editing.locationId === chosen.value.locationId &&
-      kg.value <= (editing.kg ?? 0) + 0.0001
+      kg.value <= showKg(editing.kg ?? 0) + 0.0001
     if (!chosen.value.untracked && kg.value > available.value + 0.0001 && !keepsOwnKg) {
       error.value = translate('tx.tooMuch', { kg: fmt(available.value, 3) })
       return
@@ -409,8 +441,19 @@ async function saveTransaction() {
       kind === 'sale' && amounts.value.fee && feeKind.value === 'percent'
         ? feeValue.value!
         : undefined,
-    kg: kind === 'sale' ? kg.value! : undefined,
-    pricePerKg: kind === 'sale' ? price.value! : undefined,
+    kg:
+      kind === 'sale'
+        ? keptOr(kg.value!, editing?.kg, showKg, (value) => roundKg(saveKg(value)))
+        : undefined,
+    pricePerKg:
+      kind === 'sale'
+        ? keptOr(
+            price.value!,
+            editing?.pricePerKg,
+            showPerKg,
+            (value) => Math.round(savePerKg(value) * 1e4) / 1e4,
+          )
+        : undefined,
     acidity: kind === 'sale' ? (acidity.value ?? undefined) : undefined,
     vintage: kind === 'sale' ? chosen.value!.vintage : undefined,
     locationId: kind === 'sale' ? chosen.value!.locationId : undefined,
