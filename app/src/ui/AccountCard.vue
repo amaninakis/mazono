@@ -2,7 +2,7 @@
 import { useTranslation } from 'i18next-vue'
 import { computed, ref } from 'vue'
 import { localDb } from '../db/db'
-import { formatLocale } from '../i18n'
+import { dateLocale } from '../i18n'
 import { account, changePassword, signOut, syncNow } from '../sync/account'
 import { ApiError, removeFarm } from '../sync/api'
 import { groveHasData, removeLocalGrove } from '../sync/groves'
@@ -33,7 +33,7 @@ const syncLine = computed(() => {
   if (!account.lastSync) {
     return translate('account.notYet')
   }
-  const time = new Intl.DateTimeFormat(formatLocale.value, {
+  const time = new Intl.DateTimeFormat(dateLocale.value, {
     hour: '2-digit',
     minute: '2-digit',
     hourCycle: 'h23',

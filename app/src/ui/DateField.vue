@@ -4,11 +4,12 @@ import { computed, ref, useTemplateRef, watch } from 'vue'
 import {
   addDays,
   isCompleteTypedDate,
+  numericDate,
   parseISODate,
   parseTypedDate,
   todayISO,
 } from '../core/dates'
-import { formatLocale } from '../i18n'
+import { dateLocale, dateOrder } from '../i18n'
 import AppIcon from './AppIcon.vue'
 import CalendarPicker from './CalendarPicker.vue'
 import { slideIn } from './slide'
@@ -35,18 +36,14 @@ function formatDate(isoDate: string) {
     return ''
   }
 
-  return new Intl.DateTimeFormat(formatLocale.value, {
-    day: 'numeric',
-    month: 'numeric',
-    year: 'numeric',
-  }).format(parseISODate(isoDate))
+  return numericDate(parseISODate(isoDate), dateOrder.value, dateLocale.value)
 }
 
 const text = ref(formatDate(model.value))
 const error = ref('')
 const calendarOpen = ref(false)
 let typing = false
-watch([model, formatLocale], ([date], [before]) => {
+watch([model, dateOrder, dateLocale], ([date], [before]) => {
   // Keep what the user is typing (e.g. "16/2/26") instead of reformatting it under them.
   if (!typing) {
     text.value = formatDate(model.value)
@@ -62,7 +59,7 @@ const example = computed(() => formatDate(todayISO()))
 
 /** The typed date, or an error message key when it cannot be used. */
 function readTyped(): { date?: string; error?: string } {
-  const typed = parseTypedDate(text.value, formatLocale.value, todayISO())
+  const typed = parseTypedDate(text.value, dateOrder.value, todayISO())
   if (!typed) {
     return { error: translate('common.dateInvalid', { example: example.value }) }
   }
@@ -77,7 +74,7 @@ function readTyped(): { date?: string; error?: string } {
 function onInput() {
   typing = true
   error.value = ''
-  if (isCompleteTypedDate(text.value, formatLocale.value)) {
+  if (isCompleteTypedDate(text.value, dateOrder.value)) {
     const { date, error: problem } = readTyped()
     if (date && date !== model.value) {
       model.value = date

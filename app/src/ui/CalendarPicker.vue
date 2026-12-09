@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { monthGrid, todayISO } from '../core/dates'
-import { formatLocale } from '../i18n'
+import { dateLocale } from '../i18n'
 import MonthYearNav from './MonthYearNav.vue'
 import { slideIn } from './slide'
 import SwipeTrack from './SwipeTrack.vue'
@@ -26,13 +26,13 @@ function gridFor(offset: number) {
 }
 const weekdays = computed(() =>
   Array.from({ length: 7 }, (_, i) =>
-    new Intl.DateTimeFormat(formatLocale.value, { weekday: 'narrow' }).format(
+    new Intl.DateTimeFormat(dateLocale.value, { weekday: 'narrow' }).format(
       new Date(2024, 0, 1 + i),
     ),
   ),
 )
 const title = computed(() =>
-  new Intl.DateTimeFormat(formatLocale.value, { month: 'long', year: 'numeric' }).format(
+  new Intl.DateTimeFormat(dateLocale.value, { month: 'long', year: 'numeric' }).format(
     new Date(shown.value[0], shown.value[1] - 1, 1),
   ),
 )
@@ -80,7 +80,7 @@ function pick(isoDate: string) {
 }
 
 function dayLabel(isoDate: string) {
-  return new Intl.DateTimeFormat(formatLocale.value, { dateStyle: 'full' }).format(
+  return new Intl.DateTimeFormat(dateLocale.value, { dateStyle: 'full' }).format(
     new Date(`${isoDate}T12:00:00`),
   )
 }

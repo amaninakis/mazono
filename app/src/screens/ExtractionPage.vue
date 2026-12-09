@@ -19,7 +19,7 @@ import {
 } from '../core/oil'
 import { unitLabel } from '../core/units'
 import { roundKg } from '../core/weight'
-import { formatLocale, saveKg, showKg, weightPref } from '../i18n'
+import { dateLocale, formatLocale, saveKg, showKg, weightPref } from '../i18n'
 import AppModal from '../ui/AppModal.vue'
 import DateField from '../ui/DateField.vue'
 import { useDraft } from '../ui/draft'
@@ -370,7 +370,7 @@ function unitsText(qs: UnitAmount[]) {
 }
 
 function rowDate(isoDate: string) {
-  return new Intl.DateTimeFormat(formatLocale.value, {
+  return new Intl.DateTimeFormat(dateLocale.value, {
     day: 'numeric',
     month: 'short',
   }).format(parseISODate(isoDate))

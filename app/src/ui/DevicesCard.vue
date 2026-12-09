@@ -3,7 +3,7 @@ import type { SignedInDevice } from '../core/syncFormat'
 import { useTranslation } from 'i18next-vue'
 import { onMounted, ref } from 'vue'
 import { deviceName } from '../core/devices'
-import { formatLocale } from '../i18n'
+import { dateLocale } from '../i18n'
 import { ApiError, listDevices, signOutDevice } from '../sync/api'
 import { showToast } from './toast'
 
@@ -46,7 +46,7 @@ function lastUsed(device: SignedInDevice) {
   }
 
   return translate('devices.usedOn', {
-    date: new Intl.DateTimeFormat(formatLocale.value, { dateStyle: 'medium' }).format(day),
+    date: new Intl.DateTimeFormat(dateLocale.value, { dateStyle: 'medium' }).format(day),
   })
 }
 

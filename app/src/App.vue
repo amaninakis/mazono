@@ -7,14 +7,15 @@ import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import { type Area, can, PRESETS } from './core/access'
 import { todayISO } from './core/dates'
 import { landingPage } from './core/landing'
-import { pickLanguage } from './core/locale'
+import { formatChoices, pickLanguage } from './core/locale'
 import { localDb } from './db/db'
 import { FarmRepo } from './db/repo'
 import {
   chosenLanguage,
   currencyPref,
-  dateFormatPref,
+  dateOrderPref,
   deviceLanguage,
+  numberStylePref,
   setLanguage,
   weightPref,
 } from './i18n'
@@ -151,8 +152,11 @@ watch(
 )
 
 watch(
-  () => data.value?.settings.dateFormat,
-  (format) => (dateFormatPref.value = format ?? 'auto'),
+  () => formatChoices(data.value?.settings),
+  (choices) => {
+    numberStylePref.value = choices.numberStyle
+    dateOrderPref.value = choices.dateOrder
+  },
   { immediate: true },
 )
 

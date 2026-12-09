@@ -23,7 +23,7 @@ import {
   valueOnDay,
   yearSummary,
 } from '../core/yearReport'
-import { formatLocale, showKg } from '../i18n'
+import { dateLocale, formatLocale, showKg } from '../i18n'
 import CumulativeChart from './CumulativeChart.vue'
 import { taskName, useFarm } from './farm'
 import { seasonMonthTicks } from './monthTicks'
@@ -323,7 +323,7 @@ function axisText(value: number) {
 }
 
 function shortDate(isoDate: string) {
-  return new Intl.DateTimeFormat(formatLocale.value, {
+  return new Intl.DateTimeFormat(dateLocale.value, {
     day: 'numeric',
     month: 'short',
   }).format(parseISODate(isoDate))
@@ -371,7 +371,7 @@ const series = computed(() => {
 
   return lines
 })
-const monthTicks = computed(() => seasonMonthTicks(startMonth.value, formatLocale.value))
+const monthTicks = computed(() => seasonMonthTicks(startMonth.value, dateLocale.value))
 
 /** "Last year", "2023" or "the average": what this year is compared with, in a sentence. */
 const compareWhen = computed(() => {

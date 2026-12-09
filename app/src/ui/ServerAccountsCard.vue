@@ -4,7 +4,7 @@ import { useTranslation } from 'i18next-vue'
 import { computed, onMounted, ref } from 'vue'
 import { MIN_PASSWORD_LENGTH } from '../core/syncFormat'
 import { suggestTemporaryPassword } from '../core/tempPassword'
-import { formatLocale } from '../i18n'
+import { dateLocale } from '../i18n'
 import { ApiError, listAccounts, removeAccount, resetAccountPassword } from '../sync/api'
 import AppModal from './AppModal.vue'
 
@@ -49,7 +49,7 @@ function when(time: number | null) {
   if (!time) {
     return translate('serverAccounts.neverSignedIn')
   }
-  const date = new Intl.DateTimeFormat(formatLocale.value, {
+  const date = new Intl.DateTimeFormat(dateLocale.value, {
     day: 'numeric',
     month: 'short',
     year: 'numeric',

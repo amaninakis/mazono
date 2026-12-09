@@ -3,7 +3,7 @@ import type { PasskeyInfo } from '../core/syncFormat'
 import { startRegistration } from '@simplewebauthn/browser'
 import { useTranslation } from 'i18next-vue'
 import { onMounted, ref } from 'vue'
-import { formatLocale } from '../i18n'
+import { dateLocale } from '../i18n'
 import {
   ApiError,
   listPasskeys,
@@ -87,7 +87,7 @@ function label(passkey: PasskeyInfo) {
 }
 
 function day(time: number) {
-  return new Intl.DateTimeFormat(formatLocale.value, { dateStyle: 'medium' }).format(
+  return new Intl.DateTimeFormat(dateLocale.value, { dateStyle: 'medium' }).format(
     new Date(time),
   )
 }

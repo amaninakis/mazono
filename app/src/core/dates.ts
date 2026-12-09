@@ -89,6 +89,59 @@ export function byNewest(
   return (right.updatedAt ?? 0) - (left.updatedAt ?? 0)
 }
 
+export type DateField = 'day' | 'month' | 'year'
+
+/** How numeric dates are written: 15/11/2026, 11/15/2026 or 2026-11-15. */
+export type DateOrder = 'dmy' | 'mdy' | 'ymd'
+
+const ORDERS: Record<DateOrder, DateField[]> = {
+  dmy: ['day', 'month', 'year'],
+  mdy: ['month', 'day', 'year'],
+  ymd: ['year', 'month', 'day'],
+}
+
+/** The order a locale writes numeric dates in. */
+export function localeDateOrder(locale: string): DateOrder {
+  const order = dateFieldOrder(locale).join()
+
+  return (
+    (Object.keys(ORDERS) as DateOrder[]).find((key) => ORDERS[key].join() === order) ?? 'dmy'
+  )
+}
+
+/**
+ * A numeric date in the chosen order. In the locale's own order it is the locale's own form
+ * ("15.11.2026" in Turkish, with the marks Arabic needs); otherwise 15/11/2026, 11/15/2026 or
+ * 2026-11-15, with the locale's digits.
+ */
+export function numericDate(date: Date, order: DateOrder, locale: string): string {
+  const native = new Intl.DateTimeFormat(locale, {
+    day: 'numeric',
+    month: 'numeric',
+    year: 'numeric',
+  })
+  if (localeDateOrder(locale) === order) {
+    return native.format(date)
+  }
+  const digits = new Intl.NumberFormat(locale, { useGrouping: false })
+  const pad = new Intl.NumberFormat(locale, { useGrouping: false, minimumIntegerDigits: 2 })
+  const [day, month, year] = [date.getDate(), date.getMonth() + 1, date.getFullYear()]
+  if (order === 'ymd') {
+    return `${digits.format(year)}-${pad.format(month)}-${pad.format(day)}`
+  }
+
+  return order === 'mdy'
+    ? `${digits.format(month)}/${digits.format(day)}/${digits.format(year)}`
+    : `${digits.format(day)}/${digits.format(month)}/${digits.format(year)}`
+}
+
+/** The fields of a numeric date in order, from a chosen order or a locale's own. */
+function fieldsOf(orderOrLocale: DateOrder | string): DateField[] {
+  return orderOrLocale in ORDERS
+    ? [...ORDERS[orderOrLocale as DateOrder]]
+    : dateFieldOrder(orderOrLocale)
+}
+
 /**
  * Order of day, month and year in a locale's short date, e.g. ['day', 'month', 'year'] for
  * 15/11/2026.
@@ -110,7 +163,11 @@ export function dateFieldOrder(locale: string): ('day' | 'month' | 'year')[] {
  * 2026), no year (15/11 → this year) and ISO (2026-11-15). Returns null when it is not a real
  * date.
  */
-export function parseTypedDate(text: string, locale: string, today: ISODate): ISODate | null {
+export function parseTypedDate(
+  text: string,
+  orderOrLocale: DateOrder | string,
+  today: ISODate,
+): ISODate | null {
   const numbers = westernDigits(text)
     .trim()
     .split(/[\s./-]+/)
@@ -123,7 +180,7 @@ export function parseTypedDate(text: string, locale: string, today: ISODate): IS
     return null
   }
 
-  let order = dateFieldOrder(locale)
+  let order = fieldsOf(orderOrLocale)
   if (numbers[0].length === 4) {
     order = ['year', 'month', 'day']
   } else if (numbers.length === 2) {
@@ -154,7 +211,7 @@ export function parseTypedDate(text: string, locale: string, today: ISODate): IS
  * the box. "16/2", "16/2/2" or "16/2/20" are not complete: "20" may be the start of "2027".
  * (A two-digit year still works on Enter or when leaving the box.)
  */
-export function isCompleteTypedDate(text: string, locale: string): boolean {
+export function isCompleteTypedDate(text: string, orderOrLocale: DateOrder | string): boolean {
   const numbers = westernDigits(text)
     .trim()
     .split(/[\s./-]+/)
@@ -165,7 +222,7 @@ export function isCompleteTypedDate(text: string, locale: string): boolean {
   if (numbers[0].length === 4) {
     return numbers[2].length === 2
   }
-  const year = numbers[dateFieldOrder(locale).indexOf('year')]
+  const year = numbers[fieldsOf(orderOrLocale).indexOf('year')]
 
   return year.length === 4
 }

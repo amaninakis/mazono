@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { browserLanguage, detectDateFormat, formatLocaleFor, pickLanguage } from './locale'
+import { isCompleteTypedDate, numericDate, parseTypedDate } from './dates'
+import {
+  browserLanguage,
+  dateLocaleFor,
+  detectDateFormat,
+  formatChoices,
+  formatLocaleFor,
+  numberLocaleFor,
+  pickLanguage,
+  resolvedDateOrder,
+} from './locale'
 
 function fmt(loc: string) {
   return `${new Intl.DateTimeFormat(loc).format(new Date(2026, 10, 15))} ${new Intl.NumberFormat(loc).format(1234.5)}`
@@ -65,5 +75,52 @@ describe('other languages', () => {
     expect(browserLanguage(['de-DE', 'it-IT', 'en'])).toBe('it')
     expect(browserLanguage(['pt-BR'])).toBe('pt')
     expect(browserLanguage(['ja'])).toBe('en')
+  })
+})
+
+describe('number style and date order, chosen apart', () => {
+  it('reads what an old combined choice meant', () => {
+    expect(formatChoices({ dateFormat: 'US' })).toEqual({
+      numberStyle: 'point',
+      dateOrder: 'mdy',
+    })
+
+    expect(formatChoices({ dateFormat: 'GR' })).toEqual({
+      numberStyle: 'comma',
+      dateOrder: 'dmy',
+    })
+
+    expect(formatChoices(undefined)).toEqual({ numberStyle: 'auto', dateOrder: 'auto' })
+    expect(formatChoices({ dateFormat: 'US', numberStyle: 'comma' }).numberStyle).toBe('comma')
+  })
+
+  it('writes numbers any way in any language', () => {
+    function number(lang: 'el' | 'ar' | 'fr', style: 'comma' | 'point' | 'space') {
+      return new Intl.NumberFormat(numberLocaleFor(lang, style, [], undefined)).format(1234.5)
+    }
+
+    expect(number('el', 'comma')).toBe('1.234,5')
+    expect(number('el', 'point')).toBe('1,234.5')
+    expect(number('ar', 'point')).toBe('1,234.5')
+    expect(number('el', 'space').replaceAll(/\s/gu, ' ')).toBe('1 234,5')
+    // The language's own locale is kept when it already writes numbers that way.
+    expect(numberLocaleFor('el', 'comma', [], undefined)).toBe('el-GR')
+  })
+
+  it('writes numeric dates in any order in any language', () => {
+    const day = new Date(2026, 10, 15)
+
+    expect(numericDate(day, 'mdy', 'el-GR')).toBe('11/15/2026')
+    expect(numericDate(day, 'ymd', 'el-GR')).toBe('2026-11-15')
+    expect(numericDate(day, 'dmy', 'tr-TR')).toBe('15.11.2026')
+    expect(numericDate(day, 'mdy', 'tr-TR')).toBe('11/15/2026')
+    expect(dateLocaleFor('en', 'mdy', [], undefined)).toBe('en-US')
+    expect(resolvedDateOrder('auto', 'en-US')).toBe('mdy')
+  })
+
+  it('reads typed dates in the chosen order', () => {
+    expect(parseTypedDate('11/15/2026', 'mdy', '2026-12-09')).toBe('2026-11-15')
+    expect(parseTypedDate('15/11/2026', 'dmy', '2026-12-09')).toBe('2026-11-15')
+    expect(isCompleteTypedDate('2026-11-15', 'mdy')).toBe(true)
   })
 })

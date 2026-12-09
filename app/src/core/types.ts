@@ -27,6 +27,10 @@ export type YieldFormat = 'ratio' | 'percent'
 export type Language = 'en' | 'el' | 'es' | 'it' | 'pt' | 'tr' | 'fr' | 'ar'
 /** Date and number style: Greek (15/11/2026, 1.234,5), British, American, or detected. */
 export type DateFormat = 'auto' | 'GR' | 'GB' | 'US'
+/** How numbers are written: 1.234,5 (comma), 1,234.5 (point), 1 234,5 (space), or detected. */
+export type NumberStyle = 'auto' | 'comma' | 'point' | 'space'
+/** How numeric dates are written: 15/11/2026, 11/15/2026, 2026-11-15, or detected. */
+export type DateOrderPref = 'auto' | 'dmy' | 'mdy' | 'ymd'
 /** What weights are shown and typed in; always saved in kilos. */
 export type WeightUnit = 'kg' | 'lb'
 
@@ -36,7 +40,10 @@ export interface FarmSettings {
   updatedAt?: number
   language: Language
   yieldFormat: YieldFormat
+  /** The old combined setting, read only when the two below are not set. */
   dateFormat?: DateFormat
+  numberStyle?: NumberStyle
+  dateOrder?: DateOrderPref
   /** ISO code of the grove's money, e.g. 'EUR' or 'TRY'. Euros when not set. */
   currency?: string
   /** Kilos or pounds on screen. Kilos when not set. */

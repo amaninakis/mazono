@@ -21,7 +21,7 @@ import {
 } from '../core/reportViews'
 import { unitLabel } from '../core/units'
 import { oliveEstimate } from '../core/yearReport'
-import { currencyPref, formatLocale, showKg, showPerKg } from '../i18n'
+import { currencyPref, dateLocale, formatLocale, showKg, showPerKg } from '../i18n'
 import { canDo, useFarm } from './farm'
 import AnswerTile from './report/AnswerTile.vue'
 import DetailsFold from './report/DetailsFold.vue'
@@ -68,7 +68,7 @@ function kg(value: number, decimals = 0) {
 }
 
 function day(isoDate: string) {
-  return new Intl.DateTimeFormat(formatLocale.value, { dateStyle: 'medium' }).format(
+  return new Intl.DateTimeFormat(dateLocale.value, { dateStyle: 'medium' }).format(
     parseISODate(isoDate),
   )
 }

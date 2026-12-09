@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useTemplateRef, watch } from 'vue'
-import { formatLocale } from '../i18n'
+import { dateLocale } from '../i18n'
 import AppIcon from './AppIcon.vue'
 import { slideIn } from './slide'
 import SwipeTrack from './SwipeTrack.vue'
@@ -18,7 +18,7 @@ const emit = defineEmits<{ shift: [months: number] }>()
  * the one `offset` months away (while dragging).
  */
 function monthName(offset: number) {
-  const parts = new Intl.DateTimeFormat(formatLocale.value, {
+  const parts = new Intl.DateTimeFormat(dateLocale.value, {
     month: 'long',
     year: 'numeric',
   }).formatToParts(new Date(props.year, props.month - 1 + offset, 1))
