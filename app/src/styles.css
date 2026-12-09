@@ -1373,3 +1373,8 @@ fieldset.plain:disabled .btn, fieldset.plain:disabled .input { opacity: 0.7; }
 .http-warning p { margin: 0 0 8px; }
 .http-warning ul { margin: 0 0 8px; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; }
 .http-warning-subtitle { font-weight: 600; }
+
+/* A table the page swipe scrolls first (PageSwiper): the browser leaves sideways drags to it. */
+.swipe-through { touch-action: pan-y pinch-zoom; }
+/* The stock table: a little tighter on phones, so it usually fits without scrolling. */
+.oil-stock .grid th, .oil-stock .grid td { padding-inline: 4px; }

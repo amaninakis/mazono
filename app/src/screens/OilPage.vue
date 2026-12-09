@@ -521,7 +521,8 @@ async function removeAnyway() {
     >
       <h2 class="oil-panel-title">{{ $t('oil.stock') }}</h2>
       <p v-if="!stockRows.length" class="muted">{{ $t('oil.noStock') }}</p>
-      <div v-else class="table-wrap">
+      <!-- Drags past its end go on to the neighbouring page (PageSwiper). -->
+      <div v-else class="table-wrap swipe-through">
         <table class="grid">
           <thead>
             <tr>

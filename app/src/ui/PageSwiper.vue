@@ -12,7 +12,9 @@ import PagePreview from './PagePreview.vue'
  * comes in beside it; let go past a third of the width, or flick, and it opens. Past the first
  * and last tab the page only stretches a little. Anything on the page that moves sideways
  * itself (dates, months, years, rows and tables that scroll), text boxes and open dialogs keep
- * their own gestures; up-and-down scrolls as usual, and a mouse doesn't swipe. On a phone, a
+ * their own gestures; up-and-down scrolls as usual, and a mouse doesn't swipe. A table marked
+ * `swipe-through` scrolls under the finger first and, once at its end, the drag goes on to the
+ * page, so a table in the middle of the screen doesn't stop page swipes. On a phone, a
  * tab chosen in the bottom menu slides in the same way, from its side (`open`).
  */
 const props = defineProps<{ tabs: string[] }>()
@@ -83,6 +85,9 @@ let last = { time: 0, x: 0 }
 let velocity = 0
 let axis: 'x' | 'y' | undefined
 let draggedAt = 0
+/** A `swipe-through` box under the finger, scrolled by the drag until it reaches its end. */
+let scroller: Element | undefined
+let pointerX = 0
 let timer: ReturnType<typeof setTimeout> | undefined
 
 /** Whether something under the finger moves sideways itself, or needs the finger. */
@@ -102,16 +107,47 @@ function keepsItsOwnGesture(target: EventTarget | null) {
     node && node !== area.value;
     node = node.parentElement
   ) {
-    const overflow = getComputedStyle(node).overflowX
-    if (
-      (overflow === 'auto' || overflow === 'scroll') &&
-      node.scrollWidth > node.clientWidth + 1
-    ) {
+    if (scrollsSideways(node) && !node.classList.contains('swipe-through')) {
       return true
     }
   }
 
   return false
+}
+
+function scrollsSideways(node: Element) {
+  const overflow = getComputedStyle(node).overflowX
+
+  return (
+    (overflow === 'auto' || overflow === 'scroll') && node.scrollWidth > node.clientWidth + 1
+  )
+}
+
+/** The `swipe-through` box under the finger that can scroll sideways, if any. */
+function scrollThrough(target: EventTarget | null): Element | undefined {
+  const box = target instanceof Element ? target.closest('.swipe-through') : null
+  return box && scrollsSideways(box) ? box : undefined
+}
+
+/**
+ * Scrolls the `swipe-through` box by this step while it can still move that way. True while it
+ * takes the drag; false once it is at its end, so the page follows the finger instead.
+ */
+function scrollFirst(clientX: number): boolean {
+  if (!scroller) {
+    return false
+  }
+  const step = clientX - pointerX
+  pointerX = clientX
+  const end = scroller.scrollWidth - scroller.clientWidth
+  const canMove = step < 0 ? scroller.scrollLeft < end - 0.5 : scroller.scrollLeft > 0.5
+  if (!canMove) {
+    scroller = undefined
+    return false
+  }
+  scroller.scrollLeft -= step
+
+  return true
 }
 
 function onDown(event: PointerEvent) {
@@ -125,6 +161,8 @@ function onDown(event: PointerEvent) {
   }
   start = { id: event.pointerId, x: event.clientX, y: event.clientY }
   last = { time: event.timeStamp, x: event.clientX }
+  scroller = scrollThrough(event.target)
+  pointerX = event.clientX
   velocity = 0
   axis = undefined
 }
@@ -140,6 +178,11 @@ function onMove(event: PointerEvent) {
     return
   }
   if (axis !== 'x') {
+    return
+  }
+  if (phase.value === 'idle' && scrollFirst(event.clientX)) {
+    // The table moves; the page starts from here once the table is at its end.
+    start.x = event.clientX
     return
   }
   if (phase.value === 'idle') {
