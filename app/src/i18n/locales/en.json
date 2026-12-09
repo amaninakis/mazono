@@ -590,7 +590,10 @@
       "received": "Net",
       "detailsAll": "Details, every year",
       "howNet": "Net olive oil is what you keep after the mill’s charges.",
-      "howAverage": "The average is of the earlier years, without this one."
+      "howAverage": "The average is of the earlier years, without this one.",
+      "inUnit": "in {{unit}}",
+      "howUnits": "Olives in {{unit}} are what you entered in {{unit}} on harvest work, even before the year’s first pressing. Other collection units are not counted here. In kg is what was weighed at the mill.",
+      "unitsCol": "Olives ({{unit}})"
     },
     "yieldR": {
       "average": "Average yield",

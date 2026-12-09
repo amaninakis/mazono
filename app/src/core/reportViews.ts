@@ -304,3 +304,31 @@ export function seasonWrapUp(
     share: now.oilKg / top.oilKg,
   }
 }
+
+/**
+ * Olives collected each year in one collection unit (the farm's main one): the amounts entered
+ * on harvest work in that unit, by year. Other units are not counted, since how many of them
+ * make one of these is not known.
+ */
+export function unitsBySeason(input: {
+  entries: Pick<TaskEntry, 'date' | 'deletedAt' | 'taskTypeId' | 'quantities'>[]
+  harvestTypeIds: Set<string>
+  unitId: string
+  seasonStartMonth?: number
+}): Map<number, number> {
+  const bySeason = new Map<number, number>()
+  for (const entry of input.entries) {
+    if (entry.deletedAt || !input.harvestTypeIds.has(entry.taskTypeId)) {
+      continue
+    }
+    const amount = (entry.quantities ?? [])
+      .filter((quantity) => quantity.unitId === input.unitId)
+      .reduce((sum, quantity) => sum + quantity.amount, 0)
+    if (amount > 0) {
+      const season = seasonOf(entry.date, input.seasonStartMonth)
+      bySeason.set(season, (bySeason.get(season) ?? 0) + amount)
+    }
+  }
+
+  return bySeason
+}

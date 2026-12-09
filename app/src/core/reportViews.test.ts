@@ -12,6 +12,7 @@ import {
   recordsOfSeason,
   seasonStats,
   seasonWrapUp,
+  unitsBySeason,
 } from './reportViews'
 
 function cell(values: Partial<FieldSeasonCell>): FieldSeasonCell {
@@ -210,5 +211,36 @@ describe('seasonWrapUp', () => {
 
     expect(seasonWrapUp([row(2026, 1200)], 2026)).toEqual({ oilKg: 1200 })
     expect(seasonWrapUp([row(2024, 1400)], 2026)).toBeUndefined()
+  })
+})
+
+describe('unitsBySeason', () => {
+  it('adds up one unit per year from harvest work only', () => {
+    function work(date: ISODate, taskTypeId: string, sacks: number, bins = 0) {
+      return {
+        date,
+        taskTypeId,
+        quantities: [
+          { unitId: 'sack', amount: sacks },
+          { unitId: 'bin', amount: bins },
+        ],
+      }
+    }
+    const bySeason = unitsBySeason({
+      entries: [
+        work('2025-11-03', 'harvest', 20, 2),
+        work('2025-11-04', 'harvest', 15),
+        work('2026-11-02', 'harvest', 30),
+        work('2026-11-05', 'pruning', 99),
+        { ...work('2026-11-06', 'harvest', 50), deletedAt: 1 },
+      ],
+      harvestTypeIds: new Set(['harvest']),
+      unitId: 'sack',
+    })
+
+    expect([...bySeason.entries()]).toEqual([
+      [2025, 35],
+      [2026, 30],
+    ])
   })
 })

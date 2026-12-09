@@ -12,7 +12,7 @@ import {
 } from '../core/dates'
 import { formatNumber, formatYield } from '../core/format'
 import { percentChange } from '../core/reportViews'
-import { unitLabel } from '../core/units'
+import { inSentence, unitLabel } from '../core/units'
 import {
   averageCurve,
   cumulativeCurves,
@@ -76,19 +76,6 @@ function kg(value: number) {
 
 function unitById(id: string) {
   return farm.value.units.find((unit) => unit.id === id)
-}
-
-/**
- * A unit's name inside a sentence: "Τσουβάλια" reads "τσουβάλια", but names written in
- * capitals ("BIG BAG") stay as they are.
- */
-function inSentence(name: string) {
-  const [first, second] = [...name]
-  if (!second || second !== second.toLocaleLowerCase()) {
-    return name
-  }
-
-  return first.toLocaleLowerCase() + name.slice(first.length)
 }
 
 function unitName(unitId: string, amount: number) {

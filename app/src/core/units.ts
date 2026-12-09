@@ -159,3 +159,16 @@ export function presetPlural(name: string): string | undefined {
 
   return undefined
 }
+
+/**
+ * A unit's name inside a sentence: "Τσουβάλια" reads "τσουβάλια", but names written in
+ * capitals ("BIG BAG") stay as they are.
+ */
+export function inSentence(name: string): string {
+  const [first, second] = [...name]
+  if (!first || !second || second !== second.toLocaleLowerCase()) {
+    return name
+  }
+
+  return first.toLocaleLowerCase() + name.slice(first.length)
+}
