@@ -13,7 +13,7 @@ import {
   percentChange,
 } from '../../core/reportViews'
 import { unitLabel, unitPlural } from '../../core/units'
-import { formatLocale } from '../../i18n'
+import { formatLocale, showKg } from '../../i18n'
 import AppIcon from '../AppIcon.vue'
 import { usePrefersDark } from '../colorScheme'
 import { downloadCsv } from '../csv'
@@ -109,7 +109,12 @@ function plainText(value: number | null) {
   }
   const perTree = metric.value === 'oilPerTree' || metric.value === 'olivesPerTree'
 
-  return fmt(value, perTree ? 1 : 0)
+  return fmt(isWeight() ? showKg(value) : value, perTree ? 1 : 0)
+}
+
+/** Whether the measure shown is a weight (kilos or pounds), not collection units or yield. */
+function isWeight() {
+  return metric.value !== 'yield' && (!isOlives.value || shownMeasure.value === 'kg')
 }
 
 function withUnit(value: number, cell?: FieldSeasonCell) {
@@ -119,14 +124,14 @@ function withUnit(value: number, cell?: FieldSeasonCell) {
     return formatYield(1, value, farm.value.settings.yieldFormat, formatLocale.value)
   }
   if (metric.value === 'oil') {
-    return `≈ ${fmt(value, 0)} ${kg}`
+    return `≈ ${fmt(showKg(value), 0)} ${kg}`
   }
   if (metric.value === 'oilPerTree') {
-    return `${fmt(value, 1)} ${kg}`
+    return `${fmt(showKg(value), 1)} ${kg}`
   }
   const perTree = metric.value === 'olivesPerTree'
   if (shownMeasure.value === 'kg') {
-    return `${fmt(value, perTree ? 1 : 0)} ${kg}`
+    return `${fmt(showKg(value), perTree ? 1 : 0)} ${kg}`
   }
   if (onlyUnit.value || !cell) {
     const unit = onlyUnit.value
@@ -261,7 +266,7 @@ function cellDetail(name: string, year: number, cell: FieldSeasonCell | undefine
   const details = {
     field: name,
     season: seasonLabel(year),
-    oil: fmt(cell.oilKg, 0),
+    oil: fmt(showKg(cell.oilKg), 0),
     units: units || '–',
     trees: cell.perTreeOf,
   }
@@ -269,6 +274,10 @@ function cellDetail(name: string, year: number, cell: FieldSeasonCell | undefine
   return cell.oilKg
     ? translate('reports.fieldCellDetail', details)
     : translate('reports.fieldCellNoOil', details)
+}
+
+function perTreeShown(value: number | null) {
+  return value == null ? null : showKg(value)
 }
 
 function exportCsv() {
@@ -299,9 +308,9 @@ function exportCsv() {
       Object.entries(row.cells).map(([year, cell]) => [
         row.field.name,
         seasonLabel(Number(year)),
-        cell.oilKg,
-        cell.netKg,
-        cell.oliveKg || null,
+        showKg(cell.oilKg),
+        showKg(cell.netKg),
+        cell.oliveKg ? showKg(cell.oliveKg) : null,
         cell.oliveKg
           ? formatYield(
               cell.oliveKg,
@@ -311,7 +320,7 @@ function exportCsv() {
             )
           : null,
         cell.perTreeOf || null,
-        fieldMetricValue(cell, 'oilPerTree'),
+        perTreeShown(fieldMetricValue(cell, 'oilPerTree')),
         ...unitIds.map((id) => cell.units[id] ?? null),
       ]),
     ),

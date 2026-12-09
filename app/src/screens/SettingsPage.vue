@@ -14,9 +14,10 @@ import { unitWeights } from '../core/oil'
 import { parseDecimal } from '../core/progress'
 import { taskIconName } from '../core/taskIcons'
 import { unitInUse } from '../core/units'
+import { roundKg } from '../core/weight'
 import { localDb } from '../db/db'
 import { importFarm } from '../db/repo'
-import { chooseLanguage, formatLocale, LANGUAGES, locale } from '../i18n'
+import { chooseLanguage, formatLocale, LANGUAGES, locale, saveKg, showKg } from '../i18n'
 import { account } from '../sync/account'
 import AccountCard from '../ui/AccountCard.vue'
 import AppIcon from '../ui/AppIcon.vue'
@@ -97,6 +98,12 @@ function uniqueFormats<T extends { dateFormat: DateFormat; example: string }>(op
 
     return true
   })
+}
+
+/** A weight typed in the unit shown, in kilos (undefined when the box is empty). */
+function typedKg(text: string) {
+  const value = parseDecimal(text)
+  return value == null ? undefined : roundKg(saveKg(value))
 }
 
 function visible<T extends { archived: boolean }>(rows: T[]) {
@@ -625,6 +632,20 @@ watch(
           </option>
         </select>
         <p class="muted small">{{ $t('settings.currencyHelp') }}</p>
+        <span class="label">{{ $t('settings.weightUnit') }}</span>
+        <div class="chips">
+          <button
+            v-for="unit in ['kg', 'lb'] as const"
+            :key="unit"
+            type="button"
+            class="chip"
+            :class="[{ selected: (settings.weightUnit ?? 'kg') === unit }]"
+            @click="repo.updateSettings({ weightUnit: unit })"
+          >
+            {{ $t(unit === 'kg' ? 'settings.weightKg' : 'settings.weightLb') }}
+          </button>
+        </div>
+        <p class="muted small">{{ $t('settings.weightHelp') }}</p>
         <label class="label" for="s-season">{{ $t('settings.seasonStart') }}</label>
         <select
           id="s-season"
@@ -808,18 +829,20 @@ watch(
               inputmode="decimal"
               :placeholder="$t('setup.approxKg')"
               :aria-label="$t('setup.approxKg')"
-              :value="u.approxKg ?? ''"
+              :value="
+                u.approxKg == null ? '' : formatNumber(showKg(u.approxKg), formatLocale, 2)
+              "
               @blur="
                 (e) =>
                   repo.update('units', u.id, {
-                    approxKg: parseDecimal(val(e)) ?? undefined,
+                    approxKg: typedKg(val(e)),
                   })
               "
             />
             <small v-if="weights[u.id]?.source === 'learned'" class="muted learned">
               {{
                 $t('settings.learnedWeight', {
-                  kg: formatNumber(weights[u.id].kg, formatLocale, 1),
+                  kg: formatNumber(showKg(weights[u.id].kg), formatLocale, 1),
                   count: weights[u.id].batches,
                 })
               }}

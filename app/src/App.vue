@@ -16,6 +16,7 @@ import {
   dateFormatPref,
   deviceLanguage,
   setLanguage,
+  weightPref,
 } from './i18n'
 import AccountScreen from './screens/AccountScreen.vue'
 import NewPasswordScreen from './screens/NewPasswordScreen.vue'
@@ -158,6 +159,12 @@ watch(
 watch(
   () => data.value?.settings.currency,
   (currency) => (currencyPref.value = currency ?? 'EUR'),
+  { immediate: true },
+)
+
+watch(
+  () => data.value?.settings.weightUnit,
+  (unit) => (weightPref.value = unit ?? 'kg'),
   { immediate: true },
 )
 

@@ -4,7 +4,7 @@ import { computed, ref } from 'vue'
 import { formatMoney, formatNumber } from '../../core/format'
 import { yearEconomics } from '../../core/reports'
 import { priceLine } from '../../core/reportViews'
-import { currencyPref, formatLocale } from '../../i18n'
+import { currencyPref, formatLocale, showKg, showPerKg } from '../../i18n'
 import AppIcon from '../AppIcon.vue'
 import { downloadCsv } from '../csv'
 import { useFarm } from '../farm'
@@ -37,9 +37,16 @@ function perKg(price: number | undefined) {
   return price == null ? '–' : translate('reports.perKg', { price: eur(price) })
 }
 
-/** Oldest first. */
+/** Oldest first, with olive oil and prices per kilo or per pound, as shown. */
 const years = computed(() =>
-  yearEconomics(farm.value.transactions, farm.value.extractions, startMonth.value),
+  yearEconomics(farm.value.transactions, farm.value.extractions, startMonth.value).map(
+    (each) => ({
+      ...each,
+      netOilKg: showKg(each.netOilKg),
+      breakEvenPrice: each.breakEvenPrice == null ? undefined : showPerKg(each.breakEvenPrice),
+      averagePrice: each.averagePrice == null ? undefined : showPerKg(each.averagePrice),
+    }),
+  ),
 )
 const newestFirst = computed(() => [...years.value].reverse())
 const chosenYear = ref<number>()

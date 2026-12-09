@@ -1,9 +1,10 @@
-import type { DateFormat, Language } from '../core/types'
+import type { DateFormat, Language, WeightUnit } from '../core/types'
 import i18n from 'i18next'
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { browserLanguage, formatLocaleFor, pickLanguage } from '../core/locale'
 import { STORE_NAME } from '../core/names'
 import { setPluralLanguage } from '../core/units'
+import { inPounds, savedPrice, savedWeight, shownPrice, shownWeight } from '../core/weight'
 import ar from './locales/ar.json'
 import el from './locales/el.json'
 import en from './locales/en.json'
@@ -49,7 +50,32 @@ export function chosenLanguage(): string | null {
   }
 }
 
+/** Kilos or pounds on screen (the grove's setting). Weights are always saved in kilos. */
+export const weightPref = ref<WeightUnit>('kg')
+
+i18n.use({
+  type: 'postProcessor',
+  name: 'weight',
+  process(
+    value: string,
+    key: string | string[],
+    _options: unknown,
+    translator: { language?: string },
+  ) {
+    if (weightPref.value !== 'lb') {
+      return value
+    }
+
+    return inPounds(
+      value,
+      translator.language ?? 'en',
+      Array.isArray(key) ? (key[0] ?? '') : key,
+    )
+  },
+})
+
 void i18n.init({
+  postProcess: ['weight'],
   resources: {
     en: { translation: en },
     el: { translation: el },
@@ -75,6 +101,29 @@ setPluralLanguage(i18n.language as Language)
 
 /** The farm's date and number style setting ('auto' = detect). */
 export const dateFormatPref = ref<DateFormat>('auto')
+
+/** Texts are redrawn when the weight unit changes (kg → lb in every text). */
+watch(weightPref, () => i18n.emit('loaded', {}))
+
+/** A weight saved in kilos, in the unit shown. */
+export function showKg(kg: number): number {
+  return shownWeight(kg, weightPref.value)
+}
+
+/** A weight typed in the unit shown, in kilos. */
+export function saveKg(value: number): number {
+  return savedWeight(value, weightPref.value)
+}
+
+/** A price per kilo, per unit shown. */
+export function showPerKg(perKg: number): number {
+  return shownPrice(perKg, weightPref.value)
+}
+
+/** A price typed per unit shown, per kilo. */
+export function savePerKg(value: number): number {
+  return savedPrice(value, weightPref.value)
+}
 
 /** The grove's currency, e.g. 'EUR'. */
 export const currencyPref = ref('EUR')

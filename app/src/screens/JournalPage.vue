@@ -6,7 +6,7 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { addDays, monthGrid, parseISODate, todayISO } from '../core/dates'
 import { formatNumber } from '../core/format'
 import { isFutureMonth, monthsWithWork, shownMonth } from '../core/months'
-import { formatLocale } from '../i18n'
+import { formatLocale, showKg } from '../i18n'
 import { account } from '../sync/account'
 import AppIcon from '../ui/AppIcon.vue'
 import { entryDetails } from '../ui/entryDetails'
@@ -239,8 +239,8 @@ function loggedBy(createdBy: string | undefined) {
             <strong>{{ $t('extraction.title') }}</strong>
             <small>{{
               $t('journal.extractionLine', {
-                olives: formatNumber(x.oliveKg, formatLocale, 0),
-                oil: formatNumber(x.oilKg, formatLocale, 1),
+                olives: formatNumber(showKg(x.oliveKg), formatLocale, 0),
+                oil: formatNumber(showKg(x.oilKg), formatLocale, 1),
               })
             }}</small>
           </span>

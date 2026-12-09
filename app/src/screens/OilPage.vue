@@ -19,7 +19,7 @@ import {
   trackedVintages,
   unitWeights,
 } from '../core/oil'
-import { formatLocale } from '../i18n'
+import { formatLocale, showKg } from '../i18n'
 import AppIcon from '../ui/AppIcon.vue'
 import { canDo, locationName, useFarm } from '../ui/farm'
 import OilDrop from '../ui/OilDrop.vue'
@@ -39,9 +39,14 @@ function fmt(value: number, decimals = 1) {
   return formatNumber(value, formatLocale.value, decimals)
 }
 
+/** Kilos (saved) in the unit shown, kilos or pounds. */
+function weight(kg: number, decimals = 1) {
+  return fmt(showKg(kg), decimals)
+}
+
 /** Charges always show two decimals, like the mill's slip: "11,70". */
 function chargeKg(value: number) {
-  return formatNumber(value, formatLocale.value, 2, 2)
+  return formatNumber(showKg(value), formatLocale.value, 2, 2)
 }
 
 function yieldOf(olives: number, oil: number) {
@@ -186,7 +191,7 @@ function stockText(kg: number | undefined) {
     return '–'
   }
 
-  return kg < 0 ? `−${fmt(-kg, 3)}` : fmt(kg)
+  return kg < 0 ? `−${weight(-kg, 3)}` : weight(kg)
 }
 
 function missingLine(short: Shortfall) {
@@ -195,7 +200,7 @@ function missingLine(short: Shortfall) {
   return translate('shortfall.line', {
     place: location ? locationName(translate, location) : '?',
     season: seasonLabel(short.vintage),
-    kg: fmt(short.kg, 3),
+    kg: weight(short.kg, 3),
     count: short.kg,
   })
 }
@@ -235,12 +240,12 @@ function locName(id?: string) {
 function moveLine(movement: StockMovement) {
   return movement.kind === 'transfer'
     ? translate('move.transferLine', {
-        kg: fmt(movement.kg),
+        kg: weight(movement.kg),
         from: locName(movement.fromLocationId),
         to: locName(movement.toLocationId),
       })
     : translate('move.ownUseLine', {
-        kg: fmt(movement.kg),
+        kg: weight(movement.kg),
         from: locName(movement.fromLocationId),
       })
 }
@@ -313,12 +318,12 @@ async function removeAnyway() {
       <div class="oil-stats">
         <div>
           <span class="muted small">{{ $t('oil.oil') }}</span>
-          <strong>{{ fmt(totals.oilKg, 0) }}</strong>
+          <strong>{{ weight(totals.oilKg, 0) }}</strong>
           <span class="muted small">{{ $t('common.kg') }}</span>
         </div>
         <div>
           <span class="muted small">{{ $t('oil.fruit') }}</span>
-          <strong>{{ fmt(totals.oliveKg, 0) }}</strong>
+          <strong>{{ weight(totals.oliveKg, 0) }}</strong>
           <span class="muted small">{{ $t('common.kg') }}</span>
         </div>
         <div>
@@ -328,20 +333,20 @@ async function removeAnyway() {
         </div>
         <div class="oil-stat-net">
           <span class="muted small">{{ $t('oil.net') }}</span>
-          <strong>{{ fmt(totals.netKg, 0) }}</strong>
+          <strong>{{ weight(totals.netKg, 0) }}</strong>
           <span class="muted small">{{ $t('common.kg') }}</span>
         </div>
       </div>
       <p class="oil-summary-line small">
         <span class="muted"
-          >{{ $t('oil.charges') }} {{ fmt(totals.chargesKg) }} {{ $t('common.kg') }} ({{
+          >{{ $t('oil.charges') }} {{ weight(totals.chargesKg) }} {{ $t('common.kg') }} ({{
             pct(totals.chargesKg, totals.oilKg)
           }})</span
         >
         <span class="oil-summary-net">
           ·
           <strong
-            >{{ $t('oil.net') }} {{ fmt(totals.netKg) }} {{ $t('common.kg') }}</strong
+            >{{ $t('oil.net') }} {{ weight(totals.netKg) }} {{ $t('common.kg') }}</strong
           ></span
         >
       </p>
@@ -425,9 +430,9 @@ async function removeAnyway() {
                 ></strong
               >
               <span>
-                <span class="x-label">{{ $t('oil.fruit') }}</span> {{ fmt(x.oliveKg, 0) }}
+                <span class="x-label">{{ $t('oil.fruit') }}</span> {{ weight(x.oliveKg, 0) }}
                 {{ forwardArrow() }} <span class="x-label">{{ $t('oil.oil') }}</span>
-                {{ fmt(x.oilKg) }}
+                {{ weight(x.oilKg) }}
                 {{ $t('common.kg') }}
                 <span class="x-yield">· {{ yieldOf(x.oliveKg, x.oilKg) }}</span>
               </span>
@@ -437,7 +442,7 @@ async function removeAnyway() {
                     pct(chargesKg(x), x.oilKg)
                   }}) ·
                 </template>
-                {{ $t('oil.net') }} {{ fmt(netOil(x)) }} {{ $t('common.kg') }}
+                {{ $t('oil.net') }} {{ weight(netOil(x)) }} {{ $t('common.kg') }}
                 <template v-if="x.acidity != null">
                   · {{ $t('oil.acidity') }} {{ fmt(x.acidity, 2) }}</template
                 >
@@ -473,13 +478,13 @@ async function removeAnyway() {
                 <template v-else>{{ shortDay(x.date) }}</template>
               </th>
               <td class="muted">{{ millName(x.millId) ?? '–' }}</td>
-              <td>{{ fmt(x.oliveKg, 0) }}</td>
+              <td>{{ weight(x.oliveKg, 0) }}</td>
               <td>
-                <strong>{{ fmt(x.oilKg) }}</strong>
+                <strong>{{ weight(x.oilKg) }}</strong>
               </td>
               <td>{{ yieldOf(x.oliveKg, x.oilKg) }}</td>
               <td class="muted">{{ x.charges.length ? chargeKg(chargesKg(x)) : '–' }}</td>
-              <td>{{ fmt(netOil(x)) }}</td>
+              <td>{{ weight(netOil(x)) }}</td>
               <td class="muted">{{ x.acidity == null ? '–' : fmt(x.acidity, 2) }}</td>
             </tr>
           </tbody>
@@ -500,13 +505,13 @@ async function removeAnyway() {
           <li v-for="f in perField" :key="f.field.id">
             <div class="row-between">
               <span>{{ f.field.name }}</span>
-              <strong>≈ {{ fmt(f.oil) }} {{ $t('common.kg') }}</strong>
+              <strong>≈ {{ weight(f.oil) }} {{ $t('common.kg') }}</strong>
             </div>
             <div class="field-share-track" aria-hidden="true">
               <span :style="{ width: `${(f.oil / perField[0].oil) * 100}%` }"></span>
             </div>
             <small v-if="f.perTree != null" class="muted">{{
-              $t('oil.perTree', { kg: fmt(f.perTree, 2) })
+              $t('oil.perTree', { kg: weight(f.perTree, 2) })
             }}</small>
           </li>
         </ul>
@@ -583,11 +588,11 @@ async function removeAnyway() {
                 class="move-link"
                 :to="`/money/${mv.sale!.id}`"
               >
-                {{ $t('oil.saleLine', { kg: fmt(mv.sale!.kg ?? 0), party: mv.sale!.party || '–' }) }}
+                {{ $t('oil.saleLine', { kg: weight(mv.sale!.kg ?? 0), party: mv.sale!.party || '–' }) }}
                 <AppIcon name="chevronRight" :size="20" class="chevron" />
               </RouterLink>
               <template v-else>
-                {{ $t('oil.saleLine', { kg: fmt(mv.sale!.kg ?? 0), party: mv.sale!.party || '–' }) }}
+                {{ $t('oil.saleLine', { kg: weight(mv.sale!.kg ?? 0), party: mv.sale!.party || '–' }) }}
               </template>
             </span>
             <button

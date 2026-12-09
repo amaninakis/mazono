@@ -32,7 +32,7 @@ import {
 } from '../core/home'
 import { stockLevels } from '../core/oil'
 import { oilEstimate, oliveEstimate, yearSummary } from '../core/yearReport'
-import { currencyPref, formatLocale } from '../i18n'
+import { currencyPref, formatLocale, showKg, showPerKg } from '../i18n'
 import { account } from '../sync/account'
 import AppIcon from '../ui/AppIcon.vue'
 import { entryDetails } from '../ui/entryDetails'
@@ -248,8 +248,9 @@ const oil = computed(() =>
   }),
 )
 
+/** Kilos (saved) in the unit shown, kilos or pounds. */
 function kgText(value: number) {
-  return formatNumber(value, formatLocale.value, 0)
+  return formatNumber(showKg(value), formatLocale.value, 0)
 }
 
 const olivesLine = computed(() => {
@@ -359,7 +360,7 @@ const soldNote = computed(() => {
   const money = formatMoney(sold.value.amount, loc, currencyPref.value)
 
   return sold.value.pricePerKg
-    ? `${money} · ${translate('reports.perKg', { price: formatMoney(sold.value.pricePerKg, loc, currencyPref.value) })}`
+    ? `${money} · ${translate('reports.perKg', { price: formatMoney(showPerKg(sold.value.pricePerKg), loc, currencyPref.value) })}`
     : money
 })
 
@@ -641,7 +642,7 @@ function millName(id: string | undefined) {
         <RouterLink to="/oil" class="card home-tile">
           <span class="muted small">{{ $t('home.stock') }}</span>
           <span class="home-figure"
-            >{{ formatNumber(stock.kg, formatLocale, 0) }}
+            >{{ formatNumber(showKg(stock.kg), formatLocale, 0) }}
             <small>{{ $t('common.kg') }}</small></span
           >
           <span class="muted small">{{ stockNote }}</span>
@@ -649,7 +650,7 @@ function millName(id: string | undefined) {
         <RouterLink :to="seeMoney ? '/money' : '/oil'" class="card home-tile">
           <span class="muted small">{{ $t('home.sold') }}</span>
           <span class="home-figure"
-            >{{ formatNumber(sold.kg, formatLocale, 0) }}
+            >{{ formatNumber(showKg(sold.kg), formatLocale, 0) }}
             <small>{{ $t('common.kg') }}</small></span
           >
           <span class="muted small">{{ soldNote }}</span>
@@ -793,7 +794,7 @@ function millName(id: string | undefined) {
                 {{ whenLabel(item.date) }} ·
                 {{
                   $t('home.oilKg', {
-                    kg: formatNumber(item.extraction.oilKg, formatLocale, 0),
+                    kg: formatNumber(showKg(item.extraction.oilKg), formatLocale, 0),
                   })
                 }}
               </small>

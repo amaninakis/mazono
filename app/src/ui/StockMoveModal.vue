@@ -3,7 +3,8 @@ import { useTranslation } from 'i18next-vue'
 import { computed, ref, watch } from 'vue'
 import { seasonLabel, todayISO } from '../core/dates'
 import { formatNumber } from '../core/format'
-import { formatLocale } from '../i18n'
+import { roundKg } from '../core/weight'
+import { formatLocale, saveKg, showKg } from '../i18n'
 import AppModal from './AppModal.vue'
 import DateField from './DateField.vue'
 import { locationName, useFarm } from './farm'
@@ -57,7 +58,8 @@ watch(from, () => {
   }
 })
 
-const max = computed(() => Math.max(available(from.value ?? ''), 0))
+/** What can be moved from here, in the unit shown (kilos or pounds). */
+const max = computed(() => showKg(Math.max(available(from.value ?? ''), 0)))
 /** Amounts of oil on hand are shown exactly, so the amount shown can be moved. */
 function fmt(value: number) {
   return formatNumber(value, formatLocale.value, 3)
@@ -86,7 +88,7 @@ async function saveMove() {
     kind: props.kind,
     fromLocationId: from.value,
     toLocationId: props.kind === 'transfer' ? to.value : undefined,
-    kg: kg.value,
+    kg: roundKg(saveKg(kg.value)),
     notes: notes.value.trim() || undefined,
   })
   showToast({ title: translate('move.saved') })

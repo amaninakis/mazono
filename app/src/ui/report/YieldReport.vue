@@ -4,7 +4,7 @@ import { computed, ref } from 'vue'
 import { parseISODate, seasonLabel } from '../../core/dates'
 import { formatNumber, formatYield } from '../../core/format'
 import { seasonHistory, yieldThroughSeason } from '../../core/reports'
-import { formatLocale } from '../../i18n'
+import { formatLocale, showKg } from '../../i18n'
 import AppIcon from '../AppIcon.vue'
 import { downloadCsv } from '../csv'
 import { useFarm } from '../farm'
@@ -130,7 +130,7 @@ const series = computed(() =>
         detail: [
           shortDate(point.date),
           yieldText(point.oliveKg, point.oilKg),
-          `${fmt(point.oliveKg, 0)} ${forwardArrow()} ${fmt(point.oilKg, 0)} ${translate('common.kg')}`,
+          `${fmt(showKg(point.oliveKg), 0)} ${forwardArrow()} ${fmt(showKg(point.oilKg), 0)} ${translate('common.kg')}`,
           point.acidity == null ? '' : `${translate('oil.acidity')} ${fmt(point.acidity, 2)}%`,
         ]
           .filter(Boolean)
@@ -155,8 +155,8 @@ function exportCsv() {
       each.points.map((point) => [
         seasonLabel(each.season),
         point.date,
-        point.oliveKg,
-        point.oilKg,
+        showKg(point.oliveKg),
+        showKg(point.oilKg),
         yieldText(point.oliveKg, point.oilKg),
         point.acidity,
       ]),
@@ -240,8 +240,8 @@ function exportCsv() {
         <dt>
           {{ shortDate(point.date) }}
           <small class="muted per-day-detail"
-            >{{ fmt(point.oliveKg, 0) }} {{ forwardArrow() }} {{ fmt(point.oilKg, 0) }}
-            {{ $t('common.kg')
+            >{{ fmt(showKg(point.oliveKg), 0) }} {{ forwardArrow() }}
+            {{ fmt(showKg(point.oilKg), 0) }} {{ $t('common.kg')
             }}<template v-if="point.acidity != null">
               · {{ $t('reports.yieldR.acidity', { value: fmt(point.acidity, 2) }) }}</template
             ></small

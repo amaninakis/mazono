@@ -3,7 +3,7 @@ import type { Shortfall } from '../core/oil'
 import { useTranslation } from 'i18next-vue'
 import { seasonLabel } from '../core/dates'
 import { formatNumber } from '../core/format'
-import { formatLocale } from '../i18n'
+import { formatLocale, showKg } from '../i18n'
 import AppModal from './AppModal.vue'
 import { locationName, useFarm } from './farm'
 
@@ -22,7 +22,7 @@ function line(short: Shortfall) {
   return translate('shortfall.line', {
     place: location ? locationName(translate, location) : '?',
     season: seasonLabel(short.vintage),
-    kg: formatNumber(short.kg, formatLocale.value, 3),
+    kg: formatNumber(showKg(short.kg), formatLocale.value, 3),
     count: short.kg,
   })
 }

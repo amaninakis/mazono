@@ -21,7 +21,7 @@ import {
 } from '../core/reportViews'
 import { unitLabel } from '../core/units'
 import { oliveEstimate } from '../core/yearReport'
-import { currencyPref, formatLocale } from '../i18n'
+import { currencyPref, formatLocale, showKg, showPerKg } from '../i18n'
 import { canDo, useFarm } from './farm'
 import AnswerTile from './report/AnswerTile.vue'
 import DetailsFold from './report/DetailsFold.vue'
@@ -62,8 +62,9 @@ function fmt(value: number, decimals = 0) {
   return formatNumber(value, formatLocale.value, decimals)
 }
 
-function kg(value: number) {
-  return `${fmt(value)} ${translate('common.kg')}`
+/** Kilos (saved) in the unit shown, with the unit: "1.228 kg" or "2.707 lb". */
+function kg(value: number, decimals = 0) {
+  return `${fmt(showKg(value), decimals)} ${translate('common.kg')}`
 }
 
 function day(isoDate: string) {
@@ -115,7 +116,7 @@ const cards = computed<Card[]>(() => {
     best.bestFieldYear && {
       key: 'bestFieldYear',
       icon: '🌳',
-      value: `${fmt(best.bestFieldYear.kgPerTree, 1)} ${translate('common.kg')}`,
+      value: kg(best.bestFieldYear.kgPerTree, 1),
       detail: `${fieldName(best.bestFieldYear.fieldId)} · ${seasonLabel(best.bestFieldYear.year)}`,
     },
     best.topField && {
@@ -160,7 +161,7 @@ const cards = computed<Card[]>(() => {
         icon: '💶',
         value: translate('reports.perKg', {
           price: formatMoney(
-            best.bestPrice.pricePerKg,
+            showPerKg(best.bestPrice.pricePerKg),
             formatLocale.value,
             currencyPref.value,
           ),
@@ -388,7 +389,8 @@ const SENTENCE_KEYS: Partial<Record<string, string>> = {
 }
 
 function sentence(card: Comparison) {
-  const count = card.count ?? 0
+  // Kilos of olives per litre read in pounds where the grove weighs in pounds.
+  const count = card.measure === 'olivesPerLitre' ? showKg(card.count ?? 0) : (card.count ?? 0)
   if (card.measure === 'family' && count < 1) {
     return translate('compare.say.familyMonths', {
       when: when(card),
@@ -404,6 +406,9 @@ function sentence(card: Comparison) {
   })
 }
 
+/** Comparisons whose "more to go" is a weight. */
+const WEIGHTS = new Set(['oilWeight', 'oliveWeight'])
+
 /** "18 litres more for 7 bathtubs." */
 function nextLine(card: Comparison) {
   if (!card.next || !card.reference) {
@@ -412,7 +417,7 @@ function nextLine(card: Comparison) {
   const missing =
     card.measure === 'treeLine'
       ? Math.ceil(card.next.missing / METRES_BETWEEN_TREES)
-      : Math.ceil(card.next.missing)
+      : Math.ceil(WEIGHTS.has(card.measure) ? showKg(card.next.missing) : card.next.missing)
 
   return translate(`compare.next.${card.measure}`, {
     missing: fmt(missing),
