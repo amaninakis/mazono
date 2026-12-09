@@ -14,6 +14,13 @@ Available in **English**, **Ελληνικά**, **Español**, **Italiano**, **Po
 **Français** and **العربية** (right to left), each with the words growers there use. Works
 offline on your phone as an installable web app (PWA).
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/hero/mazono-hero-dark-en-1600.png">
+    <img src="docs/screenshots/hero/mazono-hero-light-en-1600.png" alt="Mazono on a phone, tablet and computer, shown in light and dark mode" width="900">
+  </picture>
+</p>
+
 ## What it does
 
 Season's work is grouped by **farming year**: from the spring work to the end of the harvest and
