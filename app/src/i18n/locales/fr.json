@@ -143,7 +143,8 @@
     "clearTrees": "Effacer les oliviers",
     "treesLeft_one": "Il reste {{left}} oliviers sur {{total}}",
     "treesLeft_other": "Il reste {{left}} oliviers sur {{total}}",
-    "treesFilled": "Comme la parcelle est terminée, tous les oliviers restants ont été saisis\u00a0: {{count}} au lieu de {{before}}. Si certains n’ont pas été cueillis, baissez le nombre."
+    "treesFilled": "Comme la parcelle est terminée, tous les oliviers restants ont été saisis\u00a0: {{count}} au lieu de {{before}}. Si certains n’ont pas été cueillis, baissez le nombre.",
+    "fieldDone": "Bravo\u00a0! {{field}} est terminée"
   },
   "inputKind": {
     "harvest": "Oliviers et contenants",
@@ -1187,7 +1188,11 @@
     "moreInfo": "Plus d’informations",
     "details": "Détails",
     "oilNet": "Huile nette",
-    "grossPlusEstimate": "{{made}} produits + ≈ {{estimated}} estimés"
+    "grossPlusEstimate": "{{made}} produits + ≈ {{estimated}} estimés",
+    "harvestDone": "La récolte est terminée\u00a0!",
+    "harvestDoneStats": "Oliviers\u00a0: {{trees}} · Parcelles\u00a0: {{fields}} · Jours de travail\u00a0: {{days}}",
+    "goodHarvest": "Bonne récolte\u00a0!",
+    "seeYear": "Voir la campagne"
   },
   "security": {
     "title": "Sécurité",

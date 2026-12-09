@@ -26,3 +26,6 @@ export function sheetParent(path: string) {
 
 /** The page under the sheet, and where closing it goes. */
 export const sheetBackdrop = ref('/')
+
+/** Whether a form is open over the pages (set by App.vue). */
+export const sheetIsOpen = ref(false)

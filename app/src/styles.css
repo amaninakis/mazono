@@ -1404,3 +1404,40 @@ fieldset.plain:disabled .btn, fieldset.plain:disabled .input { opacity: 0.7; }
   -webkit-mask-image: linear-gradient(to left, transparent calc(var(--fade-left) * 0.2), #000 var(--fade-left), #000 calc(100% - var(--fade-right)), transparent calc(100% - var(--fade-right) * 0.2));
   mask-image: linear-gradient(to left, transparent calc(var(--fade-left) * 0.2), #000 var(--fade-left), #000 calc(100% - var(--fade-right)), transparent calc(100% - var(--fade-right) * 0.2));
 }
+
+/* ---------- Confirming success (ui/moments.ts) ----------
+   The more often something happens, the less it moves: every save gets a quick pulse on its
+   button (≈0.3 s), a field finished a burst on its chip, and the end of the harvest is the one
+   real celebration on the home page. Calm fallbacks below for reduced motion. */
+.save-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  transition: background-color 0.2s ease-out, transform 0.12s ease-out; }
+.save-btn:active { transform: scale(0.97); }
+.save-btn.done { background: var(--grow); animation: save-pulse 0.32s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.save-btn.done::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; animation: save-ripple 0.5s ease-out; }
+.field-chip { position: relative; }
+.field-chip.just-done { opacity: 1; background: color-mix(in srgb, var(--grow) 18%, var(--bg)); animation: moment-bump 0.3s ease-out; }
+.field-chip.just-done::after { content: ''; position: absolute; inset: -2px; border: 3px solid var(--grow); border-radius: inherit; pointer-events: none; animation: chip-burst 0.6s ease-out forwards; }
+.bump { display: inline-block; animation: moment-bump 0.3s ease-out; }
+.ring.glow { animation: ring-glow 1s ease-out 0.7s; }
+.home-done-card { background: var(--grow); border-color: transparent; color: var(--on-accent); text-align: center; }
+.page.home .home-done-card { color: var(--on-accent); }
+.home-done-card p { margin: 0 0 4px; }
+.home-done-card .nowrap { white-space: nowrap; }
+.home-done-title { font-size: 1.35rem; font-weight: 600; }
+.home-done-link { display: inline-flex; align-items: center; min-height: var(--tap); margin-top: 8px; padding: 0 16px; border: 2px solid currentColor; border-radius: 999px; color: inherit; font-weight: 600; text-decoration: none; }
+.home-done-card.wipe { animation: card-wipe 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.75s both; }
+@keyframes save-pulse { 0% { transform: scale(0.97); } 45% { transform: scale(1.035); } 100% { transform: scale(1); } }
+@keyframes save-ripple { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--grow) 45%, transparent); } to { box-shadow: 0 0 0 12px transparent; } }
+@keyframes chip-burst { from { transform: scale(0.95); opacity: 0.9; } to { transform: scale(1.2); opacity: 0; } }
+@keyframes moment-bump { 40% { transform: scale(1.06); } }
+@keyframes ring-glow { 35% { filter: drop-shadow(0 0 10px color-mix(in srgb, var(--grow) 55%, transparent)); } }
+@keyframes card-wipe { from { clip-path: inset(0 100% 0 0 round 14px); } to { clip-path: inset(0 0 0 0 round 14px); } }
+@keyframes moment-fade { from { opacity: 0.4; } }
+[dir='rtl'] .home-done-card.wipe { animation-name: card-wipe-rtl; }
+@keyframes card-wipe-rtl { from { clip-path: inset(0 0 0 100% round 14px); } to { clip-path: inset(0 0 0 0 round 14px); } }
+@media (prefers-reduced-motion: reduce) {
+  .save-btn.done, .field-chip.just-done, .bump, .ring.glow { animation: moment-fade 0.15s ease-out; }
+  .home-done-card.wipe, [dir='rtl'] .home-done-card.wipe { animation: moment-fade 0.3s ease-out 0.15s both; }
+  .save-btn.done::after, .field-chip.just-done::after { display: none; }
+}
+.home-ring .ring-fill { transition: none; } /* the figure counts up frame by frame (ui/easedNumber.ts) */

@@ -143,7 +143,8 @@
     "clearTrees": "Limpar oliveiras",
     "treesLeft_one": "Faltam {{left}} de {{total}} oliveiras",
     "treesLeft_other": "Faltam {{left}} de {{total}} oliveiras",
-    "treesFilled": "Como a parcela está terminada, foram postas todas as oliveiras que faltavam: {{count}} em vez de {{before}}. Se algumas não foram apanhadas, baixe o número."
+    "treesFilled": "Como a parcela está terminada, foram postas todas as oliveiras que faltavam: {{count}} em vez de {{before}}. Se algumas não foram apanhadas, baixe o número.",
+    "fieldDone": "Muito bem! {{field}} está terminada"
   },
   "inputKind": {
     "harvest": "Oliveiras e vasilhas",
@@ -1187,7 +1188,11 @@
     "moreInfo": "Mais informação",
     "details": "Pormenores",
     "oilNet": "Azeite líquido",
-    "grossPlusEstimate": "{{made}} produzidos + ≈ {{estimated}} estimados"
+    "grossPlusEstimate": "{{made}} produzidos + ≈ {{estimated}} estimados",
+    "harvestDone": "A apanha terminou!",
+    "harvestDoneStats": "Oliveiras: {{trees}} · Parcelas: {{fields}} · Dias de trabalho: {{days}}",
+    "goodHarvest": "Boa colheita!",
+    "seeYear": "Ver a campanha"
   },
   "security": {
     "title": "Segurança",

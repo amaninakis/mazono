@@ -211,6 +211,17 @@ The first tab ("/", **Αρχική** / **Home**): the season at a glance, so the
 - **Computer** (1024 px and wider): the greeting is the title on the hill; the season, figures and latest work on the left, this month's calendar on the right.
 - Each part shows only to those who may see it.
 
+## Confirming success — v0.53
+
+Saving should feel done, not just say so, and the feedback grows with how rare the moment is: the more often something happens, the less it moves (`ui/moments.ts`, styles under "Confirming success").
+
+- **Every save of work** (many times a day in the harvest): the Save button gives a quick press-and-pulse, turns green with "✓ Αποθηκεύτηκε" for a second, and a short ripple spreads from it; about 0.3 s, inside the 0.4 s that still feels instant. A 20 ms vibration on Android (iPhones don't allow it). The form stays open for the next entry. When it is closed, the home page's ring and figures count up to the new values where the person can see them (`ui/easedNumber.ts`; held while the form covers the page).
+- **A field finished** (a few times a year): the same pulse, the field's chip turns green with a burst around it, a longer vibration, and the message says so: "Μπράβο! Το χωράφι Λάκκος τελείωσε · 3 από 5 χωράφια τελείωσαν". On the home page "fields finished" pops as it counts.
+- **The harvest finished** (once a year, the one real celebration): the form closes by itself onto the home page; the ring fills to 100% and glows once, and a green card wipes in: "Το μάζεμα τελείωσε!", the trees, fields and days of work (`harvestDays`), "Καλή σοδειά!" and **Δείτε τη χρονιά ›** to Reports. The card stays on the home page for the rest of the harvest months.
+- Icons change instantly, as before (a blur crossfade was tried in the mockups and not kept).
+- **Less motion**: with "reduce motion" on in the phone, every one of these becomes a short fade (no pulse, ripple, burst, glow or wipe), and the figures change at once. The vibration stays.
+- Mockups: the "Mazono · confirming success" design canvas.
+
 ## Task page — v0.1
 
 
@@ -444,4 +455,5 @@ These are planned but not yet scheduled in detail. Open an issue before starting
 6. **v0.5b — Users** ✅: administrators and users; per page, a user can see it or also change it; ready-made sets (worker, family, accountant); a temporary first password (typed by the admin or suggested) that must be changed at first sign-in; data a user may not see never reaches their phone; the installation owner can create new groves with their own administrator; one person in several groves; the last administrator cannot be removed; entries show who logged them.
 7. **v0.29–0.32 — Home page** ✅: a home page with the season at a glance (rings, field checklist, harvest countdown, oil in stock and sold), this week with past weeks a drag away, and the latest work; a raised + in the middle of the phone's menu; the entry forms slide up as sheets over the page they came from; logo and settings gear at the top right of every phone page.
 8. **v0.46–0.49 — Languages and formats** ✅: Spanish, Italian, Portuguese, Turkish, French and Arabic (right to left), with each country's harvest words; currency; kilos or pounds; number format and date format chosen apart. The new languages still need review by native growers.
-9. **v1.0+**: Android/iOS builds (Capacitor), weather integration, daily reminders, location-aware default field, equipment log, tasks per tree (tree numbers and NFC tags), Labour reports, spreadsheet import, receipt photos, more languages.
+9. **v0.53 — Confirming success** ✅: a pulse on every save, a burst for a field finished, and a celebration on the home page when the harvest is done; figures count up on the home page.
+10. **v1.0+**: Android/iOS builds (Capacitor), weather integration, daily reminders, location-aware default field, equipment log, tasks per tree (tree numbers and NFC tags), Labour reports, spreadsheet import, receipt photos, more languages.

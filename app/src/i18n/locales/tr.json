@@ -143,7 +143,8 @@
     "clearTrees": "Ağaçları temizle",
     "treesLeft_one": "{{total}} ağaçtan {{left}} kaldı",
     "treesLeft_other": "{{total}} ağaçtan {{left}} kaldı",
-    "treesFilled": "Tarla bittiği için kalan bütün ağaçlar yazıldı: {{before}} yerine {{count}}. Bazıları toplanmadıysa sayıyı azaltın."
+    "treesFilled": "Tarla bittiği için kalan bütün ağaçlar yazıldı: {{before}} yerine {{count}}. Bazıları toplanmadıysa sayıyı azaltın.",
+    "fieldDone": "Tebrikler! {{field}} bitti"
   },
   "inputKind": {
     "harvest": "Ağaç ve kap",
@@ -1187,7 +1188,11 @@
     "moreInfo": "Daha fazla bilgi",
     "details": "Ayrıntılar",
     "oilNet": "Net zeytinyağı",
-    "grossPlusEstimate": "{{made}} üretildi + ≈ {{estimated}} tahmin"
+    "grossPlusEstimate": "{{made}} üretildi + ≈ {{estimated}} tahmin",
+    "harvestDone": "Hasat bitti!",
+    "harvestDoneStats": "Ağaç: {{trees}} · Tarla: {{fields}} · İş günü: {{days}}",
+    "goodHarvest": "Bereketli olsun!",
+    "seeYear": "Sezonu görün"
   },
   "security": {
     "title": "Güvenlik",
