@@ -6,10 +6,12 @@ import { openLocalDatabase } from './db/db'
 import i18next from './i18n'
 import { router } from './router'
 import { startAccount } from './sync/account'
+import { applyTheme } from './ui/theme'
 import './styles.css'
 import 'virtual:nuxt-icon-bundle/register'
 
 registerSW({ immediate: true })
+applyTheme()
 
 // Ask the browser to keep our data even when storage runs low.
 void navigator.storage?.persist?.()

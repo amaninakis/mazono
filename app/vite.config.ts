@@ -34,6 +34,7 @@ export default defineConfig({
         'wordmark.svg',
         'wordmark-light.svg',
         'apple-touch-icon.png',
+        'theme.js',
       ],
       manifest: {
         name: 'Mazono',

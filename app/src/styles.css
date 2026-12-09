@@ -19,7 +19,7 @@
   --page-top: 4px;
   --head-row: 48px;
   --tap: 48px;
-  color-scheme: light dark;
+  color-scheme: light;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
   font-size: 16px;
   line-height: 1.4;
@@ -27,22 +27,21 @@
   background: var(--bg);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #17111a;
-    --card: #221822;
-    --ink: #f1e9ee;
-    --muted: #b3a2ae;
-    --line: #3a2b37;
-    --accent: #c2cb55;
-    --accent-2: #d6dc8c;
-    --accent-soft: #2c2230;
-    --spend: #a88b9f;
-    --on-accent: #2a1a26;
-    --grow: #a9bd63;
-    --hill: #25301c;
-    --danger: #f2a39b;
-  }
+:root.dark {
+  color-scheme: dark;
+  --bg: #17111a;
+  --card: #221822;
+  --ink: #f1e9ee;
+  --muted: #b3a2ae;
+  --line: #3a2b37;
+  --accent: #c2cb55;
+  --accent-2: #d6dc8c;
+  --accent-soft: #2c2230;
+  --spend: #a88b9f;
+  --on-accent: #2a1a26;
+  --grow: #a9bd63;
+  --hill: #25301c;
+  --danger: #f2a39b;
 }
 
 * { box-sizing: border-box; }
@@ -73,7 +72,7 @@ html { scroll-padding-top: calc(var(--page-top) + var(--head-row) + 22px); }
    little, so "Καλησπέρα, Ανδρέα!" fits (HomePage.vue, fitGreeting). */
 .page.home > .home-head.compact-logo { padding-inline-end: 104px; }
 .page.home > .home-head.small-title h1 { font-size: 1.15rem; }
-.shell:has(.page-host.current .home-head.compact-logo) > .brand-bar .app-logo picture { display: none; }
+.shell:has(.page-host.current .home-head.compact-logo) > .brand-bar .app-logo-word { display: none; }
 /* A settings section's row, with its back arrow, keeps the whole width on phones: the logo
    steps aside there. */
 .page > .row-between:first-child, .page.settings.in-section > .page-head { padding-inline-end: 0; }
@@ -253,7 +252,7 @@ html { scroll-padding-top: calc(var(--page-top) + var(--head-row) + 22px); }
 .task-chip.selected { background: var(--c); color: #fff; }
 .task-chip.selected .task-icon { color: #fff; }
 .task-chip.add { border-style: dashed; border-color: var(--line); color: var(--muted); }
-@media (prefers-color-scheme: dark) { .task-chip:not(.selected) .task-icon { color: var(--ink); } }
+:where(:root.dark) .task-chip:not(.selected) .task-icon { color: var(--ink); }
 .app-icon, .task-icon { flex: none; vertical-align: middle; }
 .task-icon.emoji { font-size: 1.1em; line-height: 1; }
 
@@ -437,7 +436,7 @@ html { scroll-padding-top: calc(var(--page-top) + var(--head-row) + 22px); }
 }
 .entry-main { flex: 1; display: flex; gap: 12px; align-items: center; text-align: start; padding: 12px; border: none; background: transparent; cursor: pointer; }
 .entry-icon { font-size: 1.5rem; color: var(--c); }
-@media (prefers-color-scheme: dark) { .entry-icon { color: var(--ink); } }
+:where(:root.dark) .entry-icon { color: var(--ink); }
 .entry-text { display: flex; flex-direction: column; gap: 2px; }
 .entry-text small { font-size: 0.88rem; }
 .empty { text-align: center; padding: 32px 0; }
@@ -456,7 +455,7 @@ html { scroll-padding-top: calc(var(--page-top) + var(--head-row) + 22px); }
   border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); cursor: pointer;
 }
 .icon-choice.selected { border: 2px solid var(--accent); background: var(--accent-soft); }
-@media (prefers-color-scheme: dark) { .tt-icon { color: var(--ink); } }
+:where(:root.dark) .tt-icon { color: var(--ink); }
 .swatches { display: flex; gap: 0; margin: 6px 0; flex-wrap: wrap; }
 /* A 32px colour dot inside a 48px tap area. */
 .swatch { width: var(--tap); height: var(--tap); padding: 6px; border-radius: 50%; border: 2px solid transparent; background-clip: content-box; cursor: pointer; }
@@ -678,7 +677,7 @@ span.date-text { display: block; white-space: nowrap; }
 
 /* Charts: thin marks, recessive grid, text in ink colours */
 .chart { --series-0: #5f7a1e; --series-1: #2a78d6; --series-2: #d9741c; position: relative; margin: 8px 0 12px; }
-@media (prefers-color-scheme: dark) { .chart { --series-0: #869b3e; --series-1: #3987e5; --series-2: #d27c2c; } }
+:where(:root.dark) .chart { --series-0: #869b3e; --series-1: #3987e5; --series-2: #d27c2c; }
 .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
 /* On a computer a chart would grow very tall with the width: keep it to a readable size. */
 .chart { max-width: 600px; margin-inline: auto; }
@@ -724,7 +723,7 @@ span.date-text { display: block; white-space: nowrap; }
 
 /* Olive-oil drop: golden olive green, a little lighter in dark mode */
 .oil-drop { display: inline-block; vertical-align: -0.125em; }
-@media (prefers-color-scheme: dark) { .oil-drop { --oil: #9aae2c; --oil-edge: #6f8019; } }
+:where(:root.dark) .oil-drop { --oil: #9aae2c; --oil-edge: #6f8019; }
 .oil-mark .oil-drop { width: 0.7rem; height: 0.7rem; }
 
 /* Name suggestions under a text box */
@@ -1026,7 +1025,7 @@ fieldset.plain:disabled .btn, fieldset.plain:disabled .input { opacity: 0.7; }
   background: color-mix(in srgb, var(--c, var(--accent)) 16%, transparent); color: var(--c, var(--accent)); }
 .home-task-dot.mini { width: 32px; height: 32px; border-radius: 10px; }
 .home-task-dot.oil { --c: #c9a227; font-size: 1.25rem; }
-@media (prefers-color-scheme: dark) { .home-task-dot { color: var(--ink); } }
+:where(:root.dark) .home-task-dot { color: var(--ink); }
 .page.home .home-countdown { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .home-countdown p { margin: 0; }
 
@@ -1220,10 +1219,8 @@ fieldset.plain:disabled .btn, fieldset.plain:disabled .input { opacity: 0.7; }
 .change-chip.up { background: #e8eed6; color: #3f4d1d; }
 .change-chip.down { background: var(--accent-soft); color: var(--accent); }
 .change-chip.neutral { background: var(--line); color: var(--muted); }
-@media (prefers-color-scheme: dark) {
-  .change-chip.up, .answer-badge { background: #2f3a1a; color: #d2e19a; }
-  .change-chip.down { color: var(--ink); }
-}
+:where(:root.dark) .change-chip.up, :where(:root.dark) .answer-badge { background: #2f3a1a; color: #d2e19a; }
+:where(:root.dark) .change-chip.down { color: var(--ink); }
 .chart-card h3 { margin: 0 0 8px; font-size: 1rem; }
 .chart-card-choices { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
 .chart-card-choices .chips { margin: 0; }
@@ -1292,7 +1289,7 @@ fieldset.plain:disabled .btn, fieldset.plain:disabled .input { opacity: 0.7; }
 .wrap-up p { margin: 0; }
 .wrap-up-icon { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: #e8eed6; font-size: 1.4rem; }
 .wrap-up-icon.best { background: #f3e7b8; }
-@media (prefers-color-scheme: dark) { .wrap-up-icon, .wrap-up-icon.best { background: #2f3a1a; } }
+:where(:root.dark) .wrap-up-icon, :where(:root.dark) .wrap-up-icon.best { background: #2f3a1a; }
 
 /* Oil page stock: move, own use and sell as equal buttons in one row, sell filled. */
 .oil-actions.count-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }

@@ -11,6 +11,7 @@ import { createFarm, importFarm } from '../db/repo'
 import { chooseLanguage, LANGUAGES, weightPref } from '../i18n'
 import { myName, setMyName } from '../sync/account'
 import AppLogo from '../ui/AppLogo.vue'
+import { setTheme, THEME_CHOICES, themeChoice } from '../ui/theme'
 
 interface UnitDraft {
   key: string
@@ -207,6 +208,21 @@ async function restore(event: Event) {
           @click="weightUnit = unit"
         >
           {{ $t(unit === 'kg' ? 'setup.weightKg' : 'setup.weightLb') }}
+        </button>
+      </div>
+      <span class="label">{{ $t('settings.theme') }}</span>
+      <div class="chips" role="radiogroup" :aria-label="$t('settings.theme')">
+        <button
+          v-for="choice in THEME_CHOICES"
+          :key="choice"
+          type="button"
+          role="radio"
+          class="chip"
+          :class="[{ selected: themeChoice === choice }]"
+          :aria-checked="themeChoice === choice"
+          @click="setTheme(choice)"
+        >
+          {{ $t(`settings.theme_${choice}`) }}
         </button>
       </div>
       <label class="label" for="your-name">{{ $t('setup.yourName') }}</label>
