@@ -1,10 +1,12 @@
 <script setup lang="ts">
+import type { OliveMeasure } from '../../core/reportViews'
 import { useTranslation } from 'i18next-vue'
 import { computed, ref } from 'vue'
 import { seasonLabel, seasonOf, todayISO } from '../../core/dates'
 import { formatNumber, formatYield } from '../../core/format'
 import { seasonHistory } from '../../core/reports'
-import { percentChange, seasonStats } from '../../core/reportViews'
+import { percentChange, seasonStats, unitsBySeason } from '../../core/reportViews'
+import { inSentence, unitLabel, unitPlural } from '../../core/units'
 import { formatLocale } from '../../i18n'
 import AppIcon from '../AppIcon.vue'
 import { downloadCsv } from '../csv'
@@ -16,7 +18,11 @@ import DetailsFold from './DetailsFold.vue'
 import HowItWorks from './HowItWorks.vue'
 import ReportHeader from './ReportHeader.vue'
 
-/** How each year went: the best one, the average, and a bar per year. */
+/**
+ * How each year went: the best one, the average, and a bar per year. The olives can be counted
+ * in the farm's main collection unit (as entered on harvest work) or in kilos (as weighed at
+ * the mill), like in the Fields report.
+ */
 type SeasonMetric = 'oil' | 'net' | 'olives' | 'yield'
 
 const { t: translate } = useTranslation()
@@ -25,6 +31,34 @@ const startMonth = computed(() => farm.value.settings.seasonStartMonth)
 const METRICS: SeasonMetric[] = ['oil', 'net', 'olives', 'yield']
 const metric = ref<SeasonMetric>('oil')
 const current = computed(() => seasonOf(todayISO(), startMonth.value))
+const measure = ref<OliveMeasure>('units')
+const mainUnit = computed(() =>
+  farm.value.units.find((unit) => unit.isDefault && !unit.deletedAt && !unit.archived),
+)
+const harvestTypeIds = computed(
+  () =>
+    new Set(
+      farm.value.taskTypes
+        .filter((type) => type.inputKind === 'harvest' && !type.deletedAt)
+        .map((type) => type.id),
+    ),
+)
+const unitsByYear = computed(() =>
+  mainUnit.value
+    ? unitsBySeason({
+        entries: farm.value.entries,
+        harvestTypeIds: harvestTypeIds.value,
+        unitId: mainUnit.value.id,
+        seasonStartMonth: startMonth.value,
+      })
+    : new Map<number, number>(),
+)
+/**
+ * Olives in the main unit: the chart, the boxes and the caption count those instead of kilos.
+ */
+const inUnits = computed(
+  () => metric.value === 'olives' && measure.value === 'units' && !!mainUnit.value,
+)
 
 function fmt(value: number, decimals = 0) {
   return formatNumber(value, formatLocale.value, decimals)
@@ -37,7 +71,38 @@ function yieldText(olives: number, oil: number) {
 const history = computed(() => seasonHistory(farm.value.extractions, startMonth.value))
 const newestFirst = computed(() => [...history.value].reverse())
 
+/**
+ * The years to show: those with a pressing, and for olives in units also those with harvest
+ * work in the main unit (e.g. this year before its first pressing).
+ */
+const years = computed(() => {
+  const seasons = new Set(history.value.map((row) => row.season))
+  if (inUnits.value) {
+    for (const season of unitsByYear.value.keys()) {
+      seasons.add(season)
+    }
+  }
+
+  return [...seasons].sort((left, right) => left - right)
+})
+
+function rowOf(season: number) {
+  return (
+    history.value.find((row) => row.season === season) ?? {
+      season,
+      oliveKg: 0,
+      oilKg: 0,
+      netKg: 0,
+      chargesKg: 0,
+      extractions: 0,
+    }
+  )
+}
+
 function valueOf(row: (typeof history.value)[number]) {
+  if (inUnits.value) {
+    return unitsByYear.value.get(row.season) ?? 0
+  }
   const values: Record<SeasonMetric, number> = {
     oil: row.oilKg,
     net: row.netKg,
@@ -48,19 +113,23 @@ function valueOf(row: (typeof history.value)[number]) {
   return values[metric.value]
 }
 
-/** "2.410 κιλά", or a yield "1/5,2". */
+/** "2.410 κιλά", "120 τσουβάλια", or a yield "1/5,2". */
 function shown(value: number) {
-  return metric.value === 'yield'
-    ? yieldText(1, value)
+  if (metric.value === 'yield') {
+    return yieldText(1, value)
+  }
+
+  return inUnits.value
+    ? `${fmt(value)} ${inSentence(unitLabel(mainUnit.value, Math.round(value)))}`
     : `${fmt(value)} ${translate('common.kg')}`
 }
 
 const rows = computed(() =>
-  history.value.map((row) => ({ season: row.season, value: valueOf(row) })),
+  years.value.map((season) => ({ season, value: valueOf(rowOf(season)) })),
 )
 const stats = computed(() => seasonStats(rows.value, current.value))
 const what = computed(() => translate(`reports.seasonWhat.${metric.value}`))
-const shownRows = computed(() => history.value.slice(-6))
+const shownRows = computed(() => years.value.slice(-6).map(rowOf))
 const bars = computed(() =>
   shownRows.value.map((row) => ({
     label: seasonLabel(row.season),
@@ -94,6 +163,16 @@ const caption = computed(() => {
   })
 })
 
+const chartUnit = computed(() => {
+  if (metric.value === 'yield') {
+    return undefined
+  }
+
+  return inUnits.value && mainUnit.value
+    ? translate('reports.seasonsR.inUnit', { unit: inSentence(unitPlural(mainUnit.value)) })
+    : translate('reports.inKg')
+})
+
 function exportCsv() {
   downloadCsv(
     'seasons',
@@ -101,6 +180,13 @@ function exportCsv() {
       translate('oil.season'),
       translate('oil.extractions'),
       translate('reports.olivesKg'),
+      ...(mainUnit.value
+        ? [
+            translate('reports.seasonsR.unitsCol', {
+              unit: inSentence(unitPlural(mainUnit.value)),
+            }),
+          ]
+        : []),
       translate('reports.oilKg'),
       translate('reports.chargesKg'),
       translate('reports.netKg'),
@@ -110,6 +196,7 @@ function exportCsv() {
       seasonLabel(row.season),
       row.extractions,
       row.oliveKg,
+      ...(mainUnit.value ? [unitsByYear.value.get(row.season) ?? 0] : []),
       row.oilKg,
       row.chargesKg,
       row.netKg,
@@ -155,11 +242,34 @@ function exportCsv() {
           {{ $t(`reports.seasonPill.${each}`) }}
         </button>
       </div>
+      <div
+        v-if="metric === 'olives' && mainUnit"
+        class="segmented small"
+        role="group"
+        :aria-label="$t('reports.fieldsR.measure')"
+      >
+        <button
+          type="button"
+          :class="{ selected: measure === 'units' }"
+          :aria-pressed="measure === 'units'"
+          @click="measure = 'units'"
+        >
+          {{ unitPlural(mainUnit) }}
+        </button>
+        <button
+          type="button"
+          :class="{ selected: measure === 'kg' }"
+          :aria-pressed="measure === 'kg'"
+          @click="measure = 'kg'"
+        >
+          {{ $t('reports.fieldsR.kg') }}
+        </button>
+      </div>
     </template>
     <SeasonBars
       :bars="bars"
       :title="$t(`reports.seasonPill.${metric}`)"
-      :unit="metric === 'yield' ? undefined : $t('reports.inKg')"
+      :unit="chartUnit"
       :highlight="highlight"
       :average="stats.average"
     />
@@ -181,7 +291,10 @@ function exportCsv() {
         <thead>
           <tr>
             <th scope="col">{{ $t('oil.season') }}</th>
-            <th scope="col">{{ $t('reports.col.olives') }}</th>
+            <th scope="col">{{ $t('reports.olivesKg') }}</th>
+            <th v-if="mainUnit" scope="col">
+              {{ $t('reports.seasonsR.unitsCol', { unit: inSentence(unitPlural(mainUnit)) }) }}
+            </th>
             <th scope="col">{{ $t('reports.seasonsR.made') }}</th>
             <th scope="col">{{ $t('reports.seasonsR.received') }}</th>
             <th scope="col">{{ $t('reports.col.yield') }}</th>
@@ -191,6 +304,7 @@ function exportCsv() {
           <tr v-for="row in newestFirst" :key="row.season">
             <th scope="row">{{ seasonLabel(row.season) }}</th>
             <td>{{ fmt(row.oliveKg) }}</td>
+            <td v-if="mainUnit">{{ fmt(unitsByYear.get(row.season) ?? 0) }}</td>
             <td>{{ fmt(row.oilKg) }}</td>
             <td>{{ fmt(row.netKg) }}</td>
             <td>{{ yieldText(row.oliveKg, row.oilKg) }}</td>
@@ -204,5 +318,13 @@ function exportCsv() {
     </button>
   </DetailsFold>
 
-  <HowItWorks :notes="[$t('reports.seasonsR.howNet'), $t('reports.seasonsR.howAverage')]" />
+  <HowItWorks
+    :notes="[
+      $t('reports.seasonsR.howNet'),
+      $t('reports.seasonsR.howAverage'),
+      ...(mainUnit
+        ? [$t('reports.seasonsR.howUnits', { unit: inSentence(unitPlural(mainUnit)) })]
+        : []),
+    ]"
+  />
 </template>

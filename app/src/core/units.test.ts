@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { HarvestDB } from '../db/db'
 import el from '../i18n/locales/el.json'
 import en from '../i18n/locales/en.json'
-import { pluralOf, presetPlural, unitInUse, unitLabel, unitPlural } from './units'
+import { inSentence, pluralOf, presetPlural, unitInUse, unitLabel, unitPlural } from './units'
 
 describe('unit names', () => {
   const sack = { name: 'Τσουβάλι', pluralName: 'Τσουβάλια' }
@@ -119,5 +119,13 @@ describe('unit names', () => {
 
     expect((await db.units.get('a'))!.pluralName).toBe('Τσουβάλια')
     expect((await db.units.get('b'))!.pluralName).toBeUndefined()
+  })
+})
+
+describe('inSentence', () => {
+  it('lowers the first letter of a name, unless it is written in capitals', () => {
+    expect(inSentence('Τσουβάλια')).toBe('τσουβάλια')
+    expect(inSentence('BIG BAG')).toBe('BIG BAG')
+    expect(inSentence('Τ')).toBe('Τ')
   })
 })
