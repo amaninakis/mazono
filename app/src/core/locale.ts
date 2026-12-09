@@ -14,6 +14,7 @@ const FORMATS: Record<Exclude<DateFormat, 'auto'>, Record<Language, string>> = {
     pt: 'pt-PT',
     tr: 'tr-TR',
     fr: 'fr-FR',
+    ar: 'ar-TN-u-nu-latn',
   },
   // 15/11/2026 · 1,234.5 (point for decimals)
   GB: {
@@ -24,6 +25,7 @@ const FORMATS: Record<Exclude<DateFormat, 'auto'>, Record<Language, string>> = {
     pt: 'pt-PT',
     tr: 'tr-TR',
     fr: 'fr-FR',
+    ar: 'ar-u-nu-latn',
   },
   // 11/15/2026 · 1,234.5
   US: {
@@ -34,6 +36,7 @@ const FORMATS: Record<Exclude<DateFormat, 'auto'>, Record<Language, string>> = {
     pt: 'pt-PT',
     tr: 'tr-TR',
     fr: 'fr-FR',
+    ar: 'ar-u-nu-latn',
   },
 }
 
@@ -102,14 +105,26 @@ function regionalLocale(lang: Language, browserLanguages: readonly string[]): st
     return null
   }
 
+  // Arabic keeps the digits 0-9, as in the Maghreb (typed numbers are read the same way).
+  const wanted = lang === 'ar' ? `${tag}-u-nu-latn` : tag
+
   try {
-    return Intl.NumberFormat.supportedLocalesOf([tag])[0] ?? null
+    return Intl.NumberFormat.supportedLocalesOf([wanted])[0] ?? null
   } catch {
     return null
   }
 }
 
-export const LANGUAGE_CODES: readonly Language[] = ['en', 'el', 'es', 'it', 'pt', 'tr', 'fr']
+export const LANGUAGE_CODES: readonly Language[] = [
+  'en',
+  'el',
+  'es',
+  'it',
+  'pt',
+  'tr',
+  'fr',
+  'ar',
+]
 
 /** The first of the browser's languages that the app has, else English. */
 export function browserLanguage(browserLanguages: readonly string[]): Language {
@@ -191,7 +206,7 @@ export function guessCurrency(
     return CURRENCY_BY_REGION[region]
   }
 
-  return lang === 'tr' ? 'TRY' : 'EUR'
+  return { tr: 'TRY', ar: 'TND' }[lang as string] ?? 'EUR'
 }
 
 function isLanguage(value: unknown): value is Language {

@@ -1,5 +1,6 @@
 import type { Field, InputKind, ISODate, TaskEntry, TaskType, UnitAmount } from './types'
 import { seasonOf } from './dates'
+import { westernDigits } from './numbers'
 
 function live<T extends { deletedAt?: number }>(rows: T[]) {
   return rows.filter((row) => !row.deletedAt)
@@ -255,7 +256,7 @@ export function harvestYields(
 
 /** Parse a number typed with either comma or dot as decimal separator. */
 export function parseDecimal(input: string): number | null {
-  const cleaned = input.trim().replace(/\s/g, '').replace(',', '.')
+  const cleaned = westernDigits(input).trim().replace(/\s/g, '').replace(',', '.')
   if (cleaned === '') {
     return null
   }

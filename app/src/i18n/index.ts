@@ -4,6 +4,7 @@ import { computed, ref } from 'vue'
 import { browserLanguage, formatLocaleFor, pickLanguage } from '../core/locale'
 import { STORE_NAME } from '../core/names'
 import { setPluralLanguage } from '../core/units'
+import ar from './locales/ar.json'
 import el from './locales/el.json'
 import en from './locales/en.json'
 import es from './locales/es.json'
@@ -24,6 +25,7 @@ export const LANGUAGES: { code: Language; label: string }[] = [
   { code: 'pt', label: 'Português' },
   { code: 'tr', label: 'Türkçe' },
   { code: 'fr', label: 'Français' },
+  { code: 'ar', label: 'العربية' },
 ]
 
 export function deviceLanguage(): Language {
@@ -56,6 +58,7 @@ void i18n.init({
     pt: { translation: pt },
     tr: { translation: tr },
     fr: { translation: fr },
+    ar: { translation: ar },
   },
   lng: pickLanguage(chosenLanguage(), undefined, deviceLanguage()),
   fallbackLng: 'en',
@@ -89,6 +92,7 @@ export const formatLocale = computed(() =>
 export function setLanguage(lng: Language) {
   void i18n.changeLanguage(lng)
   document.documentElement.lang = lng
+  document.documentElement.dir = lng === 'ar' ? 'rtl' : 'ltr'
 }
 
 /** Someone picked a language: use it and remember it on this phone. */

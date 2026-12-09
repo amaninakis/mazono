@@ -9,6 +9,7 @@ import AppIcon from '../AppIcon.vue'
 import { downloadCsv } from '../csv'
 import { useFarm } from '../farm'
 import { seasonMonthTicks } from '../monthTicks'
+import { forwardArrow } from '../rtl'
 import YieldChart from '../YieldChart.vue'
 import AnswerTile from './AnswerTile.vue'
 import ChartCard from './ChartCard.vue'
@@ -129,7 +130,7 @@ const series = computed(() =>
         detail: [
           shortDate(point.date),
           yieldText(point.oliveKg, point.oilKg),
-          `${fmt(point.oliveKg, 0)} → ${fmt(point.oilKg, 0)} ${translate('common.kg')}`,
+          `${fmt(point.oliveKg, 0)} ${forwardArrow()} ${fmt(point.oilKg, 0)} ${translate('common.kg')}`,
           point.acidity == null ? '' : `${translate('oil.acidity')} ${fmt(point.acidity, 2)}%`,
         ]
           .filter(Boolean)
@@ -239,7 +240,8 @@ function exportCsv() {
         <dt>
           {{ shortDate(point.date) }}
           <small class="muted per-day-detail"
-            >{{ fmt(point.oliveKg, 0) }} → {{ fmt(point.oilKg, 0) }} {{ $t('common.kg')
+            >{{ fmt(point.oliveKg, 0) }} {{ forwardArrow() }} {{ fmt(point.oilKg, 0) }}
+            {{ $t('common.kg')
             }}<template v-if="point.acidity != null">
               · {{ $t('reports.yieldR.acidity', { value: fmt(point.acidity, 2) }) }}</template
             ></small

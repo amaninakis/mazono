@@ -5,6 +5,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { neighbourTab, tabOf } from '../core/pages'
 import { dragAxis, dragOffset, dragResult } from '../core/swipe'
 import PagePreview from './PagePreview.vue'
+import { forwardSign, isRtl } from './rtl'
 
 /**
  * Swipe sideways on a page to go to the neighbouring tab of the bottom menu (left: the next
@@ -72,7 +73,7 @@ const stripStyle = computed(() => {
   }
 
   return {
-    transform: `translateX(${Math.round(offsetX.value)}px)`,
+    transform: `translateX(${forwardSign() * Math.round(offsetX.value)}px)`,
     transition:
       phase.value === 'settle'
         ? `transform ${slide.value.milliseconds}ms ${slide.value.easing}`
@@ -139,8 +140,11 @@ function scrollFirst(clientX: number): boolean {
   }
   const step = clientX - pointerX
   pointerX = clientX
-  const end = scroller.scrollWidth - scroller.clientWidth
-  const canMove = step < 0 ? scroller.scrollLeft < end - 0.5 : scroller.scrollLeft > 0.5
+  // scrollLeft runs from 0 to the width, or from minus the width to 0 right to left.
+  const width = scroller.scrollWidth - scroller.clientWidth
+  const [lowest, highest] = isRtl() ? [-width, 0] : [0, width]
+  const canMove =
+    step < 0 ? scroller.scrollLeft < highest - 0.5 : scroller.scrollLeft > lowest + 0.5
   if (!canMove) {
     scroller = undefined
     return false
@@ -159,8 +163,8 @@ function onDown(event: PointerEvent) {
   ) {
     return
   }
-  start = { id: event.pointerId, x: event.clientX, y: event.clientY }
-  last = { time: event.timeStamp, x: event.clientX }
+  start = { id: event.pointerId, x: forwardX(event), y: event.clientY }
+  last = { time: event.timeStamp, x: forwardX(event) }
   scroller = scrollThrough(event.target)
   pointerX = event.clientX
   velocity = 0
@@ -171,7 +175,7 @@ function onMove(event: PointerEvent) {
   if (!start || event.pointerId !== start.id) {
     return
   }
-  const deltaX = event.clientX - start.x
+  const deltaX = forwardX(event) - start.x
   axis ??= dragAxis(deltaX, event.clientY - start.y)
   if (axis === 'y') {
     start = undefined // the page is scrolling
@@ -182,7 +186,7 @@ function onMove(event: PointerEvent) {
   }
   if (phase.value === 'idle' && scrollFirst(event.clientX)) {
     // The table moves; the page starts from here once the table is at its end.
-    start.x = event.clientX
+    start.x = forwardX(event)
     return
   }
   if (phase.value === 'idle') {
@@ -192,9 +196,9 @@ function onMove(event: PointerEvent) {
   }
   const elapsed = event.timeStamp - last.time
   if (elapsed > 0) {
-    velocity = (event.clientX - last.x) / elapsed
+    velocity = (forwardX(event) - last.x) / elapsed
   }
-  last = { time: event.timeStamp, x: event.clientX }
+  last = { time: event.timeStamp, x: forwardX(event) }
   offsetX.value = dragOffset(deltaX, !!(deltaX < 0 ? after.value : before.value))
 }
 
@@ -232,7 +236,7 @@ function onUp(event: PointerEvent) {
   if (!start || event.pointerId !== start.id) {
     return
   }
-  const deltaX = event.clientX - start.x
+  const deltaX = forwardX(event) - start.x
   start = undefined
   if (phase.value !== 'drag') {
     return
@@ -302,6 +306,11 @@ function slideSide(from: number, to: number, path: string): -1 | 1 {
   return path === props.tabs[to] ? -1 : 1
 }
 
+/** The finger's position along the way pages go: mirrored right to left. */
+function forwardX(event: PointerEvent) {
+  return forwardSign() * event.clientX
+}
+
 defineExpose({ open })
 onBeforeUnmount(() => clearTimeout(timer))
 </script>
@@ -321,14 +330,14 @@ onBeforeUnmount(() => clearTimeout(timer))
         v-if="phase !== 'idle' && beforeRoute"
         class="page-preview before"
         :route="beforeRoute"
-        :style="{ top: `${previewTop}px`, right: `calc(100% + ${PAGE_GAP - 1}px)` }"
+        :style="{ top: `${previewTop}px`, insetInlineEnd: `calc(100% + ${PAGE_GAP - 1}px)` }"
       />
       <slot />
       <PagePreview
         v-if="phase !== 'idle' && afterRoute"
         class="page-preview after"
         :route="afterRoute"
-        :style="{ top: `${previewTop}px`, left: `calc(100% + ${PAGE_GAP - 1}px)` }"
+        :style="{ top: `${previewTop}px`, insetInlineStart: `calc(100% + ${PAGE_GAP - 1}px)` }"
       />
     </div>
   </div>

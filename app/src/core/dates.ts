@@ -1,4 +1,5 @@
 import type { ISODate } from './types'
+import { westernDigits } from './numbers'
 
 function pad(value: number) {
   return String(value).padStart(2, '0')
@@ -110,7 +111,7 @@ export function dateFieldOrder(locale: string): ('day' | 'month' | 'year')[] {
  * date.
  */
 export function parseTypedDate(text: string, locale: string, today: ISODate): ISODate | null {
-  const numbers = text
+  const numbers = westernDigits(text)
     .trim()
     .split(/[\s./-]+/)
     .filter(Boolean)
@@ -154,7 +155,7 @@ export function parseTypedDate(text: string, locale: string, today: ISODate): IS
  * (A two-digit year still works on Enter or when leaving the box.)
  */
 export function isCompleteTypedDate(text: string, locale: string): boolean {
-  const numbers = text
+  const numbers = westernDigits(text)
     .trim()
     .split(/[\s./-]+/)
     .filter(Boolean)
