@@ -24,14 +24,20 @@
     "halfSack": "نصف شكارة",
     "crate": "صندوق",
     "palletBin": "صندوق كبير",
-    "bigBag": "بيغ باغ"
+    "bigBag": "بيغ باغ",
+    "basket": "قفة",
+    "bucket": "سطل",
+    "trailer": "مجرورة"
   },
   "unitPresetPlural": {
     "sack": "شكاير",
     "halfSack": "أنصاف شكاير",
     "crate": "صناديق",
     "palletBin": "صناديق كبيرة",
-    "bigBag": "بيغ باغ"
+    "bigBag": "بيغ باغ",
+    "basket": "قفف",
+    "bucket": "سطول",
+    "trailer": "مجرورات"
   },
   "common": {
     "next": "التالي",
@@ -188,6 +194,7 @@
     "labourHelp": "سجّل العمّال والساعات لكل عمل.",
     "fields": "القطع",
     "units": "الأوعية",
+    "unitSuggestions": "أضف وعاءً شائعًا",
     "taskTypes": "أنواع الأعمال",
     "activeMonths": "يُقترح في",
     "color": "اللون",

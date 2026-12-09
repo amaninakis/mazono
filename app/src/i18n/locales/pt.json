@@ -24,14 +24,20 @@
     "halfSack": "Meia saca",
     "crate": "Caixa",
     "palletBin": "Palox",
-    "bigBag": "Big bag"
+    "bigBag": "Big bag",
+    "basket": "Cesto",
+    "bucket": "Balde",
+    "trailer": "Reboque"
   },
   "unitPresetPlural": {
     "sack": "Sacas",
     "halfSack": "Meias sacas",
     "crate": "Caixas",
     "palletBin": "Palox",
-    "bigBag": "Big bags"
+    "bigBag": "Big bags",
+    "basket": "Cestos",
+    "bucket": "Baldes",
+    "trailer": "Reboques"
   },
   "common": {
     "next": "Seguinte",
@@ -180,6 +186,7 @@
     "labourHelp": "Registe trabalhadores e horas em cada tarefa.",
     "fields": "Parcelas",
     "units": "Vasilhas",
+    "unitSuggestions": "Adicionar um habitual",
     "taskTypes": "Tipos de tarefa",
     "activeMonths": "Sugerida em",
     "color": "Cor",

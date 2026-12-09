@@ -6,7 +6,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { currencyOptions } from '../core/currency'
 import { numericDate, todayISO } from '../core/dates'
-import { TASK_COLORS, TASK_ICONS } from '../core/defaults'
+import { TASK_COLORS, TASK_ICONS, UNIT_PRESETS } from '../core/defaults'
 import { earlierYearsWithWork, moveOnePlace } from '../core/fieldOrder'
 import { formatNumber, monthName } from '../core/format'
 import {
@@ -18,7 +18,7 @@ import {
 import { unitWeights } from '../core/oil'
 import { parseDecimal } from '../core/progress'
 import { taskIconName } from '../core/taskIcons'
-import { unitInUse } from '../core/units'
+import { presetPlural, unitInUse } from '../core/units'
 import { roundKg } from '../core/weight'
 import { localDb } from '../db/db'
 import { importFarm } from '../db/repo'
@@ -304,6 +304,24 @@ async function addUnit() {
     archived: false,
   })
   newUnit.value = ''
+}
+
+/** Ready-made units this grove does not have yet (by name, in the app language). */
+const unitSuggestions = computed(() => {
+  const have = new Set(farm.value.units.map((unit) => unit.name.trim().toLowerCase()))
+
+  return UNIT_PRESETS.map((preset) => translate(`unitPreset.${preset.key}`)).filter(
+    (name) => !have.has(name.toLowerCase()),
+  )
+})
+
+async function addPresetUnit(name: string) {
+  await repo.value.addUnit({
+    name,
+    pluralName: presetPlural(name),
+    isDefault: farm.value.units.length === 0,
+    archived: false,
+  })
 }
 
 async function addTaskType() {
@@ -922,6 +940,20 @@ watch(
             {{ $t('common.add') }}
           </button>
         </div>
+        <template v-if="unitSuggestions.length">
+          <span class="label">{{ $t('settings.unitSuggestions') }}</span>
+          <div class="chips">
+            <button
+              v-for="name in unitSuggestions"
+              :key="name"
+              type="button"
+              class="chip"
+              @click="addPresetUnit(name)"
+            >
+              + {{ name }}
+            </button>
+          </div>
+        </template>
       </section>
 
       <section v-if="section === 'oil'" id="oil" class="card">

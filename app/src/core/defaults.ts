@@ -47,6 +47,9 @@ export const UNIT_PRESETS: { key: string; approxKg?: number }[] = [
   { key: 'crate' },
   { key: 'palletBin' },
   { key: 'bigBag' },
+  { key: 'basket' },
+  { key: 'bucket' },
+  { key: 'trailer' },
 ]
 
 export const TASK_COLORS = [
