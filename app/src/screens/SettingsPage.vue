@@ -459,7 +459,9 @@ const sections = computed<SectionItem[]>(() => {
       key: 'account',
       icon: 'user',
       title: translate('account.title'),
-      summary: account.user.username,
+      summary: myName.value
+        ? `${myName.value} · ${account.user.username}`
+        : account.user.username,
     })
   }
   if (server && account.user?.isOwner) {
@@ -524,14 +526,20 @@ const sections = computed<SectionItem[]>(() => {
           .map((type) => taskName(translate, type))
           .join(', '),
       },
-      {
-        key: 'general',
-        icon: 'settings',
-        title: translate('settings.general'),
-        summary: farm.value.farmName,
-      },
     )
   }
+  list.push({
+    key: 'general',
+    icon: 'settings',
+    title: translate('settings.general'),
+    summary: [
+      canSeeSettings.value ? farm.value.farmName : undefined,
+      LANGUAGES.find((language) => language.code === locale.value)?.label,
+      translate(`settings.theme_${themeChoice.value}`),
+    ]
+      .filter(Boolean)
+      .join(' · '),
+  })
   if (isAdmin.value) {
     list.push({
       key: 'data',
@@ -547,6 +555,11 @@ const sections = computed<SectionItem[]>(() => {
 
   return list
 })
+
+/** Your name: with the account when there is one (it follows you), else under General. */
+const nameSection = computed<SectionKey>(() =>
+  account.mode === 'server' && account.user ? 'account' : 'general',
+)
 
 const current = computed(() => sections.value.find((item) => item.key === section.value))
 const isGroveSection = computed(() => GROVE_SECTIONS.includes(section.value as SectionKey))
@@ -575,17 +588,7 @@ watch(
     </header>
 
     <AccountCard v-if="section === 'account' && account.mode === 'server' && account.user" />
-    <PasskeysCard v-if="section === 'account' && account.mode === 'server' && account.user" />
-    <DevicesCard v-if="section === 'account' && account.mode === 'server' && account.user" />
-    <UsersCard v-if="section === 'people' && account.mode === 'server' && isAdmin" />
-    <SecurityCard
-      v-if="section === 'security' && account.mode === 'server' && account.user?.isOwner"
-    />
-    <PushCard
-      v-if="section === 'security' && account.mode === 'server' && account.user?.isOwner"
-    />
-
-    <section v-if="!section" class="card">
+    <section v-if="section === nameSection" class="card">
       <label class="label" for="s-your-name">{{ $t('settings.yourName') }}</label>
       <SettingInput
         id="s-your-name"
@@ -598,8 +601,18 @@ watch(
       />
       <p class="hint">{{ $t('settings.yourNameHelp') }}</p>
     </section>
+    <PasskeysCard v-if="section === 'account' && account.mode === 'server' && account.user" />
+    <DevicesCard v-if="section === 'account' && account.mode === 'server' && account.user" />
+    <UsersCard v-if="section === 'people' && account.mode === 'server' && isAdmin" />
+    <SecurityCard
+      v-if="section === 'security' && account.mode === 'server' && account.user?.isOwner"
+    />
+    <PushCard
+      v-if="section === 'security' && account.mode === 'server' && account.user?.isOwner"
+    />
 
-    <section v-if="!section" class="card">
+    <!-- Personal choices, kept on this phone: for everyone, even without access to the grove's. -->
+    <section v-if="section === 'general'" class="card">
       <h2>{{ $t('settings.language') }}</h2>
       <div class="chips" role="radiogroup" :aria-label="$t('settings.language')">
         <button
@@ -618,7 +631,7 @@ watch(
       <p class="hint">{{ $t('settings.languageHelp') }}</p>
     </section>
 
-    <section v-if="!section" class="card">
+    <section v-if="section === 'general'" class="card">
       <h2>{{ $t('settings.theme') }}</h2>
       <div class="chips" role="radiogroup" :aria-label="$t('settings.theme')">
         <button
