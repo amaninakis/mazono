@@ -24,14 +24,20 @@
     "halfSack": "Half sack",
     "crate": "Crate",
     "palletBin": "Pallet bin",
-    "bigBag": "Big bag"
+    "bigBag": "Big bag",
+    "basket": "Basket",
+    "bucket": "Bucket",
+    "trailer": "Trailer"
   },
   "unitPresetPlural": {
     "sack": "Sacks",
     "halfSack": "Half sacks",
     "crate": "Crates",
     "palletBin": "Pallet bins",
-    "bigBag": "Big bags"
+    "bigBag": "Big bags",
+    "basket": "Baskets",
+    "bucket": "Buckets",
+    "trailer": "Trailers"
   },
   "common": {
     "next": "Next",
@@ -180,6 +186,7 @@
     "labourHelp": "Record workers and hours for each task.",
     "fields": "Fields",
     "units": "Collection units",
+    "unitSuggestions": "Add a usual one",
     "taskTypes": "Task types",
     "activeMonths": "Suggested in",
     "color": "Colour",

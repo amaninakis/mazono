@@ -24,14 +24,20 @@
     "halfSack": "Μισό τσουβάλι",
     "crate": "Τελάρο",
     "palletBin": "Παλετοκιβώτιο",
-    "bigBag": "Big bag"
+    "bigBag": "Big bag",
+    "basket": "Καλάθι",
+    "bucket": "Κουβάς",
+    "trailer": "Καρότσα"
   },
   "unitPresetPlural": {
     "sack": "Τσουβάλια",
     "halfSack": "Μισά τσουβάλια",
     "crate": "Τελάρα",
     "palletBin": "Παλετοκιβώτια",
-    "bigBag": "Big bags"
+    "bigBag": "Big bags",
+    "basket": "Καλάθια",
+    "bucket": "Κουβάδες",
+    "trailer": "Καρότσες"
   },
   "common": {
     "next": "Επόμενο",
@@ -180,6 +186,7 @@
     "labourHelp": "Καταγράψτε εργάτες και ώρες σε κάθε εργασία.",
     "fields": "Χωράφια",
     "units": "Μονάδες συλλογής",
+    "unitSuggestions": "Προσθέστε ένα συνηθισμένο",
     "taskTypes": "Τύποι εργασιών",
     "activeMonths": "Προτείνεται τους μήνες",
     "color": "Χρώμα",

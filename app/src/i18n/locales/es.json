@@ -24,14 +24,20 @@
     "halfSack": "Medio saco",
     "crate": "Caja",
     "palletBin": "Palot",
-    "bigBag": "Big bag"
+    "bigBag": "Big bag",
+    "basket": "Espuerta",
+    "bucket": "Cubo",
+    "trailer": "Remolque"
   },
   "unitPresetPlural": {
     "sack": "Sacos",
     "halfSack": "Medios sacos",
     "crate": "Cajas",
     "palletBin": "Palots",
-    "bigBag": "Big bags"
+    "bigBag": "Big bags",
+    "basket": "Espuertas",
+    "bucket": "Cubos",
+    "trailer": "Remolques"
   },
   "common": {
     "next": "Siguiente",
@@ -180,6 +186,7 @@
     "labourHelp": "Anote jornaleros y horas en cada tarea.",
     "fields": "Parcelas",
     "units": "Envases",
+    "unitSuggestions": "Añadir uno habitual",
     "taskTypes": "Tipos de tarea",
     "activeMonths": "Se sugiere en",
     "color": "Color",

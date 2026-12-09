@@ -24,14 +24,20 @@
     "halfSack": "Yarım çuval",
     "crate": "Kasa",
     "palletBin": "Palet kasa",
-    "bigBag": "Big bag"
+    "bigBag": "Big bag",
+    "basket": "Sepet",
+    "bucket": "Kova",
+    "trailer": "Römork"
   },
   "unitPresetPlural": {
     "sack": "Çuval",
     "halfSack": "Yarım çuval",
     "crate": "Kasa",
     "palletBin": "Palet kasa",
-    "bigBag": "Big bag"
+    "bigBag": "Big bag",
+    "basket": "Sepet",
+    "bucket": "Kova",
+    "trailer": "Römork"
   },
   "common": {
     "next": "İleri",
@@ -180,6 +186,7 @@
     "labourHelp": "Her iş için işçi ve saat kaydedin.",
     "fields": "Tarlalar",
     "units": "Kaplar",
+    "unitSuggestions": "Hazır olanlardan ekleyin",
     "taskTypes": "İş türleri",
     "activeMonths": "Önerildiği aylar",
     "color": "Renk",

@@ -33,7 +33,8 @@ the last pressing (possibly end of February), named by its year. Money is counte
 ### Field work
 
 - **Quick setup**: language, currency, kilos or pounds, collection units (sack, half sack,
-  crate, pallet bin… or your own, with an optional approximate weight) and your fields with tree
+  crate, pallet bin, big bag, basket, bucket, trailer… or your own, with an optional approximate
+  weight; the usual ones can be added later from Settings with one tap) and your fields with tree
   counts, in the order you usually work them. The currency and the weight unit are guessed from
   where you are (Tunisia → dinar, Türkiye → lira, United States → dollar and pounds).
 - **Log work with the +**: the form slides up over the page you were on. The task for the season is preselected (harvest, pruning, fertilizer,

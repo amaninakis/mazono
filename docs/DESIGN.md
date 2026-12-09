@@ -164,7 +164,7 @@ The **farming year** (called "season" in the code, *χρονιά* in Greek) is t
 | --- | --- | --- |
 | Farm | name; settings: season start, yield format, number style, date order, currency, weight unit (kg / lb), tax %, … | v0.1 (formats, currency, weight v0.46–0.49) |
 | Field | name, trees, notes, archived | v0.1 |
-| Unit | name, approx. kg (optional, always stored in kilos), default flag | v0.1 |
+| Unit | name, approx. kg (optional, always stored in kilos), default flag. Ready-made in every language (v0.50, from what growers use in each country): sack, half sack, crate, pallet bin, big bag, basket (espuerta, قفة), bucket, trailer (olives taken loose); offered in setup and, those a grove lacks, as one-tap chips in Settings → Units | v0.1 |
 | Task type | name, colour, icon, input kind (harvest / trees / quantity / done), active months | v0.1 |
 | Task entry | date, field, task type, trees?, unit quantities?, product + amount?, field finished, workers/hours?, notes | v0.1 |
 | Extraction | date, mill, receipt no., olives kg, oil kg, acidity % | v0.2 |

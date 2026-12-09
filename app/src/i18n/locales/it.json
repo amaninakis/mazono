@@ -24,14 +24,20 @@
     "halfSack": "Mezzo sacco",
     "crate": "Cassetta",
     "palletBin": "Bins",
-    "bigBag": "Big bag"
+    "bigBag": "Big bag",
+    "basket": "Cesta",
+    "bucket": "Secchio",
+    "trailer": "Rimorchio"
   },
   "unitPresetPlural": {
     "sack": "Sacchi",
     "halfSack": "Mezzi sacchi",
     "crate": "Cassette",
     "palletBin": "Bins",
-    "bigBag": "Big bag"
+    "bigBag": "Big bag",
+    "basket": "Ceste",
+    "bucket": "Secchi",
+    "trailer": "Rimorchi"
   },
   "common": {
     "next": "Avanti",
@@ -180,6 +186,7 @@
     "labourHelp": "Segna operai e ore per ogni lavoro.",
     "fields": "Terreni",
     "units": "Contenitori",
+    "unitSuggestions": "Aggiungine uno comune",
     "taskTypes": "Tipi di lavoro",
     "activeMonths": "Proposto a",
     "color": "Colore",
