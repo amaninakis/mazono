@@ -41,7 +41,9 @@ constants, no nested ternaries, explicit `public`/`private` in classes, multi-wo
 
 - Put business logic in `app/src/core/` with unit tests.
 - Add every new user-facing text to every file in `app/src/i18n/locales/` (a test checks they match). If you cannot write a language, add the English text there and say so in the pull request.
-  If you don't speak Greek, add the English text to `el.json` too and mention it in the pull request.
+- Keep weights in kilos and turn them into the unit shown only where they are displayed or typed (`showKg` / `saveKg`, `showPerKg` / `savePerKg` in `app/src/i18n`).
+- Use logical CSS properties (`margin-inline-start`, `inset-inline-end`, `text-align: start`) so the layout mirrors in Arabic.
+- Write dates with `dateLocale` (names) or `numericDate` (numbers) and numbers with `formatLocale`, so both follow the user's settings.
 - Make sure the app still works offline and on a phone-sized screen.
 - Remember that many users are not technical: use plain words and give every choice a sensible default.
 
@@ -49,12 +51,23 @@ constants, no nested ternaries, explicit `public`/`private` in classes, multi-wo
 
 See [Translating](README.md#translating) in the README.
 
-Greek terms used in the app (keep them consistent):
+The same thing always has the same name. In English and Greek (the full list, with notes, is in
+[docs/DESIGN.md](docs/DESIGN.md)):
 
 | English | Greek |
 |---|---|
+| net olive oil (after the mill's charges) | καθαρό ελαιόλαδο |
+| olive oil produced | παραχθέν ελαιόλαδο |
+| olives | καρπός (labels), ελιές (sentences) |
+| pressing (a visit to the mill) | παραγωγή |
 | mill (olive mill) | ελαιοτριβείο |
-| mill extraction / production run | παραγωγή |
-| farming year (the code's "season") | χρονιά |
+| farming year (the code's "season") | χρονιά / έτος |
 | harvest | μάζεμα |
-| net oil | καθαρό λάδι |
+| own use or gift | ιδία χρήση ή δώρο |
+| grove name | όνομα ελαιώνα |
+| installation administrator | διαχειριστής εγκατάστασης |
+| restore (server backups only) | επαναφορά |
+| use again (archived items) | ξανά σε χρήση |
+
+Always say olive oil, never just oil, except the short menu label (Λάδι / Oil). The other
+languages use their growers' own words; DESIGN.md lists them.
