@@ -10,6 +10,7 @@ import {
   watch,
 } from 'vue'
 import AppIcon from './AppIcon.vue'
+import { centreInRow, forwardSign, scrolledFromStart } from './rtl'
 
 /**
  * Field chooser. Up to four fields show as a plain 2-column grid. With more, the fields sit
@@ -29,14 +30,14 @@ function update() {
   if (!el) {
     return
   }
-  atStart.value = el.scrollLeft <= 2
-  atEnd.value = el.scrollLeft + el.clientWidth >= el.scrollWidth - 2
+  atStart.value = scrolledFromStart(el) <= 2
+  atEnd.value = scrolledFromStart(el) + el.clientWidth >= el.scrollWidth - 2
 }
 
 function page(dir: 1 | -1) {
   const el = strip.value
   if (el) {
-    el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: 'smooth' })
+    el.scrollBy({ left: forwardSign() * dir * el.clientWidth * 0.8, behavior: 'smooth' })
   }
 }
 
@@ -50,10 +51,7 @@ function showSelected(behavior: ScrollBehavior) {
   if (!element || !chip) {
     return
   }
-  const middle = chip.offsetLeft - element.offsetLeft + chip.offsetWidth / 2
-  const largest = element.scrollWidth - element.clientWidth
-  const left = Math.min(Math.max(middle - element.clientWidth / 2, 0), largest)
-  element.scrollTo({ left, behavior })
+  centreInRow(element, chip, behavior)
   update()
 }
 

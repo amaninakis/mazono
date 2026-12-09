@@ -6,7 +6,9 @@
  */
 export function parsePastedNumber(text: string, locale: string): number | null {
   // Digits with separators; a space only counts when it separates a group of three digits.
-  const match = text.replaceAll('−', '-').match(/-?\d(?:[\d.,'’]|\s(?=\d{3}(?!\d)))*/)
+  const match = westernDigits(text)
+    .replaceAll('−', '-')
+    .match(/-?\d(?:[\d.,'’]|\s(?=\d{3}(?!\d)))*/)
   if (!match) {
     return null
   }
@@ -30,6 +32,19 @@ export function parsePastedNumber(text: string, locale: string): number | null {
   const value = Number(number)
 
   return Number.isFinite(value) ? value : null
+}
+
+/**
+ * Text with Arabic digits (٠١٢ and ۰۱۲) as 0-9, Arabic decimal and thousands signs as "," and
+ * ".", and without the invisible marks that keep right-to-left text in order.
+ */
+export function westernDigits(text: string): string {
+  return text
+    .replaceAll(/[\u0660-\u0669]/g, (digit) => String(digit.charCodeAt(0) - 0x0660))
+    .replaceAll(/[\u06F0-\u06F9]/g, (digit) => String(digit.charCodeAt(0) - 0x06f0))
+    .replaceAll('\u066B', ',')
+    .replaceAll('\u066C', '.')
+    .replaceAll(/[\u200E\u200F\u061C]/g, '')
 }
 
 /** The thousands separator of a locale, e.g. "." for el-GR and "," for en-US. */

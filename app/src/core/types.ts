@@ -24,7 +24,7 @@ export interface Farm {
 }
 
 export type YieldFormat = 'ratio' | 'percent'
-export type Language = 'en' | 'el' | 'es' | 'it' | 'pt' | 'tr' | 'fr'
+export type Language = 'en' | 'el' | 'es' | 'it' | 'pt' | 'tr' | 'fr' | 'ar'
 /** Date and number style: Greek (15/11/2026, 1.234,5), British, American, or detected. */
 export type DateFormat = 'auto' | 'GR' | 'GB' | 'US'
 

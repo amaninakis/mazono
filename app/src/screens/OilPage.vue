@@ -24,6 +24,7 @@ import AppIcon from '../ui/AppIcon.vue'
 import { canDo, locationName, useFarm } from '../ui/farm'
 import OilDrop from '../ui/OilDrop.vue'
 import { oilPeriod } from '../ui/periods'
+import { forwardArrow } from '../ui/rtl'
 import ShortfallModal from '../ui/ShortfallModal.vue'
 import StockMoveModal from '../ui/StockMoveModal.vue'
 import { showToast } from '../ui/toast'
@@ -424,8 +425,9 @@ async function removeAnyway() {
                 ></strong
               >
               <span>
-                <span class="x-label">{{ $t('oil.fruit') }}</span> {{ fmt(x.oliveKg, 0) }} →
-                <span class="x-label">{{ $t('oil.oil') }}</span> {{ fmt(x.oilKg) }}
+                <span class="x-label">{{ $t('oil.fruit') }}</span> {{ fmt(x.oliveKg, 0) }}
+                {{ forwardArrow() }} <span class="x-label">{{ $t('oil.oil') }}</span>
+                {{ fmt(x.oilKg) }}
                 {{ $t('common.kg') }}
                 <span class="x-yield">· {{ yieldOf(x.oliveKg, x.oilKg) }}</span>
               </span>

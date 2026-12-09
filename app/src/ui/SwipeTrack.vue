@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, useTemplateRef } from 'vue'
 import { dragAxis, dragOffset, dragResult } from '../core/swipe'
+import { forwardSign } from './rtl'
 import { markDragged } from './slide'
 
 /**
@@ -37,10 +38,15 @@ const stripStyle = computed(() => {
   }
 
   return {
-    transform: `translateX(calc(-100% - var(--swipe-gap) + ${offsetX.value}px))`,
+    transform: `translateX(calc(${forwardSign()} * (-100% - var(--swipe-gap) + ${offsetX.value}px)))`,
     transition: phase.value === 'settle' ? 'transform 0.22s ease-out' : 'none',
   }
 })
+
+/** The finger's position along the way values go: mirrored right to left. */
+function forwardX(event: PointerEvent) {
+  return forwardSign() * event.clientX
+}
 
 function allowed(step: -1 | 1) {
   return props.canGo(step)
@@ -54,8 +60,8 @@ function onDown(event: PointerEvent) {
   if (event.pointerType === 'mouse' || !event.isPrimary || phase.value === 'settle') {
     return
   }
-  start = { id: event.pointerId, time: event.timeStamp, x: event.clientX, y: event.clientY }
-  last = { time: event.timeStamp, x: event.clientX }
+  start = { id: event.pointerId, time: event.timeStamp, x: forwardX(event), y: event.clientY }
+  last = { time: event.timeStamp, x: forwardX(event) }
   velocity = 0
   axis = undefined
 }
@@ -64,7 +70,7 @@ function onMove(event: PointerEvent) {
   if (!start || event.pointerId !== start.id) {
     return
   }
-  const deltaX = event.clientX - start.x
+  const deltaX = forwardX(event) - start.x
   axis ??= dragAxis(deltaX, event.clientY - start.y)
   if (axis === 'y') {
     start = undefined // the page is scrolling
@@ -82,9 +88,9 @@ function onMove(event: PointerEvent) {
   }
   const elapsed = event.timeStamp - last.time
   if (elapsed > 0) {
-    velocity = (event.clientX - last.x) / elapsed
+    velocity = (forwardX(event) - last.x) / elapsed
   }
-  last = { time: event.timeStamp, x: event.clientX }
+  last = { time: event.timeStamp, x: forwardX(event) }
   offsetX.value = dragOffset(deltaX, allowed(deltaX < 0 ? 1 : -1))
 }
 
@@ -116,7 +122,7 @@ function onUp(event: PointerEvent) {
   if (!start || event.pointerId !== start.id) {
     return
   }
-  const deltaX = event.clientX - start.x
+  const deltaX = forwardX(event) - start.x
   start = undefined
   if (phase.value !== 'drag') {
     return

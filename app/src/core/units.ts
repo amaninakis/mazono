@@ -1,4 +1,5 @@
 import type { Extraction, Language, TaskEntry, Unit } from './types'
+import ar from '../i18n/locales/ar.json'
 import el from '../i18n/locales/el.json'
 import en from '../i18n/locales/en.json'
 import es from '../i18n/locales/es.json'
@@ -73,7 +74,8 @@ const GREEK_JOINING_WORDS = new Set([
  * τσουβάλια", "Κάσα με λαβές" → "Κάσες με λαβές"). A name in Latin letters follows the app
  * language: Spanish, Italian, Portuguese and French change each word up to a joining word
  * ("Saco grande" → "Sacos grandes", "Cassa di legno" → "Casse di legno"), English the last
- * word ("Pallet bin" → "Pallet bins"), Turkish none (a number takes the singular: "5 çuval").
+ * word ("Pallet bin" → "Pallet bins"), Turkish and Arabic none (Turkish takes the singular
+ * after a number: "5 çuval"; Arabic plurals cannot be guessed, so the name stays as typed).
  * Words it cannot tell stay as they are.
  */
 export function pluralOf(name: string, language: Language = pluralLanguage): string {
@@ -88,7 +90,7 @@ export function pluralOf(name: string, language: Language = pluralLanguage): str
   if (romance) {
     return byWord(trimmed, romance.joining, (word) => keepCase(word, romance.plural))
   }
-  if (language === 'tr') {
+  if (language === 'tr' || language === 'ar') {
     return trimmed
   }
   const words = trimmed.split(/\s+/)
@@ -278,7 +280,7 @@ export function unitInUse(
  * Plural for a unit created from a preset, in any shipped language ("Τσουβάλι" → "Τσουβάλια").
  */
 export function presetPlural(name: string): string | undefined {
-  for (const lang of [en, el, es, it, pt, tr, fr]) {
+  for (const lang of [en, el, es, it, pt, tr, fr, ar]) {
     for (const [key, singular] of Object.entries(lang.unitPreset)) {
       if (singular.toLowerCase() === name.trim().toLowerCase()) {
         return (lang.unitPresetPlural as Record<string, string>)[key]

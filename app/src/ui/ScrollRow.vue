@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import AppIcon from './AppIcon.vue'
+import { forwardSign, scrolledFromStart, scrollIntoRow } from './rtl'
 
 const props = defineProps<{ selectedKey?: string | number }>()
 /**
@@ -20,13 +21,13 @@ function update() {
   if (!element) {
     return
   }
-  atStart.value = element.scrollLeft <= 2
-  atEnd.value = element.scrollLeft + element.clientWidth >= element.scrollWidth - 2
+  atStart.value = scrolledFromStart(element) <= 2
+  atEnd.value = scrolledFromStart(element) + element.clientWidth >= element.scrollWidth - 2
 }
 
 function page(direction: 1 | -1) {
   strip.value?.scrollBy({
-    left: direction * strip.value.clientWidth * 0.7,
+    left: forwardSign() * direction * strip.value.clientWidth * 0.7,
     behavior: 'smooth',
   })
 }
@@ -39,14 +40,7 @@ function showSelected(behavior: ScrollBehavior) {
     update()
     return
   }
-  const margin = 56
-  const left = chosen.offsetLeft - element.offsetLeft
-  const right = left + chosen.offsetWidth
-  if (left - margin < element.scrollLeft) {
-    element.scrollTo({ left: Math.max(left - margin, 0), behavior })
-  } else if (right + margin > element.scrollLeft + element.clientWidth) {
-    element.scrollTo({ left: right + margin - element.clientWidth, behavior })
-  }
+  scrollIntoRow(element, chosen, 56, behavior)
   update()
 }
 
