@@ -37,21 +37,58 @@ export function formatYield(
 }
 
 /**
- * Euros in the user's number style: "1.234,50 €" where a comma is the decimal separator
- * (Greek style), "€1,234.50" otherwise. Built from the plain number format because some
- * locales mix styles for currency (en-DE gives "1.234,5" but "€1,234.50").
+ * Money in the user's number style and the grove's currency: "1.234,50 €" in Greek style,
+ * "€1,234.50" in British style, "₺1.234,50" in Turkish. The number comes from the plain
+ * number format, because some locales mix styles for currency (en-DE gives "1.234,5" but
+ * "€1,234.50"); the symbol goes where the language puts it, after the number when a comma
+ * is the decimal separator in English.
  */
-export function formatMoney(value: number, locale: string): string {
+export function formatMoney(value: number, locale: string, currency = 'EUR'): string {
+  const { symbol, before, digits } = currencyLayout(locale, currency)
   const nf = new Intl.NumberFormat(locale, {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
   })
-  const commaDecimal =
-    nf.formatToParts(1.5).find((part) => part.type === 'decimal')?.value === ','
   const abs = nf.format(Math.abs(value))
   const sign = value < 0 ? '−' : ''
 
-  return commaDecimal ? `${sign}${abs} €` : `${sign}€${abs}`
+  return before ? `${sign}${symbol}${abs}` : `${sign}${abs} ${symbol}`
+}
+
+/** The currency's short symbol, e.g. "€", "₺", "DT". */
+export function currencySymbol(locale: string, currency = 'EUR'): string {
+  return currencyLayout(locale, currency).symbol
+}
+
+const LOCAL_SYMBOLS: Record<string, string> = { TND: 'DT', MAD: 'DH', DZD: 'DA' }
+
+function currencyLayout(
+  locale: string,
+  currency: string,
+): { symbol: string; before: boolean; digits: number } {
+  let parts: Intl.NumberFormatPart[]
+  let digits = 2
+  try {
+    const format = new Intl.NumberFormat(locale, {
+      style: 'currency',
+      currency,
+      currencyDisplay: 'narrowSymbol',
+    })
+    parts = format.formatToParts(1.5)
+    digits = Math.min(format.resolvedOptions().maximumFractionDigits ?? 2, 2)
+  } catch {
+    return { symbol: currency, before: false, digits }
+  }
+  const symbolAt = parts.findIndex((part) => part.type === 'currency')
+  const numberAt = parts.findIndex((part) => part.type === 'integer')
+  const commaDecimal =
+    new Intl.NumberFormat(locale).formatToParts(1.5).find((part) => part.type === 'decimal')
+      ?.value === ','
+  const englishWithComma = locale.startsWith('en') && commaDecimal
+  const local = locale.startsWith('ar') ? undefined : LOCAL_SYMBOLS[currency]
+  const symbol = local ?? parts[symbolAt]?.value ?? currency
+
+  return { symbol, before: symbolAt < numberAt && !englishWithComma, digits }
 }
 
 /**

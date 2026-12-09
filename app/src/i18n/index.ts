@@ -1,10 +1,16 @@
 import type { DateFormat, Language } from '../core/types'
 import i18n from 'i18next'
 import { computed, ref } from 'vue'
-import { formatLocaleFor, pickLanguage } from '../core/locale'
+import { browserLanguage, formatLocaleFor, pickLanguage } from '../core/locale'
 import { STORE_NAME } from '../core/names'
+import { setPluralLanguage } from '../core/units'
 import el from './locales/el.json'
 import en from './locales/en.json'
+import es from './locales/es.json'
+import fr from './locales/fr.json'
+import it from './locales/it.json'
+import pt from './locales/pt.json'
+import tr from './locales/tr.json'
 
 /**
  * To add a language: copy locales/en.json to locales/<code>.json, translate the values,
@@ -13,11 +19,21 @@ import en from './locales/en.json'
 export const LANGUAGES: { code: Language; label: string }[] = [
   { code: 'en', label: 'English' },
   { code: 'el', label: 'Ελληνικά' },
+  { code: 'es', label: 'Español' },
+  { code: 'it', label: 'Italiano' },
+  { code: 'pt', label: 'Português' },
+  { code: 'tr', label: 'Türkçe' },
+  { code: 'fr', label: 'Français' },
 ]
 
 export function deviceLanguage(): Language {
-  const nav = typeof navigator !== 'undefined' ? navigator.language : 'en'
-  return nav.toLowerCase().startsWith('el') ? 'el' : 'en'
+  if (typeof navigator === 'undefined') {
+    return 'en'
+  }
+
+  return browserLanguage(
+    navigator.languages?.length ? navigator.languages : [navigator.language],
+  )
 }
 
 const CHOSEN_KEY = `${STORE_NAME}.language`
@@ -32,7 +48,15 @@ export function chosenLanguage(): string | null {
 }
 
 void i18n.init({
-  resources: { en: { translation: en }, el: { translation: el } },
+  resources: {
+    en: { translation: en },
+    el: { translation: el },
+    es: { translation: es },
+    it: { translation: it },
+    pt: { translation: pt },
+    tr: { translation: tr },
+    fr: { translation: fr },
+  },
   lng: pickLanguage(chosenLanguage(), undefined, deviceLanguage()),
   fallbackLng: 'en',
   interpolation: { escapeValue: false },
@@ -40,10 +64,17 @@ void i18n.init({
 
 /** Current language as a Vue ref, for number and date formatting. */
 export const locale = ref<string>(i18n.language)
-i18n.on('languageChanged', (lng) => (locale.value = lng))
+i18n.on('languageChanged', (lng) => {
+  locale.value = lng
+  setPluralLanguage(lng as Language)
+})
+setPluralLanguage(i18n.language as Language)
 
 /** The farm's date and number style setting ('auto' = detect). */
 export const dateFormatPref = ref<DateFormat>('auto')
+
+/** The grove's currency, e.g. 'EUR'. */
+export const currencyPref = ref('EUR')
 
 /** Locale for formatting dates and numbers. Text follows `locale`, formats follow this. */
 export const formatLocale = computed(() =>

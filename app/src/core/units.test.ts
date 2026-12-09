@@ -129,3 +129,18 @@ describe('inSentence', () => {
     expect(inSentence('Τ')).toBe('Τ')
   })
 })
+
+describe('plurals of names in other languages', () => {
+  it('follow each language', () => {
+    expect(pluralOf('Saco grande', 'es')).toBe('Sacos grandes')
+    expect(pluralOf('Cajón de madera', 'es')).toBe('Cajones de madera')
+    expect(pluralOf('Sacco', 'it')).toBe('Sacchi')
+    expect(pluralOf('Cassetta di legno', 'it')).toBe('Cassette di legno')
+    expect(pluralOf('Saca', 'pt')).toBe('Sacas')
+    expect(pluralOf('Caixão', 'pt')).toBe('Caixões')
+    expect(pluralOf('Caisse', 'fr')).toBe('Caisses')
+    expect(pluralOf('Seau', 'fr')).toBe('Seaux')
+    expect(pluralOf('Çuval', 'tr')).toBe('Çuval')
+    expect(pluralOf('SACO', 'es')).toBe('SACOS')
+  })
+})

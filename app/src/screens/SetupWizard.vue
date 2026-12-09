@@ -2,7 +2,9 @@
 import type { Language } from '../core/types'
 import { useTranslation } from 'i18next-vue'
 import { computed, ref } from 'vue'
+import { currencyOptions } from '../core/currency'
 import { UNIT_PRESETS } from '../core/defaults'
+import { guessCurrency } from '../core/locale'
 import { parseDecimal } from '../core/progress'
 import { createFarm, importFarm } from '../db/repo'
 import { chooseLanguage, LANGUAGES } from '../i18n'
@@ -23,6 +25,14 @@ const { t: translate, i18next } = useTranslation()
 const step = ref(0)
 const lang = ref<Language>(i18next.language as Language)
 const farmName = ref('')
+const currency = ref(
+  guessCurrency(
+    lang.value,
+    typeof navigator !== 'undefined' ? (navigator.languages ?? [navigator.language]) : [],
+    new Intl.DateTimeFormat().resolvedOptions().timeZone,
+  ),
+)
+const currencies = computed(() => currencyOptions(lang.value, currency.value))
 const units = ref<UnitDraft[]>(
   UNIT_PRESETS.map((preset, i) => ({
     key: preset.key,
@@ -118,7 +128,7 @@ async function saveSetup() {
       order: order++,
     })
   }
-  await repo.updateSettings({ setupDone: true })
+  await repo.updateSettings({ currency: currency.value, setupDone: true })
 }
 
 async function restore(event: Event) {
@@ -159,6 +169,10 @@ async function restore(event: Event) {
           {{ l.label }}
         </button>
       </div>
+      <label class="label" for="setup-currency">{{ $t('setup.currency') }}</label>
+      <select id="setup-currency" v-model="currency" class="input select">
+        <option v-for="c in currencies" :key="c.code" :value="c.code">{{ c.label }}</option>
+      </select>
       <label class="label" for="farm-name">{{ $t('setup.farmName') }}</label>
       <input
         id="farm-name"

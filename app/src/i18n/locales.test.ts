@@ -1,6 +1,20 @@
 import { describe, expect, it } from 'vitest'
 import el from './locales/el.json'
 import en from './locales/en.json'
+import es from './locales/es.json'
+import fr from './locales/fr.json'
+import italian from './locales/it.json'
+import pt from './locales/pt.json'
+import tr from './locales/tr.json'
+
+const OTHERS: [string, object][] = [
+  ['el', el],
+  ['es', es],
+  ['it', italian],
+  ['pt', pt],
+  ['tr', tr],
+  ['fr', fr],
+]
 
 function keys(tree: object, prefix = ''): string[] {
   return Object.entries(tree).flatMap(([key, value]: [string, unknown]) =>
@@ -26,19 +40,30 @@ function placeholders(text: string): string[] {
 }
 
 describe('translations', () => {
-  it('Greek has exactly the same keys as English', () => {
-    expect(keys(el).sort()).toEqual(keys(en).sort())
+  it.each(OTHERS)('%s has exactly the same keys as English', (_, other) => {
+    expect(keys(other).sort()).toEqual(keys(en).sort())
   })
 
-  it('fills in the same {{names}} in both languages', () => {
+  it.each(OTHERS)('%s fills in the same {{names}} as English', (_, other) => {
     const english = new Map(texts(en))
-    const different = texts(el).filter(
-      ([key, greek]) =>
-        placeholders(greek).join() !== placeholders(english.get(key) ?? '').join(),
+    const different = texts(other).filter(
+      ([key, text]) =>
+        placeholders(text).join() !== placeholders(english.get(key) ?? '').join(),
     )
 
     expect(different.map(([key]) => key)).toEqual([])
   })
+
+  it.each(OTHERS.filter(([code]) => code !== 'el'))(
+    '%s uses curly apostrophes',
+    (_, other) => {
+      expect(
+        texts(other)
+          .filter(([, text]) => text.includes("'"))
+          .map(([key]) => key),
+      ).toEqual([])
+    },
+  )
 
   it('uses curly apostrophes and Greek words for kilos in Greek', () => {
     expect(
