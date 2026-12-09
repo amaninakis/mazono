@@ -10,6 +10,13 @@ for generations for harvesting their olives (see [the brand guide](docs/BRAND.md
 Open-source, self-hosted app for olive growers: log field work in seconds, follow olive oil
 production season by season, and compare fields and years.
 
+**Made for the field, not the office.** Mazono is designed to get in your way as little as
+possible while you work: big buttons and steppers that work with dirty or gloved hands, few
+taps, and little or no typing. It learns from the way you work and fills in what it can for
+you: the mill you use, the category of a business you buy from, the fee a buyer charges, the
+choices you made last time, and how much your sacks or bins really weigh, worked out from
+your pressings. So the next entry is faster than the last.
+
 Available in **English**, **Ελληνικά**, **Español**, **Italiano**, **Português**, **Türkçe**,
 **Français** and **العربية** (right to left), each with the words growers there use. Works
 offline on your phone as an installable web app (PWA).
