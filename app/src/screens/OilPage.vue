@@ -19,7 +19,7 @@ import {
   trackedVintages,
   unitWeights,
 } from '../core/oil'
-import { formatLocale, showKg } from '../i18n'
+import { dateLocale, formatLocale, showKg } from '../i18n'
 import AppIcon from '../ui/AppIcon.vue'
 import { canDo, locationName, useFarm } from '../ui/farm'
 import OilDrop from '../ui/OilDrop.vue'
@@ -58,14 +58,14 @@ function pct(part: number, whole: number) {
 }
 
 function shortDay(isoDate: string) {
-  return new Intl.DateTimeFormat(formatLocale.value, {
+  return new Intl.DateTimeFormat(dateLocale.value, {
     day: 'numeric',
     month: 'short',
   }).format(parseISODate(isoDate))
 }
 
 function day(isoDate: string) {
-  return new Intl.DateTimeFormat(formatLocale.value, {
+  return new Intl.DateTimeFormat(dateLocale.value, {
     day: 'numeric',
     month: 'short',
     year: 'numeric',

@@ -1,4 +1,6 @@
-import type { DateFormat, Language } from './types'
+import type { DateOrder } from './dates'
+import type { DateFormat, DateOrderPref, FarmSettings, Language, NumberStyle } from './types'
+import { localeDateOrder } from './dates'
 
 /**
  * Locales that give each date and number style, per app language. Languages without a
@@ -227,4 +229,105 @@ export function pickLanguage(
   }
 
   return grove ?? browser
+}
+
+/**
+ * The number and date styles of a grove: its own choices, or for a grove set up before they
+ * were separate, what its old combined choice meant (Greek: 1.234,5 and 15/11/2026; British:
+ * 1,234.5 and 15/11/2026; American: 1,234.5 and 11/15/2026).
+ */
+export function formatChoices(
+  settings: Pick<FarmSettings, 'dateFormat' | 'numberStyle' | 'dateOrder'> | undefined,
+): { numberStyle: NumberStyle; dateOrder: DateOrderPref } {
+  const old = settings?.dateFormat ?? 'auto'
+  const oldNumbers: Record<DateFormat, NumberStyle> = {
+    auto: 'auto',
+    GR: 'comma',
+    GB: 'point',
+    US: 'point',
+  }
+  const oldDates: Record<DateFormat, DateOrderPref> = {
+    auto: 'auto',
+    GR: 'dmy',
+    GB: 'dmy',
+    US: 'mdy',
+  }
+
+  return {
+    numberStyle: settings?.numberStyle ?? oldNumbers[old],
+    dateOrder: settings?.dateOrder ?? oldDates[old],
+  }
+}
+
+/**
+ * Locales that write numbers each way (numbers have no words, so any language can use them).
+ */
+const NUMBER_LOCALES: Record<Exclude<NumberStyle, 'auto'>, string> = {
+  comma: 'de-DE',
+  point: 'en-US',
+  space: 'fr-FR',
+}
+
+/** The thousands and decimal signs of a locale, e.g. ['.', ','] for el-GR. */
+function separators(locale: string): [string, string] {
+  const parts = new Intl.NumberFormat(locale).formatToParts(1234567.5)
+
+  return [
+    parts.find((part) => part.type === 'group')?.value ?? '',
+    parts.find((part) => part.type === 'decimal')?.value ?? '.',
+  ]
+}
+
+/** Which style a locale writes numbers in. */
+export function localeNumberStyle(locale: string): Exclude<NumberStyle, 'auto'> {
+  const [group, decimal] = separators(locale)
+  if (decimal === '.') {
+    return 'point'
+  }
+
+  return /\s/u.test(group) ? 'space' : 'comma'
+}
+
+/**
+ * The locale to write numbers with: the language's own when it already writes them the chosen
+ * way (Greek with 1.234,5 stays Greek, so percentages read "23,2%"), else one that does.
+ */
+export function numberLocaleFor(
+  lang: Language,
+  style: NumberStyle,
+  browserLanguages: readonly string[],
+  timeZone?: string,
+): string {
+  const own = formatLocaleFor(lang, 'auto', browserLanguages, timeZone)
+  if (style === 'auto' || localeNumberStyle(own) === style) {
+    return own
+  }
+
+  return NUMBER_LOCALES[style]
+}
+
+/** English locales that write dates each way, month names included ("Nov 15, 2026"). */
+const ENGLISH_DATES: Record<DateOrder, string> = { dmy: 'en-GB', mdy: 'en-US', ymd: 'en-CA' }
+
+/**
+ * The locale for dates with month and day names: the language's own (English follows the
+ * chosen order, "15 Nov" or "Nov 15"). Numeric dates follow the chosen order in any language
+ * (`numericDate`).
+ */
+export function dateLocaleFor(
+  lang: Language,
+  order: DateOrderPref,
+  browserLanguages: readonly string[],
+  timeZone?: string,
+): string {
+  if (lang === 'en' && order !== 'auto') {
+    return ENGLISH_DATES[order]
+  }
+
+  return formatLocaleFor(lang, 'auto', browserLanguages, timeZone)
+}
+
+/** The order numeric dates are written in: the chosen one, or the date locale's own. */
+export function resolvedDateOrder(order: DateOrderPref, dateLocale: string): DateOrder {
+  return order === 'auto' ? localeDateOrder(dateLocale) : order
 }

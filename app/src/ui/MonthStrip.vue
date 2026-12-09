@@ -2,7 +2,7 @@
 import { computed, useTemplateRef, watch } from 'vue'
 import { monthName } from '../core/format'
 import { isFutureMonth } from '../core/months'
-import { formatLocale } from '../i18n'
+import { dateLocale } from '../i18n'
 import AppIcon from './AppIcon.vue'
 import ScrollRow from './ScrollRow.vue'
 import { nudge, slideIn } from './slide'
@@ -27,7 +27,7 @@ const emit = defineEmits<{ pick: [year: number, month: number] }>()
 const thisYear = computed(() => Number(props.today.slice(0, 4)))
 
 function shortMonthName(month: number) {
-  return new Intl.DateTimeFormat(formatLocale.value, { month: 'short' }).format(
+  return new Intl.DateTimeFormat(dateLocale.value, { month: 'short' }).format(
     new Date(props.year, month - 1, 1),
   )
 }
@@ -36,7 +36,7 @@ const months = computed(() =>
   Array.from({ length: 12 }, (_, i) => ({
     number: i + 1,
     short: shortMonthName(i + 1),
-    long: monthName(i + 1, formatLocale.value, props.year),
+    long: monthName(i + 1, dateLocale.value, props.year),
     future: isFutureMonth(props.year, i + 1, props.today),
   })),
 )

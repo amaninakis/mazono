@@ -1,15 +1,20 @@
 <script setup lang="ts">
-import type { DateFormat, InputKind, Language, TaskType } from '../core/types'
+import type { DateOrderPref, InputKind, Language, NumberStyle, TaskType } from '../core/types'
 import type { IconName } from '../ui/icons'
 import { useTranslation } from 'i18next-vue'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { currencyOptions } from '../core/currency'
-import { todayISO } from '../core/dates'
+import { numericDate, todayISO } from '../core/dates'
 import { TASK_COLORS, TASK_ICONS } from '../core/defaults'
 import { earlierYearsWithWork, moveOnePlace } from '../core/fieldOrder'
 import { formatNumber, monthName } from '../core/format'
-import { formatLocaleFor } from '../core/locale'
+import {
+  dateLocaleFor,
+  formatChoices,
+  numberLocaleFor,
+  resolvedDateOrder,
+} from '../core/locale'
 import { unitWeights } from '../core/oil'
 import { parseDecimal } from '../core/progress'
 import { taskIconName } from '../core/taskIcons'
@@ -17,7 +22,15 @@ import { unitInUse } from '../core/units'
 import { roundKg } from '../core/weight'
 import { localDb } from '../db/db'
 import { importFarm } from '../db/repo'
-import { chooseLanguage, formatLocale, LANGUAGES, locale, saveKg, showKg } from '../i18n'
+import {
+  chooseLanguage,
+  dateLocale,
+  formatLocale,
+  LANGUAGES,
+  locale,
+  saveKg,
+  showKg,
+} from '../i18n'
 import { account } from '../sync/account'
 import AccountCard from '../ui/AccountCard.vue'
 import AppIcon from '../ui/AppIcon.vue'
@@ -52,53 +65,54 @@ const version = APP_VERSION
 const months = computed(() =>
   Array.from({ length: 12 }, (_, i) => ({
     number: i + 1,
-    short: new Intl.DateTimeFormat(formatLocale.value, { month: 'short' }).format(
+    short: new Intl.DateTimeFormat(dateLocale.value, { month: 'short' }).format(
       new Date(2024, i, 1),
     ),
-    long: monthName(i + 1, formatLocale.value),
+    long: monthName(i + 1, dateLocale.value),
   })),
 )
 
 const currencies = computed(() => currencyOptions(locale.value, settings.value.currency))
 
 /**
- * Example "15/11/2026 · 1.234,5" for each date and number style; styles that look the same
- * in this language as one before them are left out.
+ * Number styles to choose from, each shown as it writes 1234,5; "Automatic" with this phone's.
  */
-const formatOptions = computed(() =>
-  uniqueFormats(
-    (['auto', 'GR', 'GB', 'US'] as DateFormat[]).map((dateFormat) => {
-      const loc =
-        dateFormat === 'auto'
-          ? formatLocaleFor(
-              locale.value as Language,
-              'auto',
-              navigator.languages ?? [navigator.language],
-              new Intl.DateTimeFormat().resolvedOptions().timeZone,
-            )
-          : formatLocaleFor(locale.value as Language, dateFormat, [])
-      const example = `${new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'numeric', year: 'numeric' }).format(new Date(2026, 10, 15))} · ${new Intl.NumberFormat(loc).format(1234.5)}`
-
-      return { dateFormat, example }
-    }),
-  ),
+const numberOptions = computed(() =>
+  (['auto', 'comma', 'point', 'space'] as NumberStyle[]).map((style) => ({
+    value: style,
+    example: new Intl.NumberFormat(
+      numberLocaleFor(locale.value as Language, style, browserLanguages(), timeZone()),
+    ).format(1234.5),
+  })),
 )
 
-function uniqueFormats<T extends { dateFormat: DateFormat; example: string }>(options: T[]) {
-  const seen = new Set<string>()
+/** Date orders to choose from, each shown with 15 November 2026. */
+const dateOptions = computed(() =>
+  (['auto', 'dmy', 'mdy', 'ymd'] as DateOrderPref[]).map((order) => {
+    const dates = dateLocaleFor(
+      locale.value as Language,
+      order,
+      browserLanguages(),
+      timeZone(),
+    )
 
-  return options.filter((option) => {
-    if (option.dateFormat === 'auto') {
-      return true
+    return {
+      value: order,
+      example: numericDate(new Date(2026, 10, 15), resolvedDateOrder(order, dates), dates),
     }
-    if (seen.has(option.example)) {
-      return false
-    }
-    seen.add(option.example)
+  }),
+)
 
-    return true
-  })
+function browserLanguages(): readonly string[] {
+  return navigator.languages ?? [navigator.language]
 }
+
+function timeZone() {
+  return new Intl.DateTimeFormat().resolvedOptions().timeZone
+}
+
+/** The grove's choices, or what its old combined setting meant. */
+const formatChosen = computed(() => formatChoices(settings.value))
 
 /** A weight typed in the unit shown, in kilos (undefined when the box is empty). */
 function typedKg(text: string) {
@@ -609,15 +623,30 @@ watch(
             {{ $t(f === 'ratio' ? 'settings.yieldRatio' : 'settings.yieldPercent') }}
           </button>
         </div>
-        <label class="label" for="s-dateformat">{{ $t('settings.dateFormat') }}</label>
+        <label class="label" for="s-numbers">{{ $t('settings.numberFormat') }}</label>
         <select
-          id="s-dateformat"
+          id="s-numbers"
           class="input select"
-          :value="settings.dateFormat ?? 'auto'"
-          @change="(e) => repo.updateSettings({ dateFormat: val(e) as DateFormat })"
+          :value="formatChosen.numberStyle"
+          @change="(e) => repo.updateSettings({ numberStyle: val(e) as NumberStyle })"
         >
-          <option v-for="o in formatOptions" :key="o.dateFormat" :value="o.dateFormat">
-            {{ $t(`settings.format_${o.dateFormat}`) }} ({{ o.example }})
+          <option v-for="o in numberOptions" :key="o.value" :value="o.value">
+            {{
+              o.value === 'auto' ? `${$t('settings.format_auto')} (${o.example})` : o.example
+            }}
+          </option>
+        </select>
+        <label class="label" for="s-dates">{{ $t('settings.dateFormat') }}</label>
+        <select
+          id="s-dates"
+          class="input select"
+          :value="formatChosen.dateOrder"
+          @change="(e) => repo.updateSettings({ dateOrder: val(e) as DateOrderPref })"
+        >
+          <option v-for="o in dateOptions" :key="o.value" :value="o.value">
+            {{
+              o.value === 'auto' ? `${$t('settings.format_auto')} (${o.example})` : o.example
+            }}
           </option>
         </select>
         <label class="label" for="s-currency">{{ $t('settings.currency') }}</label>

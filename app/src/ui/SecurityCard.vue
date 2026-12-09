@@ -3,7 +3,7 @@ import type { SecurityEvent, SecurityKind } from '../core/security'
 import type { IconName } from './icons'
 import { useTranslation } from 'i18next-vue'
 import { onMounted, ref } from 'vue'
-import { formatLocale } from '../i18n'
+import { dateLocale } from '../i18n'
 import { account } from '../sync/account'
 import { ApiError, listSecurity, markSecuritySeen } from '../sync/api'
 import AppIcon from './AppIcon.vue'
@@ -60,7 +60,7 @@ function title(event: SecurityEvent) {
 }
 
 function when(event: SecurityEvent) {
-  return new Intl.DateTimeFormat(formatLocale.value, {
+  return new Intl.DateTimeFormat(dateLocale.value, {
     dateStyle: 'medium',
     timeStyle: 'short',
   }).format(new Date(event.at))

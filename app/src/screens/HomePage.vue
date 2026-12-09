@@ -32,7 +32,7 @@ import {
 } from '../core/home'
 import { stockLevels } from '../core/oil'
 import { oilEstimate, oliveEstimate, yearSummary } from '../core/yearReport'
-import { currencyPref, formatLocale, showKg, showPerKg } from '../i18n'
+import { currencyPref, dateLocale, formatLocale, showKg, showPerKg } from '../i18n'
 import { account } from '../sync/account'
 import AppIcon from '../ui/AppIcon.vue'
 import { entryDetails } from '../ui/entryDetails'
@@ -102,7 +102,7 @@ onMounted(() => {
 })
 onBeforeUnmount(() => headObserver?.disconnect())
 const dateLine = computed(() =>
-  new Intl.DateTimeFormat(formatLocale.value, {
+  new Intl.DateTimeFormat(dateLocale.value, {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
@@ -197,7 +197,7 @@ const countdown = computed(() => {
     next.days < 14
       ? translate('home.inDays', { count: next.days })
       : translate('home.inWeeks', { count: Math.round(next.days / 7) })
-  const started = new Intl.DateTimeFormat(formatLocale.value, {
+  const started = new Intl.DateTimeFormat(dateLocale.value, {
     day: 'numeric',
     month: 'long',
   }).format(parseISODate(next.lastStart))
@@ -388,7 +388,7 @@ function weekAt(shift: number) {
   return weekDays(addDays(today, shift * 7)).map((date) => ({
     date,
     day: Number(date.slice(8)),
-    weekday: new Intl.DateTimeFormat(formatLocale.value, { weekday: 'short' }).format(
+    weekday: new Intl.DateTimeFormat(dateLocale.value, { weekday: 'short' }).format(
       parseISODate(date),
     ),
     dots: dotsOn(date),
@@ -404,7 +404,7 @@ const weekTitle = computed(() => {
     return translate('home.lastWeek')
   }
   const days = week.value
-  const range = new Intl.DateTimeFormat(formatLocale.value, {
+  const range = new Intl.DateTimeFormat(dateLocale.value, {
     day: 'numeric',
     month: 'short',
   }).formatRange(parseISODate(days[0].date), parseISODate(days[6].date))
@@ -412,7 +412,7 @@ const weekTitle = computed(() => {
   return translate('home.weekOf', { range })
 })
 const monthTitle = computed(() =>
-  new Intl.DateTimeFormat(formatLocale.value, { month: 'long', year: 'numeric' }).format(
+  new Intl.DateTimeFormat(dateLocale.value, { month: 'long', year: 'numeric' }).format(
     parseISODate(today),
   ),
 )
@@ -443,7 +443,7 @@ function whenLabel(date: string) {
     return translate(`home.${relative}`)
   }
 
-  return new Intl.DateTimeFormat(formatLocale.value, {
+  return new Intl.DateTimeFormat(dateLocale.value, {
     weekday: 'long',
     day: 'numeric',
     month: 'short',

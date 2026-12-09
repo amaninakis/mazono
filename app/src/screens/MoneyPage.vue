@@ -16,7 +16,7 @@ import {
   taxEstimate,
 } from '../core/money'
 import { isUntrackedSale, stockLevels, trackedVintages } from '../core/oil'
-import { currencyPref, formatLocale, showKg, showPerKg } from '../i18n'
+import { currencyPref, dateLocale, formatLocale, showKg, showPerKg } from '../i18n'
 import { canDo, categoryName, locationName, useFarm } from '../ui/farm'
 import OilDrop from '../ui/OilDrop.vue'
 import { moneyPeriod } from '../ui/periods'
@@ -42,7 +42,7 @@ function perKgMoney(value: number) {
 }
 
 function day(isoDate: string) {
-  return new Intl.DateTimeFormat(formatLocale.value, {
+  return new Intl.DateTimeFormat(dateLocale.value, {
     day: 'numeric',
     month: 'short',
   }).format(parseISODate(isoDate))

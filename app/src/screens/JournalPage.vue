@@ -6,7 +6,7 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { addDays, monthGrid, parseISODate, todayISO } from '../core/dates'
 import { formatNumber } from '../core/format'
 import { isFutureMonth, monthsWithWork, shownMonth } from '../core/months'
-import { formatLocale, showKg } from '../i18n'
+import { dateLocale, formatLocale, showKg } from '../i18n'
 import { account } from '../sync/account'
 import AppIcon from '../ui/AppIcon.vue'
 import { entryDetails } from '../ui/entryDetails'
@@ -88,13 +88,13 @@ watch(month, (shown, before) => slideIn(days.value, shown > before ? 1 : -1), {
 })
 const weekdays = computed(() =>
   Array.from({ length: 7 }, (_, i) =>
-    new Intl.DateTimeFormat(formatLocale.value, { weekday: 'narrow' }).format(
+    new Intl.DateTimeFormat(dateLocale.value, { weekday: 'narrow' }).format(
       new Date(2024, 0, 1 + i),
     ),
   ),
 )
 const dayTitle = computed(() =>
-  new Intl.DateTimeFormat(formatLocale.value, {
+  new Intl.DateTimeFormat(dateLocale.value, {
     weekday: 'long',
     day: 'numeric',
     month: 'long',

@@ -4,7 +4,7 @@ import { computed, ref } from 'vue'
 import { parseISODate, seasonLabel } from '../../core/dates'
 import { formatNumber, formatYield } from '../../core/format'
 import { seasonHistory, yieldThroughSeason } from '../../core/reports'
-import { formatLocale, showKg } from '../../i18n'
+import { dateLocale, formatLocale, showKg } from '../../i18n'
 import AppIcon from '../AppIcon.vue'
 import { downloadCsv } from '../csv'
 import { useFarm } from '../farm'
@@ -36,7 +36,7 @@ function yieldAxis(value: number) {
 }
 
 function shortDate(isoDate: string) {
-  return new Intl.DateTimeFormat(formatLocale.value, {
+  return new Intl.DateTimeFormat(dateLocale.value, {
     day: 'numeric',
     month: 'short',
   }).format(parseISODate(isoDate))
@@ -138,7 +138,7 @@ const series = computed(() =>
       })),
     })),
 )
-const monthTicks = computed(() => seasonMonthTicks(startMonth.value, formatLocale.value))
+const monthTicks = computed(() => seasonMonthTicks(startMonth.value, dateLocale.value))
 
 function exportCsv() {
   downloadCsv(

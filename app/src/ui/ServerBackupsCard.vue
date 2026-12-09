@@ -2,7 +2,7 @@
 import type { ServerBackup } from '../core/syncFormat'
 import { useTranslation } from 'i18next-vue'
 import { computed, onMounted, ref } from 'vue'
-import { formatLocale } from '../i18n'
+import { dateLocale } from '../i18n'
 import {
   ApiError,
   backupDownloadUrl,
@@ -36,7 +36,7 @@ async function load() {
 onMounted(load)
 
 function when(time: number) {
-  return new Intl.DateTimeFormat(formatLocale.value, {
+  return new Intl.DateTimeFormat(dateLocale.value, {
     dateStyle: 'medium',
     timeStyle: 'short',
   }).format(new Date(time))

@@ -1,7 +1,13 @@
-import type { DateFormat, Language, WeightUnit } from '../core/types'
+import type { DateOrderPref, Language, NumberStyle, WeightUnit } from '../core/types'
 import i18n from 'i18next'
 import { computed, ref, watch } from 'vue'
-import { browserLanguage, formatLocaleFor, pickLanguage } from '../core/locale'
+import {
+  browserLanguage,
+  dateLocaleFor,
+  numberLocaleFor,
+  pickLanguage,
+  resolvedDateOrder,
+} from '../core/locale'
 import { STORE_NAME } from '../core/names'
 import { setPluralLanguage } from '../core/units'
 import { inPounds, savedPrice, savedWeight, shownPrice, shownWeight } from '../core/weight'
@@ -99,8 +105,9 @@ i18n.on('languageChanged', (lng) => {
 })
 setPluralLanguage(i18n.language as Language)
 
-/** The farm's date and number style setting ('auto' = detect). */
-export const dateFormatPref = ref<DateFormat>('auto')
+/** The grove's number style and date order ('auto' = detect). */
+export const numberStylePref = ref<NumberStyle>('auto')
+export const dateOrderPref = ref<DateOrderPref>('auto')
 
 /** Texts are redrawn when the weight unit changes (kg → lb in every text). */
 watch(weightPref, () => i18n.emit('loaded', {}))
@@ -128,14 +135,32 @@ export function savePerKg(value: number): number {
 /** The grove's currency, e.g. 'EUR'. */
 export const currencyPref = ref('EUR')
 
-/** Locale for formatting dates and numbers. Text follows `locale`, formats follow this. */
+function browserLanguages(): readonly string[] {
+  return typeof navigator !== 'undefined' ? (navigator.languages ?? [navigator.language]) : []
+}
+
+function timeZone() {
+  return new Intl.DateTimeFormat().resolvedOptions().timeZone
+}
+
+/** Locale for writing numbers (1.234,5 or 1,234.5…). Text follows `locale`, numbers this. */
 export const formatLocale = computed(() =>
-  formatLocaleFor(
+  numberLocaleFor(
     locale.value as Language,
-    dateFormatPref.value,
-    typeof navigator !== 'undefined' ? (navigator.languages ?? [navigator.language]) : [],
-    new Intl.DateTimeFormat().resolvedOptions().timeZone,
+    numberStylePref.value,
+    browserLanguages(),
+    timeZone(),
   ),
+)
+
+/** Locale for dates with month and day names, in the app language. */
+export const dateLocale = computed(() =>
+  dateLocaleFor(locale.value as Language, dateOrderPref.value, browserLanguages(), timeZone()),
+)
+
+/** The order numeric dates are written and typed in: 15/11/2026, 11/15/2026 or 2026-11-15. */
+export const dateOrder = computed(() =>
+  resolvedDateOrder(dateOrderPref.value, dateLocale.value),
 )
 
 export function setLanguage(lng: Language) {
