@@ -57,6 +57,8 @@ export interface AccountInfo {
   user: {
     id: string
     username: string
+    /** The name the person goes by ("Ανδρέας"); empty when not given. */
+    displayName?: string
     isOwner: boolean
     mustChangePassword: boolean
     /** May start a grove of their own (set by the installation owner). */

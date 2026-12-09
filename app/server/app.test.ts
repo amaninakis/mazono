@@ -499,3 +499,46 @@ describe('removing a grove', () => {
     expect((await remove('someone-elses')).statusCode).toBe(403)
   })
 })
+
+describe('display name', () => {
+  it('is saved on the account and comes back on every device', async () => {
+    const { cookies } = await setUp()
+    const saved = await app.inject({
+      method: 'POST',
+      url: '/api/me/name',
+      cookies,
+      payload: { name: '  Ανδρέας   Μανινάκης‏ ' },
+    })
+
+    expect(saved.statusCode).toBe(200)
+    expect(saved.json<AccountInfo>().user.displayName).toBe('Ανδρέας Μανινάκης')
+    const me = await app.inject({ method: 'GET', url: '/api/me', cookies })
+
+    expect(me.json<AccountInfo>().user.displayName).toBe('Ανδρέας Μανινάκης')
+  })
+
+  it('refuses names that are too long or not text', async () => {
+    const { cookies } = await setUp()
+    for (const name of ['x'.repeat(61), 42]) {
+      const response = await app.inject({
+        method: 'POST',
+        url: '/api/me/name',
+        cookies,
+        payload: { name },
+      })
+
+      expect(response.statusCode).toBe(400)
+    }
+  })
+
+  it('needs a signed-in user', async () => {
+    await setUp()
+    const response = await app.inject({
+      method: 'POST',
+      url: '/api/me/name',
+      payload: { name: 'Ανδρέας' },
+    })
+
+    expect(response.statusCode).toBe(401)
+  })
+})

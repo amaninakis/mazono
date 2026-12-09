@@ -9,6 +9,7 @@ import { parseDecimal } from '../core/progress'
 import { guessWeightUnit, roundKg, savedWeight } from '../core/weight'
 import { createFarm, importFarm } from '../db/repo'
 import { chooseLanguage, LANGUAGES, weightPref } from '../i18n'
+import { myName, setMyName } from '../sync/account'
 import AppLogo from '../ui/AppLogo.vue'
 
 interface UnitDraft {
@@ -24,6 +25,7 @@ interface FieldDraft {
 
 const { t: translate, i18next } = useTranslation()
 const step = ref(0)
+const yourName = ref(myName.value)
 const lang = ref<Language>(i18next.language as Language)
 const farmName = ref('')
 const currency = ref(
@@ -148,6 +150,8 @@ async function saveSetup() {
     weightUnit: weightUnit.value,
     setupDone: true,
   })
+  // Only for the greeting: a server that cannot be reached must not stop the setup.
+  await setMyName(yourName.value).catch(() => undefined)
 }
 
 async function restore(event: Event) {
@@ -205,6 +209,15 @@ async function restore(event: Event) {
           {{ $t(unit === 'kg' ? 'setup.weightKg' : 'setup.weightLb') }}
         </button>
       </div>
+      <label class="label" for="your-name">{{ $t('setup.yourName') }}</label>
+      <input
+        id="your-name"
+        v-model="yourName"
+        class="input"
+        autocomplete="given-name"
+        maxlength="60"
+        :placeholder="$t('setup.yourNamePlaceholder')"
+      />
       <label class="label" for="farm-name">{{ $t('setup.farmName') }}</label>
       <input
         id="farm-name"

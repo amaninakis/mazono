@@ -116,6 +116,8 @@ interface UserRow {
   must_change_password: number
   disabled: number
   may_create_grove: number
+  /** The name the person goes by in the app ("Ανδρέας"); empty when not given. */
+  display_name?: string
 }
 
 interface MembershipRow {
@@ -204,6 +206,7 @@ export async function buildServer(options: ServerOptions) {
       user: {
         id: user.id,
         username: user.username,
+        displayName: user.display_name ?? '',
         isOwner: !!user.is_owner,
         mustChangePassword: !!user.must_change_password,
         mayCreateGrove: !!user.is_owner || !!user.may_create_grove,
@@ -420,6 +423,21 @@ export async function buildServer(options: ServerOptions) {
   app.get('/api/me', async (request, reply) => {
     const user = signedInUser(request, reply)
     return user ? accountInfo(user) : await reply
+  })
+
+  /** Sets the name this person goes by in the app (shown in the greeting), or clears it. */
+  app.post<{ Body: { name?: unknown } }>('/api/me/name', async (request, reply) => {
+    const user = signedInUser(request, reply)
+    if (!user) {
+      return await reply
+    }
+    const name = cleanDisplayName(request.body?.name)
+    if (name == null) {
+      return await reply.code(400).send({ error: 'name' })
+    }
+    database.prepare('UPDATE users SET display_name = ? WHERE id = ?').run(name, user.id)
+
+    return accountInfo({ ...user, display_name: name })
   })
 
   /** The devices signed in to this account, most recently used first. */
@@ -1268,4 +1286,20 @@ export async function buildServer(options: ServerOptions) {
   }
 
   return await app
+}
+
+/**
+ * A display name as typed: trimmed, no control characters, at most 60 letters; null if not
+ * text.
+ */
+export function cleanDisplayName(value: unknown): string | null {
+  if (typeof value !== 'string') {
+    return null
+  }
+  const cleaned = value
+    .replaceAll(/[\p{Cc}\p{Cf}]/gu, '')
+    .replaceAll(/\s+/g, ' ')
+    .trim()
+
+  return [...cleaned].length > 60 ? null : cleaned
 }

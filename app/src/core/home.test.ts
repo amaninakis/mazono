@@ -1,7 +1,6 @@
 import type { Extraction, Field, TaskEntry, TaskType, Transaction } from './types'
 import { describe, expect, it } from 'vitest'
 import {
-  greetingName,
   greetingTime,
   homeFocus,
   homeOil,
@@ -233,13 +232,6 @@ describe('greeting', () => {
     expect(greetingTime(13)).toBe('afternoon')
     expect(greetingTime(21)).toBe('evening')
     expect(greetingTime(2)).toBe('evening')
-  })
-
-  it('uses a sign-in name only when it looks like a name', () => {
-    expect(greetingName('andreas')).toBe('Andreas')
-    expect(greetingName('ανδρέας')).toBe('Ανδρέας')
-    expect(greetingName('farm1')).toBeUndefined()
-    expect(greetingName(undefined)).toBeUndefined()
   })
 
   it('names today and yesterday', () => {

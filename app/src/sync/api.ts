@@ -229,6 +229,11 @@ export async function changePassword(current: string, next: string) {
   return await call<AccountInfo>('/api/password', { current, next })
 }
 
+/** The name used to greet this person ("" to use the sign-in name). */
+export async function saveMyName(name: string) {
+  return await call<AccountInfo>('/api/me/name', { name })
+}
+
 export async function syncCall(request: SyncRequest) {
   return await call<SyncResponse>('/api/sync', request, 60_000)
 }

@@ -31,7 +31,7 @@ import {
   saveKg,
   showKg,
 } from '../i18n'
-import { account } from '../sync/account'
+import { account, myName, setMyName } from '../sync/account'
 import AccountCard from '../ui/AccountCard.vue'
 import AppIcon from '../ui/AppIcon.vue'
 import AppLogo from '../ui/AppLogo.vue'
@@ -279,6 +279,15 @@ function renameBuiltin(
 
 function val(event: Event) {
   return (event.target as HTMLInputElement).value
+}
+
+/** The name in the greeting; kept on the phone even when the server cannot be reached. */
+async function saveYourName(event: Event) {
+  try {
+    await setMyName(val(event))
+  } catch {
+    showToast({ title: translate('settings.yourNameNotSaved') })
+  }
 }
 
 async function addField() {
@@ -574,6 +583,20 @@ watch(
     <PushCard
       v-if="section === 'security' && account.mode === 'server' && account.user?.isOwner"
     />
+
+    <section v-if="!section" class="card">
+      <label class="label" for="s-your-name">{{ $t('settings.yourName') }}</label>
+      <SettingInput
+        id="s-your-name"
+        class="input"
+        autocomplete="given-name"
+        maxlength="60"
+        :value="myName"
+        :placeholder="account.user?.username"
+        @blur="saveYourName"
+      />
+      <p class="hint">{{ $t('settings.yourNameHelp') }}</p>
+    </section>
 
     <section v-if="!section" class="card">
       <h2>{{ $t('settings.language') }}</h2>
