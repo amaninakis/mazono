@@ -130,7 +130,7 @@ const perField = computed(() => {
 const tabs = computed(() => [
   {
     id: 'extractions' as const,
-    label: `${translate('oil.extractions')} ${extractions.value.length}`,
+    label: `${translate('oil.extractionsTab')} ${extractions.value.length}`,
   },
   ...(perField.value.length
     ? [

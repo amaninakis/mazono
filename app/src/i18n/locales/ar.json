@@ -336,9 +336,10 @@
     "day": "التاريخ",
     "mill": "المعصرة",
     "fieldsTab": "القطع",
+    "extractionsTab": "العصرات",
     "stockTab": "المخزون",
     "transferShort": "نقل",
-    "ownUseShort": "استهلاك عائلي أو هدية",
+    "ownUseShort": "استهلاك أو هدية",
     "sellShort": "بيع"
   },
   "extraction": {
