@@ -1149,7 +1149,7 @@
     "nothingYet": "Τίποτα ακόμα. Πατήστε + για να γράψετε την πρώτη εργασία.",
     "today": "Σήμερα",
     "yesterday": "Χθες",
-    "oilKg": "{{kg}} kg ελαιόλαδο",
+    "oilKg": "{{kg}} κιλά ελαιόλαδο",
     "lastWeek": "Προηγούμενη εβδομάδα",
     "weekOf": "{{range}}",
     "weighedPlusEstimate": "{{weighed}} ζυγισμένα + ≈\u00a0{{estimated}} εκτίμηση",
