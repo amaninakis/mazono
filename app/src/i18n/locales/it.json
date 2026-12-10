@@ -1190,7 +1190,10 @@
     "oilNet": "Olio netto",
     "grossPlusEstimate": "{{made}} prodotti + ≈ {{estimated}} stimati",
     "harvestDone": "La raccolta è finita!",
-    "harvestDoneStats": "Ulivi: {{trees}} · Terreni: {{fields}} · Giorni di lavoro: {{days}}",
+    "doneOf": "{{done}} di {{total}}",
+    "statTrees": "Ulivi",
+    "statFields": "Terreni",
+    "statDays": "Giorni di raccolta",
     "goodHarvest": "Buon raccolto!",
     "seeYear": "Vedi l’annata"
   },

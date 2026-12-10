@@ -1190,7 +1190,10 @@
     "oilNet": "Καθαρό ελαιόλαδο",
     "grossPlusEstimate": "{{made}} παραχθέν + ≈ {{estimated}} εκτίμηση",
     "harvestDone": "Το μάζεμα τελείωσε!",
-    "harvestDoneStats": "Δέντρα: {{trees}} · Χωράφια: {{fields}} · Μέρες δουλειάς: {{days}}",
+    "doneOf": "{{done}} από {{total}}",
+    "statTrees": "Δέντρα",
+    "statFields": "Χωράφια",
+    "statDays": "Μέρες μαζέματος",
     "goodHarvest": "Καλή σοδειά!",
     "seeYear": "Δείτε τη χρονιά"
   },

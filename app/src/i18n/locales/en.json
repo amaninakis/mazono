@@ -1190,7 +1190,10 @@
     "oilNet": "Net olive oil",
     "grossPlusEstimate": "{{made}} produced + ≈ {{estimated}} estimated",
     "harvestDone": "The harvest is done!",
-    "harvestDoneStats": "Trees: {{trees}} · Fields: {{fields}} · Days of work: {{days}}",
+    "doneOf": "{{done}} of {{total}}",
+    "statTrees": "Trees",
+    "statFields": "Fields",
+    "statDays": "Harvest days",
     "goodHarvest": "Here’s to a good crop!",
     "seeYear": "See the year"
   },

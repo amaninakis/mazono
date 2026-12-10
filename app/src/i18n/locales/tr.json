@@ -1190,7 +1190,10 @@
     "oilNet": "Net zeytinyağı",
     "grossPlusEstimate": "{{made}} üretildi + ≈ {{estimated}} tahmin",
     "harvestDone": "Hasat bitti!",
-    "harvestDoneStats": "Ağaç: {{trees}} · Tarla: {{fields}} · İş günü: {{days}}",
+    "doneOf": "{{total}} içinden {{done}}",
+    "statTrees": "Ağaç",
+    "statFields": "Tarla",
+    "statDays": "Hasat günü",
     "goodHarvest": "Bereketli olsun!",
     "seeYear": "Sezonu görün"
   },

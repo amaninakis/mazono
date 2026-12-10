@@ -1310,7 +1310,10 @@
     "oilNet": "الزيت الصافي",
     "grossPlusEstimate": "{{made}} منتَج + ≈ {{estimated}} تقديرًا",
     "harvestDone": "انتهى القطاف!",
-    "harvestDoneStats": "الأشجار: {{trees}} · القطع: {{fields}} · أيام العمل: {{days}}",
+    "doneOf": "{{done}} من {{total}}",
+    "statTrees": "الأشجار",
+    "statFields": "القطع",
+    "statDays": "أيام القطاف",
     "goodHarvest": "موسم مبارك!",
     "seeYear": "عرض الموسم"
   },
