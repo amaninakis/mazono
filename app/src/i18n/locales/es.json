@@ -1190,7 +1190,10 @@
     "oilNet": "Aceite neto",
     "grossPlusEstimate": "{{made}} producidos + ≈ {{estimated}} estimados",
     "harvestDone": "¡La recolección ha terminado!",
-    "harvestDoneStats": "Olivos: {{trees}} · Parcelas: {{fields}} · Días de trabajo: {{days}}",
+    "doneOf": "{{done}} de {{total}}",
+    "statTrees": "Olivos",
+    "statFields": "Parcelas",
+    "statDays": "Días de cosecha",
     "goodHarvest": "¡Buena cosecha!",
     "seeYear": "Ver la campaña"
   },

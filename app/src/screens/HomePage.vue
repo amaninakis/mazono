@@ -193,16 +193,18 @@ const harvestStats = computed(() => {
       : 0
 
   return {
-    trees: formatNumber(ring?.total ?? 0, formatLocale.value, 0),
-    fields: formatNumber(ring?.fieldsTotal ?? 0, formatLocale.value, 0),
+    trees: translate('home.doneOf', {
+      done: formatNumber(ring?.done ?? 0, formatLocale.value, 0),
+      total: formatNumber(ring?.total ?? 0, formatLocale.value, 0),
+    }),
+    fields: translate('home.doneOf', {
+      done: formatNumber(ring?.fieldsFinished ?? 0, formatLocale.value, 0),
+      total: formatNumber(ring?.fieldsTotal ?? 0, formatLocale.value, 0),
+    }),
     days: formatNumber(days, formatLocale.value, 0),
   }
 })
-/** Broken only between its parts, never inside "Μέρες δουλειάς: 23". */
-const harvestStatParts = computed(() =>
-  translate('home.harvestDoneStats', harvestStats.value).split(' · '),
-)
-/** The save that finished the harvest: the ring fills and glows, then the card wipes in. */
+/** The save that finished the harvest: the ring fills and glows, then the card turns green. */
 const celebrating = ref(false)
 watch(
   [harvestJustFinished, sheetIsOpen],
@@ -586,79 +588,113 @@ function millName(id: string | undefined) {
 
     <!-- The task that leads: a ring, or a field checklist for work done per field -->
     <template v-if="seeWork && mainTask && mainRing">
-      <section v-if="mainRing.unit === 'trees' && shownRing" class="card home-ring">
-        <svg
-          class="ring"
-          :class="{ glow: celebrating }"
-          viewBox="0 0 96 96"
-          width="96"
-          height="96"
-          aria-hidden="true"
-        >
-          <circle class="ring-track" cx="48" cy="48" r="42" />
-          <circle
-            v-if="shownRing.done > 0"
-            class="ring-fill"
-            cx="48"
-            cy="48"
-            r="42"
-            :stroke-dasharray="arc(fraction(shownRing), 42)"
-            transform="rotate(-90 48 48)"
-          />
-          <text x="48" y="48" class="ring-text">
-            {{ Math.round(fraction(shownRing) * 100) }}%
-          </text>
-        </svg>
-        <span class="home-ring-text">
-          <span class="home-ring-label">
-            <!-- The whole card opens the task form (or the journal): this link covers it -->
-            <RouterLink
-              :to="editWork ? '/new' : '/journal'"
-              class="muted small home-ring-open"
-              >{{ $t('home.thisYear', { task: taskName(translate, mainTask) }) }}</RouterLink
-            >
-            <PageLink v-if="figuresLink" to="/reports" class="home-link">
-              {{ $t('home.details') }} ›
-            </PageLink>
-          </span>
-          <strong class="home-big-line" :class="{ bump: doneMoving }">{{
-            amountOf(shownRing)
-          }}</strong>
-          <span class="muted small" :class="{ bump: finishedMoving }">
-            <AppIcon name="check" :size="14" class="inline-icon" />
-            {{
-              $t('home.fieldsFinished', {
-                done: Math.round(finishedShown),
-                total: mainRing.fieldsTotal,
-              })
-            }}
-          </span>
-          <span v-if="mainRing.next" class="small">
-            {{ $t('home.carryOn') }} <strong>{{ fieldName(mainRing.next.fieldId) }}</strong>
-            <template v-if="mainRing.next.remaining">
-              · {{ $t('journal.trees', { count: mainRing.next.remaining }) }}
-            </template>
-          </span>
-        </span>
-      </section>
-
       <section
-        v-if="mainRing.unit === 'trees' && harvestComplete"
-        class="card home-done-card"
-        :class="{ wipe: celebrating }"
-        role="status"
+        v-if="mainRing.unit === 'trees' && shownRing"
+        class="card home-ring"
+        :class="{ complete: harvestComplete }"
       >
-        <p class="home-done-title">{{ $t('home.harvestDone') }}</p>
-        <p>
-          <template v-for="(part, i) in harvestStatParts" :key="i">
-            <template v-if="i > 0"> · </template><span class="nowrap">{{ part }}</span>
-          </template>
-        </p>
-        <p>{{ $t('home.goodHarvest') }}</p>
-        <PageLink to="/reports" class="home-done-link">{{ $t('home.seeYear') }} ›</PageLink>
+        <div v-if="!harvestComplete || celebrating" class="home-ring-progress">
+          <svg
+            class="ring"
+            :class="{ glow: celebrating }"
+            viewBox="0 0 96 96"
+            width="96"
+            height="96"
+            aria-hidden="true"
+          >
+            <circle class="ring-track" cx="48" cy="48" r="42" />
+            <circle
+              v-if="shownRing.done > 0"
+              class="ring-fill"
+              cx="48"
+              cy="48"
+              r="42"
+              :stroke-dasharray="arc(fraction(shownRing), 42)"
+              transform="rotate(-90 48 48)"
+            />
+            <text x="48" y="48" class="ring-text">
+              {{ Math.round(fraction(shownRing) * 100) }}%
+            </text>
+          </svg>
+          <span class="home-ring-text">
+            <span class="home-ring-label">
+              <!-- The whole card opens the task form (or the journal): this link covers it -->
+              <RouterLink
+                :to="editWork ? '/new' : '/journal'"
+                class="muted small home-ring-open"
+                >{{ $t('home.thisYear', { task: taskName(translate, mainTask) }) }}</RouterLink
+              >
+              <PageLink v-if="figuresLink" to="/reports" class="home-link">
+                {{ $t('home.details') }} ›
+              </PageLink>
+            </span>
+            <strong class="home-big-line" :class="{ bump: doneMoving }">{{
+              amountOf(shownRing)
+            }}</strong>
+            <span class="muted small" :class="{ bump: finishedMoving }">
+              <AppIcon name="check" :size="14" class="inline-icon" />
+              {{
+                $t('home.fieldsFinished', {
+                  done: Math.round(finishedShown),
+                  total: mainRing.fieldsTotal,
+                })
+              }}
+            </span>
+            <span v-if="mainRing.next" class="small">
+              {{ $t('home.carryOn') }} <strong>{{ fieldName(mainRing.next.fieldId) }}</strong>
+              <template v-if="mainRing.next.remaining">
+                · {{ $t('journal.trees', { count: mainRing.next.remaining }) }}
+              </template>
+            </span>
+          </span>
+        </div>
+
+        <!-- The harvest is done in every field: the card turns green and says so -->
+        <div
+          v-if="harvestComplete"
+          class="home-ring-done"
+          :class="{ wipe: celebrating }"
+          role="status"
+        >
+          <svg class="ring" viewBox="0 0 96 96" width="96" height="96" aria-hidden="true">
+            <circle class="ring-track" cx="48" cy="48" r="42" />
+            <circle
+              class="ring-fill"
+              cx="48"
+              cy="48"
+              r="42"
+              :stroke-dasharray="arc(fraction(shownRing), 42)"
+              transform="rotate(-90 48 48)"
+            />
+            <text x="48" y="48" class="ring-text">
+              {{ Math.round(fraction(shownRing) * 100) }}%
+            </text>
+          </svg>
+          <div class="home-done-body">
+            <p class="home-done-title">{{ $t('home.harvestDone') }}</p>
+            <ul class="home-done-stats">
+              <li>
+                <span>{{ $t('home.statTrees') }}</span>
+                <strong>{{ harvestStats.trees }}</strong>
+              </li>
+              <li>
+                <span>{{ $t('home.statFields') }}</span>
+                <strong>{{ harvestStats.fields }}</strong>
+              </li>
+              <li>
+                <span>{{ $t('home.statDays') }}</span>
+                <strong>{{ harvestStats.days }}</strong>
+              </li>
+            </ul>
+            <p class="home-done-wish">{{ $t('home.goodHarvest') }}</p>
+            <PageLink to="/reports" class="home-done-link"
+              >{{ $t('home.seeYear') }} ›</PageLink
+            >
+          </div>
+        </div>
       </section>
 
-      <section v-else class="card home-checklist">
+      <section v-else-if="mainRing.unit !== 'trees'" class="card home-checklist">
         <div class="home-checklist-head">
           <div>
             <p class="muted small">

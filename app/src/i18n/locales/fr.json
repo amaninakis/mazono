@@ -1190,7 +1190,10 @@
     "oilNet": "Huile nette",
     "grossPlusEstimate": "{{made}} produits + ≈ {{estimated}} estimés",
     "harvestDone": "La récolte est terminée\u00a0!",
-    "harvestDoneStats": "Oliviers\u00a0: {{trees}} · Parcelles\u00a0: {{fields}} · Jours de travail\u00a0: {{days}}",
+    "doneOf": "{{done}} sur {{total}}",
+    "statTrees": "Oliviers",
+    "statFields": "Parcelles",
+    "statDays": "Jours de récolte",
     "goodHarvest": "Bonne récolte\u00a0!",
     "seeYear": "Voir la campagne"
   },

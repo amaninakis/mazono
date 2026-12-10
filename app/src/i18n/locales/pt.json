@@ -1190,7 +1190,10 @@
     "oilNet": "Azeite líquido",
     "grossPlusEstimate": "{{made}} produzidos + ≈ {{estimated}} estimados",
     "harvestDone": "A apanha terminou!",
-    "harvestDoneStats": "Oliveiras: {{trees}} · Parcelas: {{fields}} · Dias de trabalho: {{days}}",
+    "doneOf": "{{done}} de {{total}}",
+    "statTrees": "Oliveiras",
+    "statFields": "Parcelas",
+    "statDays": "Dias de colheita",
     "goodHarvest": "Boa colheita!",
     "seeYear": "Ver a campanha"
   },

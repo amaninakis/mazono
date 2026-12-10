@@ -1005,7 +1005,9 @@ fieldset.plain:disabled .btn, fieldset.plain:disabled .input { opacity: 0.7; }
 .ring-track { fill: none; stroke: var(--accent-soft); stroke-width: 10; }
 .ring-fill { fill: none; stroke: var(--grow); stroke-width: 10; stroke-linecap: round; transition: stroke-dasharray 0.4s ease-out; }
 .ring-text { fill: var(--ink); font-size: 20px; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
-.page.home .home-ring { display: flex; align-items: center; gap: 16px; }
+.page.home .home-ring { display: grid; padding: 0; }
+.page.home .home-ring > * { grid-area: 1 / 1; min-width: 0; }
+.home-ring-progress { display: flex; align-items: center; gap: 16px; padding: 14px; }
 .home-ring .ring { flex: none; }
 .home-ring-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
 /* The ring card opens the task form from anywhere on it (its first link covers the card), and
@@ -1018,7 +1020,7 @@ fieldset.plain:disabled .btn, fieldset.plain:disabled .input { opacity: 0.7; }
 /* Small phones: a slightly smaller ring leaves room for the top line in one row. */
 @media (max-width: 380px) {
   .home-ring .ring { width: 80px; height: 80px; }
-  .page.home .home-ring { gap: 12px; }
+  .home-ring-progress { gap: 12px; }
 }
 
 .home-task-dot { display: inline-grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 12px;
@@ -1419,25 +1421,54 @@ fieldset.plain:disabled .btn, fieldset.plain:disabled .input { opacity: 0.7; }
 .field-chip.just-done::after { content: ''; position: absolute; inset: -2px; border: 3px solid var(--grow); border-radius: inherit; pointer-events: none; animation: chip-burst 0.6s ease-out forwards; }
 .bump { display: inline-block; animation: moment-bump 0.3s ease-out; }
 .ring.glow { animation: ring-glow 1s ease-out 0.7s; }
-.home-done-card { background: var(--grow); border-color: transparent; color: var(--on-accent); text-align: center; }
-.page.home .home-done-card { color: var(--on-accent); }
-.home-done-card p { margin: 0 0 4px; }
-.home-done-card .nowrap { white-space: nowrap; }
+/* The ring card, finished: the ring is full, the card turns green and says so. On a phone the ring
+   sits on top and the figures are three tiles; on a computer the ring is beside a list. */
+.page.home .home-ring.complete { border-color: transparent; overflow: hidden; }
+.home-ring-done { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; margin: -1px; padding: 15px; text-align: center;
+  background: var(--grow); color: var(--on-accent); }
+.page.home .home-ring-done { color: var(--on-accent); }
+.home-ring-done .ring-track { stroke: color-mix(in srgb, var(--on-accent) 28%, transparent); }
+.home-ring-done .ring-fill { stroke: var(--on-accent); }
+.home-ring-done .ring-text { fill: var(--on-accent); }
+.home-done-body { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; min-width: 0; }
+.home-done-body p { margin: 0; }
 .home-done-title { font-size: 1.35rem; font-weight: 600; }
+.home-done-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; width: 100%; margin: 6px 0 0; padding: 0; list-style: none; }
+.home-done-stats li { display: flex; flex-direction: column-reverse; justify-content: flex-end; padding: 8px 2px; border-radius: 10px;
+  background: color-mix(in srgb, var(--on-accent) 12%, transparent); font-size: 0.8125rem; }
+.home-done-stats strong { font-size: 1.1rem; font-weight: 600; white-space: nowrap; }
+.home-done-body .home-done-wish { margin-top: 8px; }
+@media (min-width: 1024px) {
+  .home-ring-done { flex-direction: row; align-items: flex-start; gap: 16px; text-align: start; }
+  .home-ring-done .ring { flex: none; }
+  .home-done-body { align-items: stretch; flex: 1; }
+  .home-done-stats { display: block; }
+  .home-done-stats li { flex-direction: row; justify-content: space-between; gap: 10px; padding: 3px 0; border-radius: 0; background: none;
+    border-top: 1px solid color-mix(in srgb, var(--on-accent) 22%, transparent); font-size: 1rem; }
+  .home-done-stats li:first-child { border-top: 0; }
+  .home-done-link { justify-content: center; }
+}
+.home-ring-done.wipe { animation: card-wipe 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.75s both; }
+.home-ring-done.wipe .home-done-body > * { animation: done-in 0.35s ease-out both; }
+.home-ring-done.wipe .home-done-body > :nth-child(1) { animation-delay: 1.3s; }
+.home-ring-done.wipe .home-done-body > :nth-child(2) { animation-delay: 1.45s; }
+.home-ring-done.wipe .home-done-body > :nth-child(3) { animation-delay: 1.6s; }
+.home-ring-done.wipe .home-done-body > :nth-child(4) { animation-delay: 1.75s; }
 .home-done-link { display: inline-flex; align-items: center; min-height: var(--tap); margin-top: 8px; padding: 0 16px; border: 2px solid currentColor; border-radius: 999px; color: inherit; font-weight: 600; text-decoration: none; }
-.home-done-card.wipe { animation: card-wipe 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.75s both; }
 @keyframes save-pulse { 0% { transform: scale(0.97); } 45% { transform: scale(1.035); } 100% { transform: scale(1); } }
 @keyframes save-ripple { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--grow) 45%, transparent); } to { box-shadow: 0 0 0 12px transparent; } }
 @keyframes chip-burst { from { transform: scale(0.95); opacity: 0.9; } to { transform: scale(1.2); opacity: 0; } }
 @keyframes moment-bump { 40% { transform: scale(1.06); } }
 @keyframes ring-glow { 35% { filter: drop-shadow(0 0 10px color-mix(in srgb, var(--grow) 55%, transparent)); } }
+@keyframes done-in { from { opacity: 0; transform: translateY(6px); } }
 @keyframes card-wipe { from { clip-path: inset(0 100% 0 0 round 14px); } to { clip-path: inset(0 0 0 0 round 14px); } }
 @keyframes moment-fade { from { opacity: 0.4; } }
-[dir='rtl'] .home-done-card.wipe { animation-name: card-wipe-rtl; }
+[dir='rtl'] .home-ring-done.wipe { animation-name: card-wipe-rtl; }
 @keyframes card-wipe-rtl { from { clip-path: inset(0 0 0 100% round 14px); } to { clip-path: inset(0 0 0 0 round 14px); } }
 @media (prefers-reduced-motion: reduce) {
   .save-btn.done, .field-chip.just-done, .bump, .ring.glow { animation: moment-fade 0.15s ease-out; }
-  .home-done-card.wipe, [dir='rtl'] .home-done-card.wipe { animation: moment-fade 0.3s ease-out 0.15s both; }
+  .home-ring-done.wipe, [dir='rtl'] .home-ring-done.wipe { animation: moment-fade 0.3s ease-out 0.15s both; }
+  .home-ring-done.wipe .home-done-body > * { animation: none; }
   .save-btn.done::after, .field-chip.just-done::after { display: none; }
 }
 .home-ring .ring-fill { transition: none; } /* the figure counts up frame by frame (ui/easedNumber.ts) */
