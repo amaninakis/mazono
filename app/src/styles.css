@@ -1421,40 +1421,42 @@ fieldset.plain:disabled .btn, fieldset.plain:disabled .input { opacity: 0.7; }
 .field-chip.just-done::after { content: ''; position: absolute; inset: -2px; border: 3px solid var(--grow); border-radius: inherit; pointer-events: none; animation: chip-burst 0.6s ease-out forwards; }
 .bump { display: inline-block; animation: moment-bump 0.3s ease-out; }
 .ring.glow { animation: ring-glow 1s ease-out 0.7s; }
-/* The ring card, finished: the ring is full, the card turns green and says so. On a phone the ring
-   sits on top and the figures are three tiles; on a computer the ring is beside a list. */
+/* The ring card, finished: the ring is full, the card turns green and says so, in about the
+   height of the ring card. The ring sits beside the text and the three figures are tiles under
+   it; on a computer the figures sit beside the ring too. The whole card opens "See the year". */
 .page.home .home-ring.complete { border-color: transparent; overflow: hidden; }
-.home-ring-done { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; margin: -1px; padding: 15px; text-align: center;
+.home-ring-done { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 6px 14px; margin: -1px; padding: 13px 15px;
   background: var(--grow); color: var(--on-accent); }
 .page.home .home-ring-done { color: var(--on-accent); }
+.home-ring-done .ring { width: 76px; height: 76px; }
 .home-ring-done .ring-track { stroke: color-mix(in srgb, var(--on-accent) 28%, transparent); }
 .home-ring-done .ring-fill { stroke: var(--on-accent); }
 .home-ring-done .ring-text { fill: var(--on-accent); }
-.home-done-body { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; min-width: 0; }
-.home-done-body p { margin: 0; }
-.home-done-title { font-size: 1.35rem; font-weight: 600; }
-.home-done-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; width: 100%; margin: 6px 0 0; padding: 0; list-style: none; }
-.home-done-stats li { display: flex; flex-direction: column-reverse; justify-content: flex-end; padding: 8px 2px; border-radius: 10px;
-  background: color-mix(in srgb, var(--on-accent) 12%, transparent); font-size: 0.8125rem; }
-.home-done-stats strong { font-size: 1.1rem; font-weight: 600; white-space: nowrap; }
-.home-done-body .home-done-wish { margin-top: 8px; }
-@media (min-width: 1024px) {
-  .home-ring-done { flex-direction: row; align-items: flex-start; gap: 16px; text-align: start; }
-  .home-ring-done .ring { flex: none; }
-  .home-done-body { align-items: stretch; flex: 1; }
-  .home-done-stats { display: block; }
-  .home-done-stats li { flex-direction: row; justify-content: space-between; gap: 10px; padding: 3px 0; border-radius: 0; background: none;
-    border-top: 1px solid color-mix(in srgb, var(--on-accent) 22%, transparent); font-size: 1rem; }
-  .home-done-stats li:first-child { border-top: 0; }
-  .home-done-link { justify-content: center; }
+.home-done-head { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.home-done-head p { margin: 0; }
+.home-done-title { font-size: 1.2rem; font-weight: 600; }
+.home-done-wish { font-size: 0.9375rem; }
+.home-done-link { align-self: flex-start; color: inherit; font-size: 0.9375rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.home-done-link::after { content: ''; position: absolute; inset: 0; }
+.home-done-stats { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 2px 0 0; padding: 0; list-style: none; }
+.home-done-stats li { display: flex; flex-direction: column-reverse; justify-content: flex-end; padding: 6px 2px; border-radius: 10px; text-align: center;
+  background: color-mix(in srgb, var(--on-accent) 12%, transparent); font-size: 0.8rem; line-height: 1.2; }
+.home-done-stats strong { font-size: 1.05rem; font-weight: 600; white-space: nowrap; line-height: 1.2; }
+/* Wide enough for the ring beside the figures (the left column is narrow just past 1024px) */
+@media (min-width: 1280px) {
+  .home-ring-done .ring { grid-row: 1 / span 2; }
+  .home-done-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 2px 12px; }
+  .home-done-title { grid-column: 1; grid-row: 1; }
+  .home-done-wish { grid-column: 1 / -1; grid-row: 2; }
+  .home-done-link { grid-column: 2; grid-row: 1; align-self: baseline; white-space: nowrap; }
+  .home-done-stats { grid-column: 2; }
 }
 .home-ring-done.wipe { animation: card-wipe 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.75s both; }
-.home-ring-done.wipe .home-done-body > * { animation: done-in 0.35s ease-out both; }
-.home-ring-done.wipe .home-done-body > :nth-child(1) { animation-delay: 1.3s; }
-.home-ring-done.wipe .home-done-body > :nth-child(2) { animation-delay: 1.45s; }
-.home-ring-done.wipe .home-done-body > :nth-child(3) { animation-delay: 1.6s; }
-.home-ring-done.wipe .home-done-body > :nth-child(4) { animation-delay: 1.75s; }
-.home-done-link { display: inline-flex; align-items: center; min-height: var(--tap); margin-top: 8px; padding: 0 16px; border: 2px solid currentColor; border-radius: 999px; color: inherit; font-weight: 600; text-decoration: none; }
+.home-ring-done.wipe .home-done-head > *, .home-ring-done.wipe .home-done-stats { animation: done-in 0.35s ease-out both; }
+.home-ring-done.wipe .home-done-head > :nth-child(1) { animation-delay: 1.3s; }
+.home-ring-done.wipe .home-done-head > :nth-child(2) { animation-delay: 1.45s; }
+.home-ring-done.wipe .home-done-head > :nth-child(3) { animation-delay: 1.6s; }
+.home-ring-done.wipe .home-done-stats { animation-delay: 1.75s; }
 @keyframes save-pulse { 0% { transform: scale(0.97); } 45% { transform: scale(1.035); } 100% { transform: scale(1); } }
 @keyframes save-ripple { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--grow) 45%, transparent); } to { box-shadow: 0 0 0 12px transparent; } }
 @keyframes chip-burst { from { transform: scale(0.95); opacity: 0.9; } to { transform: scale(1.2); opacity: 0; } }
@@ -1468,7 +1470,7 @@ fieldset.plain:disabled .btn, fieldset.plain:disabled .input { opacity: 0.7; }
 @media (prefers-reduced-motion: reduce) {
   .save-btn.done, .field-chip.just-done, .bump, .ring.glow { animation: moment-fade 0.15s ease-out; }
   .home-ring-done.wipe, [dir='rtl'] .home-ring-done.wipe { animation: moment-fade 0.3s ease-out 0.15s both; }
-  .home-ring-done.wipe .home-done-body > * { animation: none; }
+  .home-ring-done.wipe .home-done-head > *, .home-ring-done.wipe .home-done-stats { animation: none; }
   .save-btn.done::after, .field-chip.just-done::after { display: none; }
 }
 .home-ring .ring-fill { transition: none; } /* the figure counts up frame by frame (ui/easedNumber.ts) */
