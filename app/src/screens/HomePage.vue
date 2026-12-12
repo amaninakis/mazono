@@ -670,27 +670,27 @@ function millName(id: string | undefined) {
               {{ Math.round(fraction(shownRing) * 100) }}%
             </text>
           </svg>
-          <div class="home-done-body">
+          <div class="home-done-head">
             <p class="home-done-title">{{ $t('home.harvestDone') }}</p>
-            <ul class="home-done-stats">
-              <li>
-                <span>{{ $t('home.statTrees') }}</span>
-                <strong>{{ harvestStats.trees }}</strong>
-              </li>
-              <li>
-                <span>{{ $t('home.statFields') }}</span>
-                <strong>{{ harvestStats.fields }}</strong>
-              </li>
-              <li>
-                <span>{{ $t('home.statDays') }}</span>
-                <strong>{{ harvestStats.days }}</strong>
-              </li>
-            </ul>
             <p class="home-done-wish">{{ $t('home.goodHarvest') }}</p>
             <PageLink to="/reports" class="home-done-link"
               >{{ $t('home.seeYear') }} ›</PageLink
             >
           </div>
+          <ul class="home-done-stats">
+            <li>
+              <span>{{ $t('home.statTrees') }}</span>
+              <strong>{{ harvestStats.trees }}</strong>
+            </li>
+            <li>
+              <span>{{ $t('home.statFields') }}</span>
+              <strong>{{ harvestStats.fields }}</strong>
+            </li>
+            <li>
+              <span>{{ $t('home.statDays') }}</span>
+              <strong>{{ harvestStats.days }}</strong>
+            </li>
+          </ul>
         </div>
       </section>
 
