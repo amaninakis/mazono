@@ -201,10 +201,10 @@
     "unitSuggestions": "Aggiungine uno comune",
     "halfOf": "Metà di",
     "isHalfOf": "È la metà di un’altra unità?",
-    "halfOfNone": "Niente (conta da solo)",
+    "halfOfNone": "No, è un’unità a sé",
     "halfOfHelp": "Conta come ½ {{unit}} nei totali e nei pesi.",
     "linkHalfQuestion": "{{half}} = ½ {{full}}?",
-    "linkHalfHelp": "Li colleghi per contarli insieme nei totali e nei pesi; la metà pesa la metà.",
+    "linkHalfHelp": "Li colleghi per contarli insieme nei totali e nei pesi. Così un mezzo sacco pesa metà di un sacco.",
     "linkHalf": "Collega",
     "taskTypes": "Tipi di lavoro",
     "activeMonths": "Proposto a",
@@ -710,8 +710,8 @@
       "trees": "Ulivi raccolti",
       "sales": "Entrate dalle vendite di olio"
     },
-    "broke_one": "Hai battuto {{count}} record quest’annata!",
-    "broke_other": "Hai battuto {{count}} record quest’annata!",
+    "broke_one": "Hai battuto {{count}} record quest’annata",
+    "broke_other": "Hai battuto {{count}} record quest’annata",
     "newTag": "NUOVO",
     "newThisYear": "★ Nuovo quest’annata",
     "nick": {
@@ -728,15 +728,15 @@
     },
     "quip": {
       "bestYear": "Nessuna annata l’ha ancora eguagliata.",
-      "bestYieldYear": "Olive piene di olio.",
-      "bestFieldYear": "I suoi ulivi danno il massimo.",
+      "bestYieldYear": "Le olive hanno dato più olio d’oliva.",
+      "bestFieldYear": "La sua annata migliore finora.",
       "topField": "Anno dopo anno, il più ricco.",
       "bestProduction": "Meno olive per ogni chilo di olio.",
       "biggestProduction": "Un serbatoio pieno dal frantoio.",
       "biggestDay": "Le braccia se lo ricordano ancora.",
-      "mostTreesDay": "Ulivo dopo ulivo, fino al tramonto.",
+      "mostTreesDay": "Il giorno con più alberi.",
       "lowestAcidity": "Ben sotto il limite dello 0,8% dell’extravergine.",
-      "bestPrice": "Il tuo olio valeva ogni centesimo."
+      "bestPrice": "Il miglior prezzo che hai ottenuto."
     },
     "close": {
       "title": "Ci sei quasi!",
@@ -759,9 +759,9 @@
       "bestPrice": "Prezzo di vendita al chilo"
     },
     "wrap": {
-      "title": "Bel lavoro quest’annata!",
+      "title": "L’annata in numeri",
       "text": "Hai prodotto {{kg}} di olio, il {{percent}}% della tua annata migliore ({{season}}).",
-      "bestTitle": "La tua annata migliore finora!",
+      "bestTitle": "La tua annata migliore finora",
       "bestText": "Hai prodotto {{kg}} di olio, più che in qualsiasi altra annata.",
       "firstText": "Hai prodotto {{kg}} di olio.",
       "next": "Alla prossima annata!"
@@ -835,7 +835,7 @@
     "errorSameAsTemporary": "Scegli una password diversa da quella temporanea.",
     "errorTemporary": "La password temporanea è sbagliata.",
     "setupCode": "Codice di installazione",
-    "setupCodeOutside": "Ha aperto Mazono da fuori della sua rete, per questo chiede una prova che l’ha installato lei.",
+    "setupCodeOutside": "Ha aperto Mazono da internet, non dalla sua rete, per questo chiede il codice di installazione.",
     "setupCodeHelp": "Chi ha installato il server lo trova nel suo registro (docker compose logs mazono). Serve solo questa volta.",
     "errorCodeMissing": "Inserisci il codice di installazione.",
     "errorCode": "Il codice di installazione non è giusto. Controllalo nel registro del server.",
