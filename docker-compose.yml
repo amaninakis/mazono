@@ -1,6 +1,12 @@
 # Mazono: the app, sign-in and sync. Data (and 14 daily backups) live in the mazono_data
 # volume, at /data inside the container.
 #
+# This one file is all you need: it uses the published image, so there is nothing to build.
+#   curl -fsSLO https://github.com/amaninakis/mazono/releases/latest/download/docker-compose.yml
+#
+# Update to the latest release (the app tells the installation owner when there is one):
+#   docker compose pull && docker compose up -d
+#
 # Home lab / private use (reach it through Tailscale):
 #   docker compose up -d
 #   tailscale serve --bg 8080        # gives you https://<machine>.<tailnet>.ts.net
@@ -15,19 +21,24 @@
 #   MAZONO_PORT=8080                        the port on this computer (8080)
 #   MAZONO_URL=https://elies.example.org    the address people open, shown in the log
 #   MAZONO_DATA_VOLUME=my_existing_volume   keep the data in a Docker volume you already have
+#   MAZONO_VERSION=0.56.0                   stay on one release instead of the latest
+#   MAZONO_UPDATE_CHECK=off                 do not ask GitHub once a day for a newer release
+#
+# Building from the source code instead (developers):
+#   docker compose -f docker-compose.yml -f deploy/build.yml up -d --build
 
 name: mazono
 
 services:
   mazono:
-    build: .
-    image: mazono:latest
+    image: ghcr.io/amaninakis/mazono:${MAZONO_VERSION:-latest}
     restart: unless-stopped
     ports:
       - "${MAZONO_PORT:-8080}:8080"
     environment:
       MAZONO_PORT: ${MAZONO_PORT:-8080}
       MAZONO_URL: ${MAZONO_URL:-}
+      MAZONO_UPDATE_CHECK: ${MAZONO_UPDATE_CHECK:-on}
     volumes:
       - data:/data
 
@@ -40,11 +51,22 @@ services:
     ports:
       - "80:80"
       - "443:443"
+    configs:
+      - source: caddyfile
+        target: /etc/caddy/Caddyfile
     volumes:
-      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
     depends_on:
       - mazono
+
+# The Caddy settings, kept here so this one file is enough (same as deploy/Caddyfile).
+configs:
+  caddyfile:
+    content: |
+      {$$SITE_ADDRESS}
+
+      encode gzip zstd
+      reverse_proxy mazono:8080
 
 volumes:
   data:

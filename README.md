@@ -150,14 +150,15 @@ changed, in words), one chart, then **Details** (the full tables and a CSV downl
 ### With Docker (home lab or server)
 
 Hardware needs are tiny: any Raspberry Pi 3/4/5, NAS or the smallest VPS is enough. You need
-Git and Docker (with Docker Compose).
+Docker (with Docker Compose). Mazono is in **alpha**: expect changes, and download a backup now and then (Settings → Data).
 
-**1. Install and start**
+**1. Install and start.** One file is all you need; Docker downloads the ready-made app
+(for regular computers and Raspberry Pi):
 
 ```bash
-git clone https://github.com/amaninakis/mazono.git
-cd mazono
-docker compose up -d --build
+mkdir mazono && cd mazono
+curl -fsSLO https://github.com/amaninakis/mazono/releases/latest/download/docker-compose.yml
+docker compose up -d
 ```
 
 The app now runs on port **8080** of this computer.
@@ -169,7 +170,7 @@ home screen and secure sign-in over HTTPS. Choose one:
   `tailscale serve --bg 8080`, then use `https://<machine-name>.<tailnet>.ts.net` on your
   phones (each phone needs the Tailscale app).
 - **Public server with a domain:** point the domain's DNS to the server, then
-  `SITE_ADDRESS=elies.example.org docker compose --profile https up -d --build`.
+  `SITE_ADDRESS=elies.example.org docker compose --profile https up -d`.
   Caddy runs in front and gets an HTTPS certificate automatically.
 - **Plain http** (`http://<server-ip>:8080`) works too, on your own network or through a VPN
   such as Tailscale, which encrypts by itself. Everything else works; passkeys, notifications,
@@ -271,6 +272,27 @@ out. Anyone else asks their grove's administrator for a new temporary password.
 open it on that phone at step 3: after the administrator is created it uploads everything the
 phone holds.
 
+### Updating
+
+When a new release is out, the installation owner sees it on the home page and in Settings,
+with what changed. To update, in the folder with `docker-compose.yml`:
+
+```bash
+docker compose pull && docker compose up -d
+```
+
+The data stays as it is, and phones pick up the new version the next time they open the app.
+Every release is listed under [Releases](https://github.com/amaninakis/mazono/releases).
+
+- To stay on one release, set `MAZONO_VERSION=0.56.0` in a `.env` file next to
+  `docker-compose.yml`.
+- To hear about new releases the server asks GitHub once a day (nothing else is sent). Set
+  `MAZONO_UPDATE_CHECK=off` in `.env` to stop it.
+- Installed with `git clone` before releases existed? Run `git pull` once, then update as
+  above from then on: the data is kept, as the project's name stays `mazono`.
+- Building from the source code instead: `docker compose -f docker-compose.yml -f
+  deploy/build.yml up -d --build`.
+
 ### Security
 
 What Mazono does on its own: passwords stored with scrypt and very common ones refused; wrong
@@ -291,7 +313,7 @@ What is up to you:
   or a private network (Docker, Tailscale serve, Caddy). If your proxy is elsewhere, set
   `TRUST_PROXY` to its address.
 - **Downloaded backups contain everything**, password hashes too: keep them somewhere private.
-- **Keep it updated**: `git pull && docker compose build --pull && docker compose up -d`.
+- **Keep it updated** (see [Updating](#updating)): `docker compose pull && docker compose up -d`.
 - **Phones stay signed in for 90 days** and keep the grove's data: use a screen lock. If a phone
   is lost, give that person a new password (Settings → People): it signs them out everywhere
   and removes their passkeys.

@@ -55,6 +55,7 @@ import PageLink from '../ui/PageLink.vue'
 import { sheetIsOpen } from '../ui/sheet'
 import SwipeTrack from '../ui/SwipeTrack.vue'
 import TaskIcon from '../ui/TaskIcon.vue'
+import UpdateNotice from '../ui/UpdateNotice.vue'
 
 /**
  * The home page: the season at a glance, this week, and the latest work. What leads changes
@@ -557,6 +558,7 @@ function millName(id: string | undefined) {
     <p v-if="!inHarvest" class="home-date muted">{{ dateLine }}</p>
 
     <HttpWarning v-if="account.mode === 'server'" />
+    <UpdateNotice />
 
     <!-- Installation owner: something important in Settings → Security -->
     <RouterLink

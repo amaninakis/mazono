@@ -575,3 +575,26 @@ describe('display name', () => {
     expect(response.statusCode).toBe(401)
   })
 })
+
+describe('available update', () => {
+  it('is told to the installation owner, when there is one', async () => {
+    const update = {
+      version: '0.56.0',
+      url: 'https://github.com/amaninakis/mazono/releases/tag/v0.56.0',
+    }
+    app = await buildServer({
+      database: openDatabase(':memory:'),
+      availableUpdate: () => update,
+    })
+    const { cookies } = await setUp()
+    const me = await app.inject({ method: 'GET', url: '/api/me', cookies })
+
+    expect(me.json<AccountInfo>().update).toEqual(update)
+    const nothing = await buildServer({ database: openDatabase(':memory:') })
+    app = nothing
+    const again = await setUp()
+    const plain = await app.inject({ method: 'GET', url: '/api/me', cookies: again.cookies })
+
+    expect(plain.json<AccountInfo>().update).toBeUndefined()
+  })
+})

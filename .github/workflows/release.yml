@@ -1,0 +1,88 @@
+name: Release
+
+# Run by hand (Actions → Release → Run workflow) to release the version in app/package.json:
+# publishes the image as :<version>, :<major.minor> and :latest, tags the code v<version> and
+# makes a GitHub release with the changes since the last one and the docker-compose.yml that
+# installs it. Servers see the new release within a day (server/updates.ts).
+
+on:
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: Stage, shown in the release's name
+        type: choice
+        options: [alpha, beta, stable]
+        default: alpha
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency: release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Read the version
+        id: version
+        run: |
+          version=$(node -p "require('./app/package.json').version")
+          if git rev-parse "v$version" >/dev/null 2>&1; then
+            echo "::error::v$version is already released. Bump the version in app/package.json first."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "minor=${version%.*}" >> "$GITHUB_OUTPUT"
+          if [ "${{ inputs.stage }}" = stable ]; then
+            echo "title=Mazono $version" >> "$GITHUB_OUTPUT"
+          else
+            echo "title=Mazono $version (${{ inputs.stage }})" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test
+        working-directory: app
+        run: |
+          npm ci
+          npm run lint
+          npm run typecheck
+          npm test
+          npm run build
+
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          cache-from: type=gha
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository }}:${{ steps.version.outputs.version }}
+            ghcr.io/${{ github.repository }}:${{ steps.version.outputs.minor }}
+            ghcr.io/${{ github.repository }}:latest
+          labels: |
+            org.opencontainers.image.version=${{ steps.version.outputs.version }}
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+
+      - name: Make the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v${{ steps.version.outputs.version }}" docker-compose.yml \
+            --target "$GITHUB_SHA" \
+            --title "${{ steps.version.outputs.title }}" \
+            --generate-notes \
+            --latest

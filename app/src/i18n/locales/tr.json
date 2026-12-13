@@ -1303,5 +1303,14 @@
     "guide": "Adım adım rehber",
     "more": "Bu ne demek?",
     "dismiss": "Anladım, bir daha gösterme"
+  },
+  "update": {
+    "title": "Mazono {{version}} çıktı",
+    "text": "Sizdeki sürüm {{current}}. Güncellemek için bunu Mazono’nun kurulu olduğu yerde (docker-compose.yml klasöründe) çalıştırın. Verileriniz olduğu gibi kalır.",
+    "copy": "Kopyala",
+    "copied": "Kopyalandı",
+    "whatsNew": "Yenilikler",
+    "howTo": "Nasıl güncellenir",
+    "notNow": "Şimdi değil"
   }
 }
