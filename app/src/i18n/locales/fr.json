@@ -1312,5 +1312,25 @@
     "whatsNew": "Nouveautés",
     "howTo": "Comment mettre à jour",
     "notNow": "Pas maintenant"
+  },
+  "demo": {
+    "banner": "Données d’exemple inventées",
+    "reset": "Recommencer",
+    "install": "Installer",
+    "grove": "Oliveraie d’exemple",
+    "field1": "La Plaine",
+    "field2": "Les Restanques",
+    "field3": "Le Ruisseau",
+    "field4": "La Vieille Vigne",
+    "mill1": "Moulin de la vallée",
+    "mill2": "Moulin coopératif",
+    "buyer1": "Coopérative du village",
+    "buyer2": "Négociant en huile d’olive",
+    "sprayingTask": "Traitement contre la mouche",
+    "fertilizer": "Ammonitrate",
+    "fuelParty": "Station-service",
+    "suppliesParty": "Fournitures agricoles",
+    "labourParty": "Journées de récolte",
+    "subsidyParty": "Aides PAC"
   }
 }

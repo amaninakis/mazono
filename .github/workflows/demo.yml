@@ -1,0 +1,52 @@
+name: Demo
+
+# The online demo on GitHub Pages: the app with made-up example data, in the visitor's browser
+# only (src/demo.ts). Published by the Release workflow after each release, or by hand here.
+# Needs, once: Settings → Pages → Source: GitHub Actions.
+
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build the demo
+        working-directory: app
+        env:
+          MAZONO_DEMO: '1'
+          # The address of the Pages site: /<repository>/ (use / with a custom domain).
+          MAZONO_BASE: /${{ github.event.repository.name }}/
+        run: |
+          npm ci
+          npx vite build --outDir ../demo-site --emptyOutDir
+          # Pages answers unknown addresses with 404.html: the app then opens that page itself.
+          cp ../demo-site/index.html ../demo-site/404.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: demo-site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -28,6 +28,10 @@ offline on your phone as an installable web app (PWA).
   </picture>
 </p>
 
+**Try it:** [the online demo](https://amaninakis.github.io/mazono/) opens on a made-up grove
+with three years of work, pressings and money. It runs only in your browser, so change
+anything you like: **Start over** in the bar at the top brings the example back.
+
 ## What it does
 
 Season's work is grouped by **farming year**: from the spring work to the end of the harvest and

@@ -1312,5 +1312,25 @@
     "whatsNew": "Yenilikler",
     "howTo": "Nasıl güncellenir",
     "notNow": "Şimdi değil"
+  },
+  "demo": {
+    "banner": "Uydurma örnek veriler",
+    "reset": "Baştan başla",
+    "install": "Kur",
+    "grove": "Örnek zeytinlik",
+    "field1": "Ova",
+    "field2": "Teras",
+    "field3": "Dere kenarı",
+    "field4": "Eski bağ",
+    "mill1": "Vadi yağhanesi",
+    "mill2": "Kooperatif yağhanesi",
+    "buyer1": "Köy kooperatifi",
+    "buyer2": "Zeytinyağı tüccarı",
+    "sprayingTask": "Zeytin sineği ilaçlaması",
+    "fertilizer": "Amonyum nitrat",
+    "fuelParty": "Akaryakıt istasyonu",
+    "suppliesParty": "Zirai malzeme",
+    "labourParty": "Hasat yevmiyeleri",
+    "subsidyParty": "Tarım desteği"
   }
 }

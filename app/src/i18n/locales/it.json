@@ -1312,5 +1312,25 @@
     "whatsNew": "Novità",
     "howTo": "Come aggiornare",
     "notNow": "Non ora"
+  },
+  "demo": {
+    "banner": "Dati di esempio inventati",
+    "reset": "Ricomincia",
+    "install": "Installa",
+    "grove": "Oliveto di esempio",
+    "field1": "Piana",
+    "field2": "Terrazze",
+    "field3": "Fosso",
+    "field4": "Vigna vecchia",
+    "mill1": "Frantoio della valle",
+    "mill2": "Frantoio sociale",
+    "buyer1": "Cooperativa del paese",
+    "buyer2": "Commerciante di olio d’oliva",
+    "sprayingTask": "Trattamento contro la mosca",
+    "fertilizer": "Nitrato ammonico",
+    "fuelParty": "Distributore",
+    "suppliesParty": "Consorzio agrario",
+    "labourParty": "Giornate di raccolta",
+    "subsidyParty": "Pagamento di base PAC"
   }
 }

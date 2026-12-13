@@ -1312,5 +1312,25 @@
     "whatsNew": "Novidades",
     "howTo": "Como atualizar",
     "notNow": "Agora não"
+  },
+  "demo": {
+    "banner": "Dados de exemplo inventados",
+    "reset": "Recomeçar",
+    "install": "Instalar",
+    "grove": "Olival de exemplo",
+    "field1": "Várzea",
+    "field2": "Socalcos",
+    "field3": "Ribeira",
+    "field4": "Vinha velha",
+    "mill1": "Lagar do vale",
+    "mill2": "Lagar cooperativo",
+    "buyer1": "Cooperativa da aldeia",
+    "buyer2": "Comprador de azeite",
+    "sprayingTask": "Tratamento contra a mosca",
+    "fertilizer": "Nitrato de amónio",
+    "fuelParty": "Bomba de gasolina",
+    "suppliesParty": "Loja agrícola",
+    "labourParty": "Jornas da apanha",
+    "subsidyParty": "Pagamento base PAC"
   }
 }

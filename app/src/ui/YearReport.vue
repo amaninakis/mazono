@@ -12,6 +12,7 @@ import {
 } from '../core/dates'
 import { formatNumber, formatYield } from '../core/format'
 import { percentChange } from '../core/reportViews'
+import { inShownUnits } from '../core/unitFamilies'
 import { inSentence, unitLabel } from '../core/units'
 import {
   averageCurve,
@@ -217,7 +218,8 @@ const metricChoices = computed<MetricChoice[]>(() => {
       continue
     }
 
-    for (const quantity of entry.quantities ?? []) {
+    // A linked half sack counts in its sack (core/unitFamilies.ts): one choice, not two.
+    for (const quantity of inShownUnits(entry.quantities ?? [], farm.value.units)) {
       used.set(quantity.unitId, (used.get(quantity.unitId) ?? 0) + quantity.amount)
     }
   }

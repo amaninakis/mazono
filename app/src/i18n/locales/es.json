@@ -1312,5 +1312,25 @@
     "whatsNew": "Novedades",
     "howTo": "Cómo actualizar",
     "notNow": "Ahora no"
+  },
+  "demo": {
+    "banner": "Datos de ejemplo inventados",
+    "reset": "Empezar de nuevo",
+    "install": "Instalar",
+    "grove": "Olivar de ejemplo",
+    "field1": "La Vega",
+    "field2": "Los Bancales",
+    "field3": "El Arroyo",
+    "field4": "La Viña Vieja",
+    "mill1": "Almazara del Valle",
+    "mill2": "Almazara cooperativa",
+    "buyer1": "Cooperativa del pueblo",
+    "buyer2": "Comprador de aceite de oliva",
+    "sprayingTask": "Tratamiento contra la mosca",
+    "fertilizer": "Nitrato amónico",
+    "fuelParty": "Gasolinera",
+    "suppliesParty": "Suministros agrícolas",
+    "labourParty": "Jornales de recogida",
+    "subsidyParty": "Pago básico PAC"
   }
 }

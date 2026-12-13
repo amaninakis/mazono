@@ -79,5 +79,7 @@ Every pull request bumps the version in `app/package.json` (`npm version patch|m
 A release is made by hand: **Actions → Release → Run workflow** (stage: alpha, beta or stable).
 It tests the code, publishes the image as `:<version>`, `:<major.minor>` and `:latest`, tags
 `v<version>` and makes a GitHub release with the changes since the last one and the
-`docker-compose.yml` to install it. Servers tell their installation owner within a day.
+`docker-compose.yml` to install it, then updates the online demo on GitHub Pages (Actions →
+Demo also does that alone; it needs Settings → Pages → Source: GitHub Actions, once). Servers
+tell their installation owner within a day.
 Bump the version before releasing again: a version is released only once.

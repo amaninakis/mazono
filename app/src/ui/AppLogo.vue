@@ -10,14 +10,20 @@ withDefaults(defineProps<{ size?: 'small' | 'large'; light?: boolean }>(), {
   size: 'small',
   light: false,
 })
+
+const BASE = import.meta.env.BASE_URL
 </script>
 
 <template>
   <span class="app-logo" :class="size">
-    <img class="app-logo-icon" :src="size === 'small' ? '/favicon.svg' : '/icon.svg'" alt="" />
+    <img
+      class="app-logo-icon"
+      :src="`${BASE}${size === 'small' ? 'favicon.svg' : 'icon.svg'}`"
+      alt=""
+    />
     <img
       class="app-logo-word"
-      :src="light || isDark ? '/wordmark-light.svg' : '/wordmark.svg'"
+      :src="`${BASE}${light || isDark ? 'wordmark-light.svg' : 'wordmark.svg'}`"
       alt="Mazono"
     />
   </span>

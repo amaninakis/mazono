@@ -3,7 +3,8 @@ name: Release
 # Run by hand (Actions → Release → Run workflow) to release the version in app/package.json:
 # publishes the image as :<version>, :<major.minor> and :latest, tags the code v<version> and
 # makes a GitHub release with the changes since the last one and the docker-compose.yml that
-# installs it. Servers see the new release within a day (server/updates.ts).
+# installs it, then updates the online demo (demo.yml). Servers see the new release within a
+# day (server/updates.ts).
 
 on:
   workflow_dispatch:
@@ -17,6 +18,8 @@ on:
 permissions:
   contents: write
   packages: write
+  pages: write
+  id-token: write
 
 concurrency: release
 
@@ -84,5 +87,11 @@ jobs:
           gh release create "v${{ steps.version.outputs.version }}" docker-compose.yml \
             --target "$GITHUB_SHA" \
             --title "${{ steps.version.outputs.title }}" \
+            --notes "Try it online, with made-up example data: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/" \
             --generate-notes \
             --latest
+
+  # The online demo follows the release (demo.yml).
+  demo:
+    needs: release
+    uses: ./.github/workflows/demo.yml
