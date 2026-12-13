@@ -9,6 +9,7 @@ import type {
   UnitAmount,
 } from './types'
 import { seasonOf } from './dates'
+import { inShownUnits, shownUnits } from './unitFamilies'
 
 function live<T extends { deletedAt?: number }>(rows: T[]) {
   return rows.filter((row) => !row.deletedAt)
@@ -111,6 +112,8 @@ export interface UnitWeight {
 /**
  * Kg of olives per unit. Learned from extractions whose harvest used a single unit type
  * (olives kg ÷ units); the user's estimate is used until there is such an extraction.
+ * A half unit linked to its full one counts with it (4 sacks and 3 half sacks: 5½ sacks),
+ * and weighs half of it.
  */
 export function unitWeights(
   units: Unit[],
@@ -118,9 +121,10 @@ export function unitWeights(
 ): Record<string, UnitWeight> {
   const acc: Record<string, { kg: number; units: number; batches: number }> = {}
   for (const x of live(extractions)) {
-    const qs = x.allocations
-      .flatMap((allocation) => allocation.quantities)
-      .filter((quantity) => quantity.amount > 0)
+    const qs = inShownUnits(
+      x.allocations.flatMap((allocation) => allocation.quantities),
+      units,
+    ).filter((quantity) => quantity.amount > 0)
     const ids = new Set(qs.map((quantity) => quantity.unitId))
     if (ids.size !== 1 || x.oliveKg <= 0) {
       continue
@@ -144,6 +148,23 @@ export function unitWeights(
       out[unit.id] = { kg: unit.approxKg, source: 'user', batches: 0 }
     }
   }
+  // Linked units: the weight of the one counted in (learned, or else either one's estimate)
+  // gives the other's, so a half sack always weighs half a sack.
+  const shown = shownUnits(units)
+  for (const [unitId, target] of shown) {
+    if (unitId === target.id) {
+      continue
+    }
+    let base = out[target.id]
+    const estimate = units.find((unit) => unit.id === unitId)?.approxKg
+    if (!base && estimate) {
+      base = { kg: estimate / target.per, source: 'user', batches: 0 }
+      out[target.id] = base
+    }
+    if (base) {
+      out[unitId] = { ...base, kg: base.kg * target.per }
+    }
+  }
 
   return out
 }
@@ -156,22 +177,17 @@ export function unitWeights(
 export function allocationShares(
   allocations: Allocation[],
   weights: Record<string, UnitWeight>,
+  units?: Unit[],
 ): number[] {
   const known = Object.values(weights).map((weight) => weight.kg)
   const fallback = known.length ? known.reduce((sum, key) => sum + key, 0) / known.length : 1
-  const ids = new Set(
-    allocations.flatMap((allocation) =>
-      allocation.quantities.map((quantity) => quantity.unitId),
-    ),
-  )
+  const counted = allocations.map((allocation) => inShownUnits(allocation.quantities, units))
+  const ids = new Set(counted.flatMap((quantities) => quantities.map((x) => x.unitId)))
   function weightOf(id: string) {
     return ids.size === 1 ? 1 : (weights[id]?.kg ?? fallback)
   }
-  const sizes = allocations.map((allocation) =>
-    allocation.quantities.reduce(
-      (sum, quantity) => sum + quantity.amount * weightOf(quantity.unitId),
-      0,
-    ),
+  const sizes = counted.map((quantities) =>
+    quantities.reduce((sum, quantity) => sum + quantity.amount * weightOf(quantity.unitId), 0),
   )
   const total = sizes.reduce((sum, x) => sum + x, 0)
 
@@ -182,8 +198,9 @@ export function allocationShares(
 export function oilByEntry(
   x: Extraction,
   weights: Record<string, UnitWeight>,
+  units?: Unit[],
 ): Record<string, { oil: number; net: number; olives: number }> {
-  const shares = allocationShares(x.allocations, weights)
+  const shares = allocationShares(x.allocations, weights, units)
   const net = netOil(x)
   const out: Record<string, { oil: number; net: number; olives: number }> = {}
   x.allocations.forEach((allocation, i) => {
@@ -197,7 +214,11 @@ export function oilByEntry(
 }
 
 /** Trees in a batch: each entry's trees times the part of its units in this batch. */
-export function batchTrees(x: Pick<Extraction, 'allocations'>, entries: TaskEntry[]): number {
+export function batchTrees(
+  x: Pick<Extraction, 'allocations'>,
+  entries: TaskEntry[],
+  units?: Unit[],
+): number {
   const byId = new Map(entries.map((entry) => [entry.id, entry]))
   let trees = 0
   for (const allocation of x.allocations) {
@@ -205,17 +226,28 @@ export function batchTrees(x: Pick<Extraction, 'allocations'>, entries: TaskEntr
     if (!entry?.trees) {
       continue
     }
-    const total = sumUnits(entry.quantities ?? [])
-    trees += total > 0 ? (entry.trees * sumUnits(allocation.quantities)) / total : 0
+    const total = sumUnits(inShownUnits(entry.quantities ?? [], units))
+    trees +=
+      total > 0
+        ? (entry.trees * sumUnits(inShownUnits(allocation.quantities, units))) / total
+        : 0
   }
 
   return trees
 }
 
-/** Units in a batch, per unit type. */
-export function batchUnits(x: Pick<Extraction, 'allocations'>): Record<string, number> {
+/**
+ * Units in a batch, per unit type (a linked half counted in its full unit, or the other way).
+ */
+export function batchUnits(
+  x: Pick<Extraction, 'allocations'>,
+  units?: Unit[],
+): Record<string, number> {
   const out: Record<string, number> = {}
-  for (const quantity of x.allocations.flatMap((allocation) => allocation.quantities)) {
+  for (const quantity of inShownUnits(
+    x.allocations.flatMap((allocation) => allocation.quantities),
+    units,
+  )) {
     out[quantity.unitId] = (out[quantity.unitId] ?? 0) + quantity.amount
   }
 

@@ -2,7 +2,7 @@
 import type { DateOrderPref, InputKind, Language, NumberStyle, TaskType } from '../core/types'
 import type { IconName } from '../ui/icons'
 import { useTranslation } from 'i18next-vue'
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { currencyOptions } from '../core/currency'
 import { numericDate, todayISO } from '../core/dates'
@@ -18,6 +18,7 @@ import {
 import { unitWeights } from '../core/oil'
 import { parseDecimal } from '../core/progress'
 import { taskIconName } from '../core/taskIcons'
+import { halfPairs } from '../core/unitFamilies'
 import { presetPlural, unitInUse } from '../core/units'
 import { roundKg } from '../core/weight'
 import { localDb } from '../db/db'
@@ -326,13 +327,77 @@ const unitSuggestions = computed(() => {
 })
 
 async function addPresetUnit(name: string) {
-  await repo.value.addUnit({
+  const added = await repo.value.addUnit({
     name,
     pluralName: presetPlural(name),
     isDefault: farm.value.units.length === 0,
     archived: false,
   })
+  // A ready-made half sack goes with the sack (or the other way round), as in setup.
+  const pair = presetHalfPair()
+  if (pair && [pair.half.id, pair.full.id].includes(added.id) && !pair.half.halfOf) {
+    await linkHalf(pair.half.id, pair.full.id)
+  }
 }
+
+/* ---------- half units (core/unitFamilies.ts) ---------- */
+
+const pairs = computed(() => halfPairs(farm.value.units))
+
+function unitById(id: string | undefined) {
+  return farm.value.units.find((unit) => unit.id === id)
+}
+
+/** Units this one can be the half of: not halves themselves, and not taken by another half. */
+function halfOfChoices(unitId: string) {
+  const takenBy = new Map([...pairs.value].map(([half, full]) => [full, half]))
+
+  return unitList.value.filter(
+    (unit) =>
+      unit.id !== unitId &&
+      !unit.halfOf &&
+      (!takenBy.has(unit.id) || takenBy.get(unit.id) === unitId),
+  )
+}
+
+/** A unit that has a half linked to it cannot be a half itself. */
+function isFullOfPair(unitId: string) {
+  return [...pairs.value.values()].includes(unitId)
+}
+
+function canBeHalf(unitId: string) {
+  return !isFullOfPair(unitId) && halfOfChoices(unitId).length > 0
+}
+
+/** Unlinked units show "Is it half of another unit?" until tapped, to keep the list short. */
+const halfOfOpen = reactive(new Set<string>())
+
+async function linkHalf(halfId: string, fullId: string) {
+  await repo.value.update('units', halfId, { halfOf: fullId || undefined })
+}
+
+/** The ready-made half sack and sack of this grove, by name, when both are there. */
+function presetHalfPair() {
+  const byName = new Map(
+    farm.value.units
+      .filter((unit) => !unit.archived)
+      .map((unit) => [unit.name.trim().toLowerCase(), unit]),
+  )
+  const half = byName.get(translate('unitPreset.halfSack').toLowerCase())
+  const full = byName.get(translate('unitPreset.sack').toLowerCase())
+
+  return half && full ? { half, full } : undefined
+}
+
+/** Groves from before linking: offer to link their half sack to their sack. */
+const halfToLink = computed(() => {
+  const pair = presetHalfPair()
+  if (!pair || pair.half.halfOf || isFullOfPair(pair.full.id) || pair.full.halfOf) {
+    return undefined
+  }
+
+  return pair
+})
 
 async function addTaskType() {
   const value = farm.value.taskTypes.length
@@ -927,7 +992,11 @@ watch(
               :value="u.name"
               @blur="(e) => renameUnit(u.id, val(e))"
             />
+            <small v-if="pairs.has(u.id)" class="muted learned">
+              {{ $t('settings.halfOfHelp', { unit: unitById(u.halfOf)?.name }) }}
+            </small>
             <SettingInput
+              v-else
               class="input small"
               inputmode="decimal"
               :placeholder="$t('setup.approxKg')"
@@ -942,7 +1011,10 @@ watch(
                   })
               "
             />
-            <small v-if="weights[u.id]?.source === 'learned'" class="muted learned">
+            <small
+              v-if="!pairs.has(u.id) && weights[u.id]?.source === 'learned'"
+              class="muted learned"
+            >
               {{
                 $t('settings.learnedWeight', {
                   kg: formatNumber(showKg(weights[u.id].kg), formatLocale, 1),
@@ -982,8 +1054,47 @@ watch(
                 u.archived ? $t('common.unarchive') : $t('common.archive')
               }}</span>
             </button>
+            <button
+              v-if="!u.halfOf && !halfOfOpen.has(u.id) && canBeHalf(u.id)"
+              type="button"
+              class="btn ghost small half-of-open"
+              @click="halfOfOpen.add(u.id)"
+            >
+              {{ $t('settings.isHalfOf') }}
+            </button>
+            <label v-else-if="canBeHalf(u.id)" class="half-of">
+              <span>{{ $t('settings.halfOf') }}</span>
+              <select
+                class="input small"
+                :value="u.halfOf ?? ''"
+                @change="(e) => linkHalf(u.id, (e.target as HTMLSelectElement).value)"
+              >
+                <option value="">{{ $t('settings.halfOfNone') }}</option>
+                <option v-for="full in halfOfChoices(u.id)" :key="full.id" :value="full.id">
+                  {{ full.name }}
+                </option>
+              </select>
+            </label>
           </li>
         </ul>
+        <div v-if="halfToLink" class="notice half-link">
+          <p>
+            <strong>{{
+              $t('settings.linkHalfQuestion', {
+                half: halfToLink.half.name,
+                full: halfToLink.full.name,
+              })
+            }}</strong>
+            {{ $t('settings.linkHalfHelp') }}
+          </p>
+          <button
+            type="button"
+            class="btn small"
+            @click="linkHalf(halfToLink.half.id, halfToLink.full.id)"
+          >
+            {{ $t('settings.linkHalf') }}
+          </button>
+        </div>
         <div class="inline-add">
           <input
             v-model="newUnit"

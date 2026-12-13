@@ -40,6 +40,7 @@ import {
   weekDays,
 } from '../core/home'
 import { stockLevels } from '../core/oil'
+import { unitLabel } from '../core/units'
 import { oilEstimate, oliveEstimate, yearSummary } from '../core/yearReport'
 import { currencyPref, dateLocale, formatLocale, showKg, showPerKg } from '../i18n'
 import { account, myName } from '../sync/account'
@@ -296,6 +297,7 @@ const summary = computed(() =>
   yearSummary({
     season: season.value,
     entries: farm.value.entries,
+    units: farm.value.units,
     extractions: farm.value.extractions,
     fields: farm.value.fields,
     taskTypes: farm.value.taskTypes,
@@ -365,9 +367,10 @@ const olivesLine = computed(() => {
     return { value: '0', unit: translate('common.kg'), note: translate('home.noProductions') }
   }
 
+  // A count of units, not kilos: halves show (3½ sacks counted from sacks and half sacks).
   return {
-    value: kgText(amount),
-    unit: unit.name,
+    value: formatNumber(amount, formatLocale.value, 1),
+    unit: unitLabel(unit, amount),
     note: translate('home.notWeighed'),
   }
 })

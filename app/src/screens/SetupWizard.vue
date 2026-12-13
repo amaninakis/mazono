@@ -125,14 +125,18 @@ async function saveSetup() {
     ? defaultKey.value
     : selected.value[0].key
 
+  const created = new Map<string, string>()
   for (const draft of selected.value) {
-    await repo.addUnit({
+    const unit = await repo.addUnit({
       name: unitLabel(draft),
       pluralName: draft.name ? undefined : translate(`unitPresetPlural.${draft.key}`),
       approxKg: typedKg(draft.approxKg),
+      // The half sack counts as half of the sack (core/unitFamilies.ts).
+      halfOf: draft.key === 'halfSack' ? created.get('sack') : undefined,
       isDefault: draft.key === def,
       archived: false,
     })
+    created.set(draft.key, unit.id)
   }
   let order = 0
   for (const draft of fields.value) {
@@ -277,6 +281,9 @@ async function restore(event: Event) {
               <span>{{ $t('setup.default') }}</span>
             </label>
           </template>
+          <small v-if="u.key === 'halfSack'" class="muted unit-hint">
+            {{ $t('setup.halfSackHint') }}
+          </small>
         </li>
       </ul>
       <div class="inline-add">

@@ -4,6 +4,7 @@ import {
   allocationShares,
   availableUnits,
   batchTrees,
+  batchUnits,
   chargeFromPercent,
   chargeShare,
   netOil,
@@ -142,6 +143,64 @@ describe('allocation', () => {
 
     expect(previousExtractionDate(xs, '2025-11-25')).toBe('2025-11-20')
     expect(previousExtractionDate(xs, '2025-11-01')).toBeUndefined()
+  })
+})
+
+describe('a half sack linked to the sack', () => {
+  const half: Unit = {
+    ...sack,
+    id: 'half',
+    name: 'Half sack',
+    isDefault: false,
+    halfOf: 'sack',
+  }
+  const mixed = extraction({
+    oliveKg: 264,
+    allocations: [
+      {
+        entryId: 'a',
+        quantities: [
+          { unitId: 'sack', amount: 4 },
+          { unitId: 'half', amount: 3 },
+        ],
+      },
+    ],
+  })
+
+  it('counts with it, so mixed batches teach the weight of both', () => {
+    const weights = unitWeights([sack, half], [mixed])
+
+    expect(batchUnits(mixed, [sack, half])).toEqual({ sack: 5.5 })
+    expect(weights.sack).toMatchObject({ kg: 48, source: 'learned', batches: 1 })
+    expect(weights.half).toMatchObject({ kg: 24, source: 'learned' })
+  })
+
+  it('is counted in half sacks when the half sack is the default unit', () => {
+    const units = [
+      { ...sack, isDefault: false },
+      { ...half, isDefault: true },
+    ]
+
+    expect(batchUnits(mixed, units)).toEqual({ half: 11 })
+    expect(unitWeights(units, [mixed]).sack.kg).toBe(48)
+  })
+
+  it('takes its weight from either estimate before any weigh-in', () => {
+    expect(unitWeights([{ ...sack, approxKg: 50 }, half], []).half.kg).toBe(25)
+    expect(unitWeights([sack, { ...half, approxKg: 26 }], []).sack.kg).toBe(52)
+  })
+
+  it('splits a batch by weight, a half sack being half a sack', () => {
+    const shares = allocationShares(
+      [
+        { entryId: 'a', quantities: [{ unitId: 'sack', amount: 1 }] },
+        { entryId: 'b', quantities: [{ unitId: 'half', amount: 2 }] },
+      ],
+      {},
+      [sack, half],
+    )
+
+    expect(shares).toEqual([0.5, 0.5])
   })
 })
 

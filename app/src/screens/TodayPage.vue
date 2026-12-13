@@ -585,7 +585,9 @@ function summaryLines(entry: TaskEntry, finished: { done: number; total: number 
   }
 
   if (kind.value === 'harvest' && fld) {
-    const todayYield = entry.trees ? fmtPer(perTree(entry.quantities ?? [], entry.trees)) : ''
+    const todayYield = entry.trees
+      ? fmtPer(perTree(entry.quantities ?? [], entry.trees, farm.value.units))
+      : ''
     if (todayYield) {
       lines.push(translate('today.todayTreeYield', { value: todayYield }))
     }
@@ -595,6 +597,7 @@ function summaryLines(entry: TaskEntry, finished: { done: number; total: number 
       sharedTypeIds(entry.taskTypeId),
       entry.date,
       seasonStart(),
+      farm.value.units,
     )
     const treeValue = y.treeYield ? fmtPer(y.treeYield) : ''
     if (treeValue && treeValue !== todayYield) {
@@ -767,7 +770,7 @@ const canEditSettings = computed(() => canDo(farm.value, 'settings', 'change'))
           <NumberStepper
             :model-value="q.amount"
             :label="unitName(q.unitId)"
-            half
+            :half="!unitById(q.unitId)?.halfOf"
             @update:model-value="(v) => (q.amount = v ?? 0)"
           />
         </div>

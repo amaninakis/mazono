@@ -105,7 +105,7 @@ const perField = computed(() => {
   const entryField = new Map(farm.value.entries.map((entry) => [entry.id, entry.fieldId]))
   const acc: Record<string, { oil: number; net: number }> = {}
   for (const x of extractions.value) {
-    for (const [entryId, oil] of Object.entries(oilByEntry(x, weights))) {
+    for (const [entryId, oil] of Object.entries(oilByEntry(x, weights, farm.value.units))) {
       const fieldId = entryField.get(entryId)
       if (!fieldId) {
         continue

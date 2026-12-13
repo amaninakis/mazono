@@ -49,6 +49,7 @@ const unitsByYear = computed(() =>
         entries: farm.value.entries,
         harvestTypeIds: harvestTypeIds.value,
         unitId: mainUnit.value.id,
+        units: farm.value.units,
         seasonStartMonth: startMonth.value,
       })
     : new Map<number, number>(),

@@ -10,6 +10,7 @@
 import type { Extraction, Field, ISODate, TaskEntry, TaskType, Unit } from './types'
 import { seasonOf, seasonRange } from './dates'
 import { batchUnits, netOil, unitWeights } from './oil'
+import { inShownUnits } from './unitFamilies'
 
 /** What the chart adds up: one harvest unit (e.g. sacks), oil (kg) or trees harvested. */
 export type CumulativeMetric =
@@ -73,6 +74,8 @@ export function yearSummary(input: {
   extractions: Extraction[]
   fields: Field[]
   taskTypes: TaskType[]
+  /** To count a linked half unit with its full one (core/unitFamilies.ts). */
+  units?: Unit[]
   seasonStartMonth?: number
 }): YearSummary {
   const startMonth = input.seasonStartMonth ?? 3
@@ -92,7 +95,7 @@ export function yearSummary(input: {
     if (harvestIds.has(entry.taskTypeId)) {
       treesHarvested += entry.trees ?? 0
 
-      for (const quantity of entry.quantities ?? []) {
+      for (const quantity of inShownUnits(entry.quantities ?? [], input.units)) {
         if (quantity.amount > 0) {
           units[quantity.unitId] = (units[quantity.unitId] ?? 0) + quantity.amount
           harvestDates.add(entry.date)
@@ -151,6 +154,7 @@ export function cumulativeCurves(input: {
   entries: TaskEntry[]
   extractions: Extraction[]
   harvestTypeIds: Set<string>
+  units?: Unit[]
   seasonStartMonth?: number
 }): Map<number, CurvePoint[]> {
   const startMonth = input.seasonStartMonth ?? 3
@@ -168,7 +172,7 @@ export function cumulativeCurves(input: {
       const amount =
         metric.kind === 'trees'
           ? (entry.trees ?? 0)
-          : (entry.quantities ?? [])
+          : inShownUnits(entry.quantities ?? [], input.units)
               .filter((quantity) => quantity.unitId === metric.unitId)
               .reduce((sum, quantity) => sum + quantity.amount, 0)
       added.push({ date: entry.date, amount })
@@ -290,7 +294,7 @@ export function oliveEstimate(input: {
     if (input.harvestTypeIds.has(entry.taskTypeId) && inSeason(entry.date)) {
       harvestIds.add(entry.id)
 
-      for (const quantity of entry.quantities ?? []) {
+      for (const quantity of inShownUnits(entry.quantities ?? [], input.units)) {
         harvested[quantity.unitId] = (harvested[quantity.unitId] ?? 0) + quantity.amount
       }
     }
@@ -304,7 +308,7 @@ export function oliveEstimate(input: {
     .filter((each) => inSeason(each.date))
     .sort((left, right) => left.date.localeCompare(right.date))) {
     const units = Object.fromEntries(
-      Object.entries(batchUnits(extraction)).filter(([, amount]) => amount > 0),
+      Object.entries(batchUnits(extraction, input.units)).filter(([, amount]) => amount > 0),
     )
     const unitIds = Object.keys(units)
     const weighIn: WeighIn = {
@@ -320,7 +324,7 @@ export function oliveEstimate(input: {
     // Only this year's harvest days are subtracted (a production can take older ones too).
     for (const allocation of extraction.allocations) {
       if (harvestIds.has(allocation.entryId)) {
-        for (const quantity of allocation.quantities) {
+        for (const quantity of inShownUnits(allocation.quantities, input.units)) {
           allocated[quantity.unitId] = (allocated[quantity.unitId] ?? 0) + quantity.amount
         }
       }
