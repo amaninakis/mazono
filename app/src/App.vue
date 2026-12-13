@@ -10,6 +10,7 @@ import { landingPage } from './core/landing'
 import { formatChoices, pickLanguage } from './core/locale'
 import { localDb } from './db/db'
 import { FarmRepo } from './db/repo'
+import { isDemo } from './demo'
 import {
   chosenLanguage,
   currencyPref,
@@ -26,6 +27,7 @@ import { accessTo, account, retryLoad, signOut } from './sync/account'
 import AppIcon from './ui/AppIcon.vue'
 import AppLogo from './ui/AppLogo.vue'
 import AppToast from './ui/AppToast.vue'
+import DemoBar from './ui/DemoBar.vue'
 import { hasDraft } from './ui/draft'
 import { type FarmData, provideFarm } from './ui/farm'
 import { useLiveQuery } from './ui/live'
@@ -382,6 +384,7 @@ watch(
   </main>
   <SetupWizard v-else-if="state === 'setup'" />
   <div v-else class="shell">
+    <DemoBar v-if="isDemo" />
     <header class="brand-bar">
       <AppLogo />
       <RouterLink

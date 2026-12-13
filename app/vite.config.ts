@@ -7,8 +7,17 @@ import pkg from './package.json' with { type: 'json' }
 import { TASK_ICON_NAMES } from './src/core/taskIcons.ts'
 import { ICONS } from './src/ui/icons.ts'
 
+/*
+ * The online demo (GitHub Pages) is the same app built with MAZONO_DEMO=1: it lives under
+ * MAZONO_BASE (/mazono/), never looks for a server and opens on the example grove
+ * (src/demo.ts). Normal builds have neither.
+ */
+const base = process.env.MAZONO_BASE ?? '/'
+const demo = process.env.MAZONO_DEMO === '1'
+
 export default defineConfig({
-  define: { APP_VERSION: JSON.stringify(pkg.version) },
+  base,
+  define: { APP_VERSION: JSON.stringify(pkg.version), IS_DEMO: JSON.stringify(demo) },
   // `npm run dev` talks to a server started with `npm run server` (port 8787).
   server: { proxy: { '/api': 'http://localhost:8787' } },
   // `npm run preview` runs the app on its own, without a server.
@@ -26,7 +35,10 @@ export default defineConfig({
       registerType: 'autoUpdate',
       // Server calls must always reach the server, never the offline copy of the app.
       // push-sw.js shows phone notifications for the installation owner (Settings → Security).
-      workbox: { navigateFallbackDenylist: [/^\/api\//], importScripts: ['push-sw.js'] },
+      workbox: {
+        navigateFallbackDenylist: [/^\/api\//],
+        importScripts: demo ? [] : ['push-sw.js'],
+      },
       // The logo and icons are drawn by brand/build.py (see BRAND.md).
       includeAssets: [
         'icon.svg',
@@ -44,7 +56,8 @@ export default defineConfig({
         // The phone's start-up screen: the ripe olive of the icon, so it flows into the app's own.
         background_color: '#3b2436',
         display: 'standalone',
-        start_url: '/',
+        start_url: base,
+        scope: base,
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },

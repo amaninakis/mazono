@@ -10,7 +10,7 @@ import TodayPage from './screens/TodayPage.vue'
 import TransactionPage from './screens/TransactionPage.vue'
 
 export const router = createRouter({
-  history: createWebHistory(),
+  history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     { path: '/', name: 'home', component: HomePage },
     { path: '/new', name: 'today', component: TodayPage },

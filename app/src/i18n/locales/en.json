@@ -1312,5 +1312,25 @@
     "whatsNew": "What’s new",
     "howTo": "How to update",
     "notNow": "Not now"
+  },
+  "demo": {
+    "banner": "Made-up example data",
+    "reset": "Start over",
+    "install": "Install",
+    "grove": "Example grove",
+    "field1": "Lower plain",
+    "field2": "Olive terraces",
+    "field3": "By the stream",
+    "field4": "Old vineyard",
+    "mill1": "Valley mill",
+    "mill2": "Co-op mill",
+    "buyer1": "Village co-op",
+    "buyer2": "Olive oil trader",
+    "sprayingTask": "Olive fly spraying",
+    "fertilizer": "Ammonium nitrate",
+    "fuelParty": "Petrol station",
+    "suppliesParty": "Farm supplies shop",
+    "labourParty": "Harvest wages",
+    "subsidyParty": "Farm subsidy"
   }
 }

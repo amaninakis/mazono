@@ -4,6 +4,7 @@ import { startAuthentication } from '@simplewebauthn/browser'
 import { computed, reactive, ref } from 'vue'
 import { PRESETS } from '../core/access'
 import { localDb, onLocalChange } from '../db/db'
+import { isDemo, loadDemoIfEmpty } from '../demo'
 import {
   ApiError,
   changePassword as changePasswordCall,
@@ -348,6 +349,13 @@ export async function setMyName(name: string): Promise<void> {
 
 /** Find out whether there is a server and who is signed in on this device. */
 export async function startAccount(): Promise<void> {
+  // The online demo has no server: it opens on the example grove (src/demo.ts).
+  if (isDemo) {
+    await loadDemoIfEmpty()
+    account.mode = 'local'
+
+    return
+  }
   const [status, stored] = await Promise.all([serverStatus(), storedAccount()])
   const user = stored?.user
   account.pending = await pendingCount(localDb())
@@ -437,5 +445,5 @@ export async function changePassword(current: string, next: string): Promise<voi
 export async function signOut(): Promise<void> {
   await signOutCall().catch(() => undefined)
   await localDb().delete()
-  location.replace('/')
+  location.replace(import.meta.env.BASE_URL)
 }

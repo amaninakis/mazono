@@ -96,7 +96,7 @@ async function restore() {
       ? restoreBackupFile(restoring.value.file)
       : restoreServerBackup(restoring.value.name))
     // Everyone, this device too, was signed out: sign in again to load the restored data.
-    location.replace('/')
+    location.replace(import.meta.env.BASE_URL)
   } catch (caught) {
     error.value =
       caught instanceof ApiError

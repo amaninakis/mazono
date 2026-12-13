@@ -27,6 +27,11 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      # The online demo (demo.yml) builds too.
+      - run: npx vite build --outDir /tmp/demo-site --emptyOutDir
+        env:
+          MAZONO_DEMO: '1'
+          MAZONO_BASE: /mazono/
 
   # Runs alongside the tests: builds the real image for both platforms and starts it.
   docker:
