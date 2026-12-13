@@ -2,6 +2,7 @@ import type { Extraction, Field, TaskEntry, Transaction, Unit } from './types'
 import { addDays, seasonOf, seasonRange } from './dates'
 import { moneyTotals } from './money'
 import { netOil, oilByEntry, seasonTotals, unitWeights } from './oil'
+import { inShownUnits } from './unitFamilies'
 
 function live<T extends { deletedAt?: number }>(rows: T[]) {
   return rows.filter((row) => !row.deletedAt)
@@ -70,7 +71,7 @@ export function fieldSeasonReport(
     const target = cell(entry.fieldId, seasonOf(entry.date, seasonStartMonth))
     target.trees += entry.trees ?? 0
 
-    for (const quantity of entry.quantities ?? []) {
+    for (const quantity of inShownUnits(entry.quantities ?? [], units)) {
       target.units[quantity.unitId] = (target.units[quantity.unitId] ?? 0) + quantity.amount
     }
   }
@@ -78,7 +79,7 @@ export function fieldSeasonReport(
   const weights = unitWeights(units, extractions)
   for (const extraction of live(extractions)) {
     const season = seasonOf(extraction.date, seasonStartMonth)
-    for (const [entryId, oil] of Object.entries(oilByEntry(extraction, weights))) {
+    for (const [entryId, oil] of Object.entries(oilByEntry(extraction, weights, units))) {
       const entry = entryById.get(entryId)
       if (!entry) {
         continue

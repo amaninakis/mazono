@@ -2,6 +2,7 @@ import type { Extraction, Field, ISODate, TaskEntry, Transaction, Unit } from '.
 import { seasonOf } from './dates'
 import { netOil, unitWeights } from './oil'
 import { fieldSeasonReport, seasonHistory } from './reports'
+import { inShownUnits } from './unitFamilies'
 
 /* All-time records and totals, for the Records report. */
 
@@ -162,7 +163,7 @@ export function farmRecords(input: RecordsInput): {
     days.set(entry.date, day)
     day.trees += entry.trees ?? 0
 
-    for (const quantity of entry.quantities ?? []) {
+    for (const quantity of inShownUnits(entry.quantities ?? [], input.units)) {
       day.units[quantity.unitId] = (day.units[quantity.unitId] ?? 0) + quantity.amount
     }
   }

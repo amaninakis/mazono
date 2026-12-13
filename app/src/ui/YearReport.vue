@@ -59,6 +59,7 @@ const summary = computed(() =>
   yearSummary({
     season: season.value,
     entries: farm.value.entries,
+    units: farm.value.units,
     extractions: farm.value.extractions,
     fields: farm.value.fields,
     taskTypes: farm.value.taskTypes,
@@ -253,6 +254,7 @@ const curves = computed(() =>
   cumulativeCurves({
     metric: metricChoice.value.metric,
     entries: farm.value.entries,
+    units: farm.value.units,
     extractions: farm.value.extractions,
     harvestTypeIds: harvestTypeIds.value,
     seasonStartMonth: startMonth.value,
@@ -271,6 +273,7 @@ const comparableSeasons = computed(() => {
     const all = cumulativeCurves({
       metric: choice.metric,
       entries: farm.value.entries,
+      units: farm.value.units,
       extractions: farm.value.extractions,
       harvestTypeIds: harvestTypeIds.value,
       seasonStartMonth: startMonth.value,
@@ -429,6 +432,7 @@ function changeBy(kind: 'oil' | 'trees') {
   const all = cumulativeCurves({
     metric: { kind },
     entries: farm.value.entries,
+    units: farm.value.units,
     extractions: farm.value.extractions,
     harvestTypeIds: harvestTypeIds.value,
     seasonStartMonth: startMonth.value,

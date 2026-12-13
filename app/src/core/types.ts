@@ -78,6 +78,11 @@ export interface Unit extends BaseRecord {
   pluralName?: string
   /** Optional user estimate in kg. The app will refine it from extractions (v0.2). */
   approxKg?: number
+  /**
+   * The unit this one is half of ("Μισό τσουβάλι" of "Τσουβάλι"). Then both count as one:
+   * 1 half sack is ½ sack in every total and weight (core/unitFamilies.ts).
+   */
+  halfOf?: string
   isDefault: boolean
   archived: boolean
 }

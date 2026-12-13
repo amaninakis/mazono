@@ -1,7 +1,8 @@
 import type { FarmRecords } from './records'
 import type { FieldSeasonCell, FieldSeasonReport, SeasonHistoryRow } from './reports'
-import type { ISODate, TaskEntry } from './types'
+import type { ISODate, TaskEntry, Unit } from './types'
 import { addDays, seasonOf } from './dates'
+import { inShownUnits } from './unitFamilies'
 
 /* What the reports show at the top: the answers, how they changed, and the bests. */
 
@@ -314,6 +315,8 @@ export function unitsBySeason(input: {
   entries: Pick<TaskEntry, 'date' | 'deletedAt' | 'taskTypeId' | 'quantities'>[]
   harvestTypeIds: Set<string>
   unitId: string
+  /** A linked half unit counts with its full one (core/unitFamilies.ts). */
+  units?: Unit[]
   seasonStartMonth?: number
 }): Map<number, number> {
   const bySeason = new Map<number, number>()
@@ -321,7 +324,7 @@ export function unitsBySeason(input: {
     if (entry.deletedAt || !input.harvestTypeIds.has(entry.taskTypeId)) {
       continue
     }
-    const amount = (entry.quantities ?? [])
+    const amount = inShownUnits(entry.quantities ?? [], input.units)
       .filter((quantity) => quantity.unitId === input.unitId)
       .reduce((sum, quantity) => sum + quantity.amount, 0)
     if (amount > 0) {

@@ -376,6 +376,12 @@ html { scroll-padding-top: calc(var(--page-top) + var(--head-row) + 22px); }
 .settings .list > .unit-row:first-child { padding-top: 4px; border-top: 0; }
 .settings .list > .unit-row:last-child { padding-bottom: 4px; }
 .unit-row > .input:first-child, .field-row > .input:first-child { flex: 1; min-width: 140px; }
+.unit-row .half-of { display: flex; align-items: center; gap: 8px; flex-basis: 100%; color: var(--muted); font-size: 0.9rem; }
+.unit-row .half-of select { flex: 0 1 220px; }
+.unit-row .half-of-open { flex-basis: 100%; justify-content: flex-start; padding-inline: 0; color: var(--muted); font-weight: 400; }
+.unit-row .unit-hint { flex-basis: 100%; grid-column: 1 / -1; }
+.half-link { display: flex; align-items: center; gap: 12px; margin-block-end: 12px; }
+.half-link p { margin: 0; flex: 1; }
 .off { opacity: 0.55; }
 .inline-add { display: flex; gap: 8px; }
 

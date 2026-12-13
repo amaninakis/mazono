@@ -559,7 +559,7 @@ async function saveExtraction(confirmed = false) {
   if (perUnit.value) {
     lines.push(perUnit.value)
   }
-  const trees = batchTrees(saved, farm.value.entries)
+  const trees = batchTrees(saved, farm.value.entries, farm.value.units)
   if (trees > 0) {
     lines.push(
       translate('extraction.summaryTree', { kg: fmt(showKg(saved.oilKg) / trees, 2) }),

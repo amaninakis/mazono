@@ -1,6 +1,7 @@
-import type { Field, InputKind, ISODate, TaskEntry, TaskType, UnitAmount } from './types'
+import type { Field, InputKind, ISODate, TaskEntry, TaskType, Unit, UnitAmount } from './types'
 import { seasonOf } from './dates'
 import { westernDigits } from './numbers'
+import { inShownUnits } from './unitFamilies'
 
 function live<T extends { deletedAt?: number }>(rows: T[]) {
   return rows.filter((row) => !row.deletedAt)
@@ -167,13 +168,17 @@ export function defaultTaskTypeId(
 }
 
 /** Units per tree for each unit, e.g. { sackId: 1.5 }. */
-export function perTree(quantities: UnitAmount[], trees: number): Record<string, number> {
+export function perTree(
+  quantities: UnitAmount[],
+  trees: number,
+  units?: Unit[],
+): Record<string, number> {
   const out: Record<string, number> = {}
   if (!trees) {
     return out
   }
 
-  for (const quantity of quantities) {
+  for (const quantity of inShownUnits(quantities, units)) {
     out[quantity.unitId] = (out[quantity.unitId] ?? 0) + quantity.amount / trees
   }
 
@@ -190,6 +195,7 @@ export function fieldSeasonHarvest(
   taskTypeIds: string | string[],
   date: ISODate,
   seasonStartMonth = 3,
+  units?: Unit[],
 ): { trees: number; amounts: Record<string, number> } {
   const season = seasonOf(date, seasonStartMonth)
   const typeIds = new Set(typeof taskTypeIds === 'string' ? [taskTypeIds] : taskTypeIds)
@@ -204,7 +210,7 @@ export function fieldSeasonHarvest(
     }
     trees += entry.trees ?? 0
 
-    for (const quantity of entry.quantities ?? []) {
+    for (const quantity of inShownUnits(entry.quantities ?? [], units)) {
       amounts[quantity.unitId] = (amounts[quantity.unitId] ?? 0) + quantity.amount
     }
   }
@@ -232,6 +238,7 @@ export function harvestYields(
   taskTypeIds: string | string[],
   date: ISODate,
   seasonStartMonth = 3,
+  units?: Unit[],
 ): HarvestYields {
   const { trees, amounts } = fieldSeasonHarvest(
     entries,
@@ -239,6 +246,7 @@ export function harvestYields(
     taskTypeIds,
     date,
     seasonStartMonth,
+    units,
   )
   function per(trees: number) {
     return Object.fromEntries(
