@@ -221,13 +221,46 @@ describe('setup code', () => {
     })
   })
 
+  /** From the internet: a public visitor at a public domain. */
   async function create(setupCode?: string) {
     return await app.inject({
       method: 'POST',
       url: '/api/setup',
+      remoteAddress: '203.0.113.9',
+      headers: { host: 'elies.example.org' },
       payload: { username: 'andreas', password: 'olive-grove-1', setupCode },
     })
   }
+
+  it('is not needed from your own network', async () => {
+    const status = await app.inject({
+      url: '/api/status',
+      remoteAddress: '192.168.1.34',
+      headers: { host: '192.168.1.20:8080' },
+    })
+
+    expect(status.json()).toMatchObject({ needsSetup: true, setupCodeNeeded: false })
+    const created = await app.inject({
+      method: 'POST',
+      url: '/api/setup',
+      remoteAddress: '192.168.1.34',
+      headers: { host: '192.168.1.20:8080' },
+      payload: { username: 'andreas', password: 'olive-grove-1' },
+    })
+
+    expect(created.statusCode).toBe(200)
+    expect(setUpDone).toBe(1)
+  })
+
+  it('is needed from the internet, also with a made-up visitor address', async () => {
+    const status = await app.inject({
+      url: '/api/status',
+      remoteAddress: '203.0.113.9',
+      headers: { 'host': 'elies.example.org', 'x-forwarded-for': '192.168.1.34' },
+    })
+
+    expect(status.json()).toMatchObject({ setupCodeNeeded: true })
+  })
 
   it('is needed to create the administrator', async () => {
     expect((await create()).statusCode).toBe(403)

@@ -176,8 +176,13 @@ home screen and secure sign-in over HTTPS. Choose one:
   offline use and installing need https. The app shows a warning about it, which can be
   dismissed.
 
-**3. Create the administrator with the setup code.** A new server only lets someone in who can
-see its log, so a stranger cannot take it over:
+**3. Create the administrator.** Open the app from your own network (your home network, or
+Tailscale) and choose a username and password: that's all. The first account is the
+installation owner.
+
+If you open it from anywhere else, for example at a public domain, Mazono first asks for a
+one-time setup code, so a stranger who finds a new server cannot take it over before you do.
+The code is in the server's log:
 
 ```bash
 docker compose logs mazono
@@ -187,13 +192,18 @@ docker compose logs mazono
  Mazono is ready to set up.
  Open it in a browser:
    http://<server-ip>:8080
- Setup code:  RM6-GCH-9TT
+ From your own network (home or Tailscale) no code is needed.
+ From the internet, the setup code:  RM6-GCH-9TT
 ```
 
-Open the app, enter the setup code, then choose your username and password. The code stays the
-same across restarts and stops working once the administrator exists. Once someone opens the
-setup page, the log also shows the address they used. Set `MAZONO_URL` (below) to have the log
-show your own address instead of `<server-ip>`.
+The code stays the same across restarts and stops working once the administrator exists. The
+log also shows each address the setup page was opened at, and whether the code was needed. Set
+`MAZONO_URL` (below) to have the log show your own address instead of `<server-ip>`.
+Do not open the server to the internet with **Tailscale Funnel** until the administrator
+exists: visitors through Funnel look as if they were on your own network.
+
+If the installation owner ever loses their password, `docker compose exec mazono reset-owner`
+prints a one-time reset code (see the sign-in screen's **Forgot your password?**).
 
 **4. Add your data.** On the welcome screen after creating the administrator, either set up your
 fields and collection units, or tap **Restore from a backup file** and choose a Mazono backup

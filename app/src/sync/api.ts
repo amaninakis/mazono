@@ -50,6 +50,8 @@ export interface ServerStatus {
   app: 'mazono'
   version: string
   needsSetup: boolean
+  /** Opened from outside your own network: creating the administrator needs the setup code. */
+  setupCodeNeeded?: boolean
 }
 
 /** Give up on a request after `ms` (AbortSignal.timeout only exists from iOS 16). */

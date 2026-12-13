@@ -827,6 +827,7 @@
     "errorSameAsTemporary": "Elija una contraseña distinta de la temporal.",
     "errorTemporary": "La contraseña temporal no es correcta.",
     "setupCode": "Código de instalación",
+    "setupCodeOutside": "Ha abierto Mazono desde fuera de su propia red, por eso pide una prueba de que lo instaló usted.",
     "setupCodeHelp": "Quien instaló el servidor lo encuentra en su registro (docker compose logs mazono). Solo hace falta esta vez.",
     "errorCodeMissing": "Escriba el código de instalación.",
     "errorCode": "El código de instalación no es correcto. Compruébelo en el registro del servidor.",

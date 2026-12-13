@@ -827,6 +827,7 @@
     "errorSameAsTemporary": "Geçici şifreden farklı bir şifre seçin.",
     "errorTemporary": "Geçici şifre yanlış.",
     "setupCode": "Kurulum kodu",
+    "setupCodeOutside": "Mazono’yu kendi ağının dışından açtınız; bu yüzden onu sizin kurduğunuzu kanıtlamanızı istiyor.",
     "setupCodeHelp": "Sunucuyu kuran kişi bunu kayıtlarında bulur (docker compose logs mazono). Yalnızca bu seferlik gerekir.",
     "errorCodeMissing": "Kurulum kodunu yazın.",
     "errorCode": "Kurulum kodu doğru değil. Sunucunun kayıtlarından kontrol edin.",

@@ -51,8 +51,11 @@ const checks = useFieldChecks({
     choosing.value && repeat.value !== password.value ? translate('account.errorRepeat') : '',
 })
 
+/** The setup code: only when creating the administrator from outside your own network. */
+const askCode = computed(() => forgot.value || (creating.value && account.setupCodeNeeded))
+
 function codeProblem() {
-  if (setupCode.value.trim() || !choosing.value) {
+  if (setupCode.value.trim() || !askCode.value) {
     return ''
   }
 
@@ -142,6 +145,9 @@ async function submit() {
       })
       if (caught.code === 'already-set-up') {
         account.needsSetup = false
+      }
+      if (caught.code === 'setup-code') {
+        account.setupCodeNeeded = true
       }
     } else {
       error.value = translate('account.errorOffline')
@@ -260,7 +266,7 @@ async function submit() {
       <p class="muted">{{ creating ? $t('account.createHelp') : $t('account.signInHelp') }}</p>
 
       <form class="card" novalidate @submit.prevent="submit">
-        <template v-if="creating">
+        <template v-if="creating && account.setupCodeNeeded">
           <label class="label" for="acc-code">{{ $t('account.setupCode') }}</label>
           <input
             id="acc-code"
@@ -279,7 +285,9 @@ async function submit() {
           <p v-if="checks.errors.code" id="acc-code-error" class="field-error">
             {{ checks.errors.code }}
           </p>
-          <p id="acc-code-help" class="hint">{{ $t('account.setupCodeHelp') }}</p>
+          <p id="acc-code-help" class="hint">
+            {{ $t('account.setupCodeOutside') }} {{ $t('account.setupCodeHelp') }}
+          </p>
         </template>
         <label class="label" for="acc-username">{{ $t('account.username') }}</label>
         <input

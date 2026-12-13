@@ -41,6 +41,8 @@ interface AccountState {
   mode: 'checking' | 'local' | 'server'
   /** The server has no accounts yet: the first person creates the administrator. */
   needsSetup: boolean
+  /** Creating the administrator from here needs the setup code (not from your own network). */
+  setupCodeNeeded: boolean
   user: User | undefined
   sync: 'idle' | 'syncing' | 'offline' | 'error'
   /** When the last sync finished (ms), 0 = never on this device. */
@@ -66,6 +68,7 @@ interface AccountState {
 export const account = reactive<AccountState>({
   mode: 'checking',
   needsSetup: false,
+  setupCodeNeeded: false,
   user: undefined,
   sync: 'idle',
   lastSync: 0,
@@ -349,6 +352,8 @@ export async function startAccount(): Promise<void> {
   }
   account.mode = 'server'
   account.needsSetup = status?.needsSetup ?? false
+  // Servers from before v0.53 always ask for it.
+  account.setupCodeNeeded = status?.setupCodeNeeded ?? true
   account.user = user
   account.farms = stored?.farms ?? []
   if (!user) {

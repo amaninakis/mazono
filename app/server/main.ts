@@ -91,10 +91,13 @@ if (needsSetup && !setupCode) {
 }
 const addressesSeen = new Set<string>()
 
-function setupOpened(address: string) {
+function setupOpened(address: string, codeNeeded: boolean) {
   if (!addressesSeen.has(address)) {
     addressesSeen.add(address)
-    process.stdout.write(`The setup page was opened at ${address}\n`)
+    const note = codeNeeded
+      ? 'the setup code is needed'
+      : 'your own network: no setup code needed'
+    process.stdout.write(`The setup page was opened at ${address} (${note})\n`)
   }
 }
 
