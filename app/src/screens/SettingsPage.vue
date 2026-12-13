@@ -49,6 +49,7 @@ import TaskIcon from '../ui/TaskIcon.vue'
 import { setTheme, THEME_CHOICES, themeChoice } from '../ui/theme'
 import { showToast } from '../ui/toast'
 import ToggleSwitch from '../ui/ToggleSwitch.vue'
+import UpdateNotice from '../ui/UpdateNotice.vue'
 import UsersCard from '../ui/UsersCard.vue'
 
 /** The grove data on this phone (picked before the app started). */
@@ -714,6 +715,8 @@ watch(
       </div>
       <p class="hint">{{ $t('settings.themeHelp') }}</p>
     </section>
+
+    <UpdateNotice v-if="!section" compact />
 
     <nav class="settings-nav" :aria-label="$t('settings.sections')">
       <RouterLink

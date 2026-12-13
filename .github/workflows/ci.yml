@@ -62,8 +62,9 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-  # Only for main, once the tests and the image check have passed: publishes the image,
-  # rebuilt from the cache the image check left.
+  # Only for main, once the tests and the image check have passed: publishes the image as
+  # :edge (the newest code), rebuilt from the cache the image check left. Releases, and with
+  # them :latest, are made by hand with the Release workflow (release.yml).
   publish:
     if: github.event_name == 'push'
     needs: [test, docker]
@@ -83,4 +84,4 @@ jobs:
           cache-from: type=gha
           platforms: linux/amd64,linux/arm64
           push: true
-          tags: ghcr.io/${{ github.repository }}:latest
+          tags: ghcr.io/${{ github.repository }}:edge

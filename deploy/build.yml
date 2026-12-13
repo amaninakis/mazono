@@ -1,0 +1,6 @@
+# Build the image from this source code instead of downloading the published one:
+#   docker compose -f docker-compose.yml -f deploy/build.yml up -d --build
+services:
+  mazono:
+    build: .
+    image: mazono:dev

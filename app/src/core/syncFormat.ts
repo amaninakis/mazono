@@ -72,6 +72,8 @@ export interface AccountInfo {
   generation?: string
   /** Installation owner only: security events not looked at yet (Settings → Security). */
   security?: SecuritySummary
+  /** Installation owner only: a newer Mazono release (checked daily by the server). */
+  update?: { version: string; url: string }
 }
 
 /** One of the server's backups (Settings → Data, installation owner). */

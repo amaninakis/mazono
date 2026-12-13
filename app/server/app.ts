@@ -11,6 +11,7 @@ import type {
   SyncRequest,
   SyncResponse,
 } from '../src/core/syncFormat.ts'
+import type { AvailableUpdate } from './updates.ts'
 import { randomUUID } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
@@ -97,6 +98,8 @@ export interface ServerOptions {
    */
   setupCode?: string
   /** Called with the address the setup page was opened at, e.g. http://192.168.1.20:8080. */
+  /** A newer Mazono release, when the daily check found one (server/updates.ts). */
+  availableUpdate?: () => AvailableUpdate | undefined
   /** The setup page was opened at this address; `codeNeeded`: not from your own network. */
   onSetupOpened?: (address: string, codeNeeded: boolean) => void
   /** Called once the administrator has been created. */
@@ -219,6 +222,10 @@ export async function buildServer(options: ServerOptions) {
       })),
       generation: dataGeneration(database),
       ...(user.is_owner ? { security: securitySummary(database) } : {}),
+      // Only the installation owner can update the server, so only they are told.
+      ...(user.is_owner && options.availableUpdate?.()
+        ? { update: options.availableUpdate() }
+        : {}),
     }
   }
 

@@ -1303,5 +1303,14 @@
     "guide": "Guida passo passo",
     "more": "Cosa vuol dire?",
     "dismiss": "Ho capito, non mostrare più"
+  },
+  "update": {
+    "title": "È uscito Mazono {{version}}",
+    "text": "Ha la {{current}}. Per aggiornare, esegua questo dove è installato Mazono (la cartella con docker-compose.yml). I dati restano come sono.",
+    "copy": "Copia",
+    "copied": "Copiato",
+    "whatsNew": "Novità",
+    "howTo": "Come aggiornare",
+    "notNow": "Non ora"
   }
 }

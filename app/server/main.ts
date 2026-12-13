@@ -6,6 +6,7 @@ import { backupName, backupsToRemove } from './backups.ts'
 import { backupTo, openDatabase, readMeta, writeMeta } from './database.ts'
 import { loggedSince, logSecurity } from './security.ts'
 import { newSetupCode, setupBanner } from './setup.ts'
+import { type AvailableUpdate, watchForUpdates } from './updates.ts'
 
 /*
  * Starts the Mazono server. Settings (all optional):
@@ -107,6 +108,9 @@ function setUp() {
   process.stdout.write('Mazono is set up: the setup code is no longer needed.\n')
 }
 
+/** A newer release, found by the daily check (server/updates.ts). */
+let availableUpdate: AvailableUpdate | undefined
+
 async function start() {
   const app = await buildServer({
     database,
@@ -116,7 +120,19 @@ async function start() {
     setupCode: needsSetup ? setupCode : undefined,
     onSetupOpened: setupOpened,
     onSetUp: setUp,
+    availableUpdate: () => availableUpdate,
   })
+  if (process.env.MAZONO_UPDATE_CHECK !== 'off') {
+    watchForUpdates({
+      current: pkg.version,
+      onFound(update) {
+        if (update && update.version !== availableUpdate?.version) {
+          process.stdout.write(`Mazono ${update.version} is available: ${update.url}\n`)
+        }
+        availableUpdate = update
+      },
+    })
+  }
   dailyBackup()
   setInterval(dailyBackup, 60 * 60_000).unref()
 

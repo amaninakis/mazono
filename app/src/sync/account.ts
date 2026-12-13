@@ -63,6 +63,8 @@ interface AccountState {
   temporaryPassword: string
   /** Installation owner: security events not looked at yet (Settings → Security). */
   security: SecuritySummary
+  /** Installation owner: a newer Mazono release to install (UpdateNotice.vue). */
+  update: AccountInfo['update']
 }
 
 export const account = reactive<AccountState>({
@@ -77,6 +79,7 @@ export const account = reactive<AccountState>({
   farms: [],
   temporaryPassword: '',
   security: { unseen: 0, important: 0 },
+  update: undefined,
 })
 
 /** This person's access to a grove; full access without a server (the app on its own). */
@@ -120,10 +123,12 @@ async function rememberAccount(
   user: User | undefined,
   farms: GroveAccess[] = account.farms,
   security: SecuritySummary = { unseen: 0, important: 0 },
+  update?: AccountInfo['update'],
 ) {
   account.user = user
   account.farms = farms
   account.security = security
+  account.update = update
   await (user
     ? localDb().meta.put({ key: ACCOUNT_KEY, value: JSON.stringify({ user, farms }) })
     : localDb().meta.delete(ACCOUNT_KEY))
@@ -186,7 +191,7 @@ let timer: ReturnType<typeof setTimeout> | undefined
  */
 async function syncEverything() {
   const info = await whoAmI()
-  await rememberAccount(info.user, info.farms, info.security)
+  await rememberAccount(info.user, info.farms, info.security, info.update)
   if (await followRestore(info.generation)) {
     return
   }
@@ -335,7 +340,7 @@ export async function setMyName(name: string): Promise<void> {
   }
   if (account.mode === 'server' && account.user) {
     const info = await saveMyName(cleaned)
-    await rememberAccount(info.user, info.farms, info.security)
+    await rememberAccount(info.user, info.farms, info.security, info.update)
   }
 }
 
@@ -373,7 +378,7 @@ export async function startAccount(): Promise<void> {
 
 async function afterSignIn(info: AccountInfo, password: string) {
   account.needsSetup = false
-  await rememberAccount(info.user, info.farms, info.security)
+  await rememberAccount(info.user, info.farms, info.security, info.update)
   // A name typed on this device before signing in goes to the account, if it has none.
   if (localName.value && !info.user.displayName) {
     await setMyName(localName.value).catch(() => undefined)
@@ -419,7 +424,7 @@ export async function changePassword(current: string, next: string): Promise<voi
   const wasTemporary = !!account.user?.mustChangePassword
   const info = await changePasswordCall(current, next)
   account.temporaryPassword = ''
-  await rememberAccount(info.user, info.farms, info.security)
+  await rememberAccount(info.user, info.farms, info.security, info.update)
   if (wasTemporary) {
     await loadData(true) // now their data may come
   }
