@@ -201,10 +201,10 @@
     "unitSuggestions": "Hazır olanlardan ekleyin",
     "halfOf": "Yarısı olduğu birim",
     "isHalfOf": "Başka bir birimin yarısı mı?",
-    "halfOfNone": "Hiçbiri (tek başına sayılır)",
+    "halfOfNone": "Hayır, ayrı bir birim",
     "halfOfHelp": "Toplamlarda ve ağırlıkta ½ {{unit}} sayılır.",
     "linkHalfQuestion": "{{half}} = ½ {{full}}?",
-    "linkHalfHelp": "Toplamlarda ve ağırlıkta birlikte sayılmaları için bağlayın; yarım olan yarı ağırlıktadır.",
+    "linkHalfHelp": "Toplamlarda ve ağırlıkta birlikte sayılmaları için bağlayın. Böylece yarım çuval, bir çuvalın yarısı kadar gelir.",
     "linkHalf": "Bağla",
     "taskTypes": "İş türleri",
     "activeMonths": "Önerildiği aylar",
@@ -710,8 +710,8 @@
       "trees": "Toplanan ağaç",
       "sales": "Zeytinyağı satış geliri"
     },
-    "broke_one": "Bu sezon {{count}} rekor kırdınız!",
-    "broke_other": "Bu sezon {{count}} rekor kırdınız!",
+    "broke_one": "Bu sezon {{count}} rekor kırdınız",
+    "broke_other": "Bu sezon {{count}} rekor kırdınız",
     "newTag": "YENİ",
     "newThisYear": "★ Bu sezon yeni",
     "nick": {
@@ -728,15 +728,15 @@
     },
     "quip": {
       "bestYear": "Henüz hiçbir sezon yetişemedi.",
-      "bestYieldYear": "Yağla dolu zeytinler.",
-      "bestFieldYear": "Ağaçları her şeyini veriyor.",
+      "bestYieldYear": "Zeytinler en çok zeytinyağını verdi.",
+      "bestFieldYear": "Şimdiye kadarki en iyi sezonu.",
       "topField": "Yıllar boyu en zengini.",
       "bestProduction": "Her kilo zeytinyağına daha az zeytin.",
       "biggestProduction": "Fabrikadan dolu bir tank.",
       "biggestDay": "Kollar hâlâ hatırlıyor.",
-      "mostTreesDay": "Ağaç ağaç, akşama kadar.",
+      "mostTreesDay": "Bir günde en çok ağaç.",
       "lowestAcidity": "Natürel sızma için %0,8 sınırının çok altında.",
-      "bestPrice": "Zeytinyağınız her kuruşu hak etti."
+      "bestPrice": "Aldığınız en iyi fiyat."
     },
     "close": {
       "title": "Az kaldı!",
@@ -759,9 +759,9 @@
       "bestPrice": "Kilo başına satış fiyatı"
     },
     "wrap": {
-      "title": "Bu sezon eline sağlık!",
+      "title": "Rakamlarla bu sezon",
       "text": "{{kg}} zeytinyağı ürettiniz, en iyi sezonunuzun ({{season}}) %{{percent}}’i.",
-      "bestTitle": "Şimdiye kadarki en iyi sezonunuz!",
+      "bestTitle": "Şimdiye kadarki en iyi sezonunuz",
       "bestText": "{{kg}} zeytinyağı ürettiniz, başka her sezondan fazla.",
       "firstText": "{{kg}} zeytinyağı ürettiniz.",
       "next": "Gelecek sezona!"
@@ -835,7 +835,7 @@
     "errorSameAsTemporary": "Geçici şifreden farklı bir şifre seçin.",
     "errorTemporary": "Geçici şifre yanlış.",
     "setupCode": "Kurulum kodu",
-    "setupCodeOutside": "Mazono’yu kendi ağının dışından açtınız; bu yüzden onu sizin kurduğunuzu kanıtlamanızı istiyor.",
+    "setupCodeOutside": "Mazono’yu kendi ağınızdan değil internetten açtınız; bu yüzden kurulum kodunu istiyor.",
     "setupCodeHelp": "Sunucuyu kuran kişi bunu kayıtlarında bulur (docker compose logs mazono). Yalnızca bu seferlik gerekir.",
     "errorCodeMissing": "Kurulum kodunu yazın.",
     "errorCode": "Kurulum kodu doğru değil. Sunucunun kayıtlarından kontrol edin.",

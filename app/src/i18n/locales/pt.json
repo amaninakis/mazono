@@ -201,10 +201,10 @@
     "unitSuggestions": "Adicionar um habitual",
     "halfOf": "Metade de",
     "isHalfOf": "É metade de outra unidade?",
-    "halfOfNone": "Nada (conta sozinho)",
+    "halfOfNone": "Não, é uma unidade à parte",
     "halfOfHelp": "Conta como ½ {{unit}} nos totais e pesos.",
     "linkHalfQuestion": "{{half}} = ½ {{full}}?",
-    "linkHalfHelp": "Ligue-os para contarem juntos nos totais e pesos; a metade pesa metade.",
+    "linkHalfHelp": "Ligue-os para contarem juntos nos totais e pesos. Assim, meio saco pesa metade de um saco.",
     "linkHalf": "Ligar",
     "taskTypes": "Tipos de tarefa",
     "activeMonths": "Sugerida em",
@@ -710,8 +710,8 @@
       "trees": "Oliveiras apanhadas",
       "sales": "Receitas de vendas de azeite"
     },
-    "broke_one": "Bateu {{count}} recorde nesta campanha!",
-    "broke_other": "Bateu {{count}} recordes nesta campanha!",
+    "broke_one": "Bateu {{count}} recorde nesta campanha",
+    "broke_other": "Bateu {{count}} recordes nesta campanha",
     "newTag": "NOVO",
     "newThisYear": "★ Novo nesta campanha",
     "nick": {
@@ -728,15 +728,15 @@
     },
     "quip": {
       "bestYear": "Nenhuma campanha a igualou ainda.",
-      "bestYieldYear": "Azeitona a rebentar de azeite.",
-      "bestFieldYear": "As suas oliveiras dão tudo.",
+      "bestYieldYear": "As azeitonas deram mais azeite.",
+      "bestFieldYear": "A sua melhor campanha até agora.",
       "topField": "Ano após ano, a mais rica.",
       "bestProduction": "Menos azeitona para cada quilo de azeite.",
       "biggestProduction": "Um depósito cheio do lagar.",
       "biggestDay": "Os braços ainda se lembram.",
-      "mostTreesDay": "Oliveira atrás de oliveira, até ao anoitecer.",
+      "mostTreesDay": "O dia com mais árvores.",
       "lowestAcidity": "Bem abaixo do limite de 0,8% do virgem extra.",
-      "bestPrice": "O seu azeite valeu cada cêntimo."
+      "bestPrice": "O melhor preço que conseguiu."
     },
     "close": {
       "title": "Quase lá!",
@@ -759,9 +759,9 @@
       "bestPrice": "Preço de venda por quilo"
     },
     "wrap": {
-      "title": "Bom trabalho nesta campanha!",
+      "title": "A campanha em números",
       "text": "Produziu {{kg}} de azeite, {{percent}}% da sua melhor campanha ({{season}}).",
-      "bestTitle": "A sua melhor campanha até hoje!",
+      "bestTitle": "A sua melhor campanha até hoje",
       "bestText": "Produziu {{kg}} de azeite, mais do que em qualquer outra campanha.",
       "firstText": "Produziu {{kg}} de azeite.",
       "next": "À próxima campanha!"
@@ -835,7 +835,7 @@
     "errorSameAsTemporary": "Escolha uma palavra-passe diferente da temporária.",
     "errorTemporary": "A palavra-passe temporária está errada.",
     "setupCode": "Código de instalação",
-    "setupCodeOutside": "Abriu o Mazono de fora da sua própria rede, por isso pede uma prova de que foi você que o instalou.",
+    "setupCodeOutside": "Abriu o Mazono pela internet, não pela sua rede, por isso pede o código de instalação.",
     "setupCodeHelp": "Quem instalou o servidor encontra-o no registo (docker compose logs mazono). Só é preciso desta vez.",
     "errorCodeMissing": "Escreva o código de instalação.",
     "errorCode": "O código de instalação não está certo. Verifique-o no registo do servidor.",

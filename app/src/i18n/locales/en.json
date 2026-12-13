@@ -79,7 +79,7 @@
     "farmName": "Grove name",
     "farmNamePlaceholder": "My olive grove",
     "unitsTitle": "What do you collect your olives in?",
-    "unitsHelp": "Choose the collection units you use and pick your default. The weight is optional; the app will learn it from your pressings.",
+    "unitsHelp": "Choose the collection units you use and pick your default. The weight is optional. The app will learn it from your pressings.",
     "addUnit": "Add your own collection unit",
     "unitName": "Collection unit name",
     "default": "Default",
@@ -201,10 +201,10 @@
     "unitSuggestions": "Add a usual one",
     "halfOf": "Half of",
     "isHalfOf": "Is it half of another unit?",
-    "halfOfNone": "Nothing (counted on its own)",
+    "halfOfNone": "No, it’s a unit of its own",
     "halfOfHelp": "Counted as ½ {{unit}} in totals and weights.",
     "linkHalfQuestion": "{{half}} = ½ {{full}}?",
-    "linkHalfHelp": "Link them so they count together in totals and weights; the half weighs half.",
+    "linkHalfHelp": "Link them so they count together in totals and weights. A half sack then weighs half a sack.",
     "linkHalf": "Link",
     "taskTypes": "Task types",
     "activeMonths": "Suggested in",
@@ -710,8 +710,8 @@
       "trees": "Trees harvested",
       "sales": "Income from olive oil sales"
     },
-    "broke_one": "You broke {{count}} record this year!",
-    "broke_other": "You broke {{count}} records this year!",
+    "broke_one": "You broke {{count}} record this year",
+    "broke_other": "You broke {{count}} records this year",
     "newTag": "NEW",
     "newThisYear": "★ New this year",
     "nick": {
@@ -728,15 +728,15 @@
     },
     "quip": {
       "bestYear": "No year has matched it yet.",
-      "bestYieldYear": "Olives brimming with olive oil.",
-      "bestFieldYear": "Its trees give it their all.",
+      "bestYieldYear": "The olives gave the most olive oil.",
+      "bestFieldYear": "Its best year so far.",
       "topField": "Year after year, the richest.",
       "bestProduction": "Fewer olives for every kilo of olive oil.",
       "biggestProduction": "A full tank from the mill.",
-      "biggestDay": "The arms still remember it.",
-      "mostTreesDay": "Tree after tree, until dusk.",
+      "biggestDay": "Your arms will remember this one.",
+      "mostTreesDay": "The most trees in one day.",
       "lowestAcidity": "Well under the 0.8% limit for extra virgin olive oil.",
-      "bestPrice": "Your olive oil was worth every cent."
+      "bestPrice": "The best price you’ve been paid."
     },
     "close": {
       "title": "Almost there!",
@@ -759,12 +759,12 @@
       "bestPrice": "Sale price per kilo"
     },
     "wrap": {
-      "title": "Good work this year!",
+      "title": "This year in numbers",
       "text": "You produced {{kg}} of olive oil, {{percent}}% of your best year ({{season}}).",
-      "bestTitle": "Your best year yet!",
+      "bestTitle": "Your biggest year so far",
       "bestText": "You produced {{kg}} of olive oil, more than in any other year.",
       "firstText": "You produced {{kg}} of olive oil.",
-      "next": "Here’s to next year!"
+      "next": "See you next harvest."
     }
   },
   "account": {
@@ -809,7 +809,7 @@
     "passwordChanged": "Password changed",
     "errorCurrent": "The current password is wrong.",
     "signOut": "Sign out",
-    "signOutHelp": "Your data stays on the server; it is removed from this device until you sign in again.",
+    "signOutHelp": "Your data stays on the server. It is removed from this device until you sign in again.",
     "signOutPending_one": "{{count}} change has not reached the server and will be lost.",
     "signOutPending_other": "{{count}} changes have not reached the server and will be lost.",
     "loadingTitle": "Bringing your data…",
@@ -835,11 +835,11 @@
     "errorSameAsTemporary": "Choose a password different from the temporary one.",
     "errorTemporary": "The temporary password is wrong.",
     "setupCode": "Setup code",
-    "setupCodeOutside": "You opened Mazono from outside its own network, so it asks for proof that you installed it.",
+    "setupCodeOutside": "You opened Mazono from the internet, not from your own network, so it asks for the setup code.",
     "setupCodeHelp": "Whoever installed the server finds it in its log (docker compose logs mazono). Only needed this once.",
     "errorCodeMissing": "Enter the setup code.",
     "errorCode": "The setup code is not right. Check it in the server’s log.",
-    "errorCommon": "This password is easy to guess. Choose something more your own, e.g. three words together.",
+    "errorCommon": "This password is easy to guess. Pick something only you would think of, e.g. three random words together.",
     "passwordSignsOut": "Your other devices will be signed out and need the new password. This one stays signed in.",
     "forgot": "Forgot your password?",
     "forgotTitle": "Forgot your password?",
@@ -1203,12 +1203,12 @@
     "statTrees": "Trees",
     "statFields": "Fields",
     "statDays": "Harvest days",
-    "goodHarvest": "Here’s to a good crop!",
+    "goodHarvest": "Good harvest.",
     "seeYear": "See the year"
   },
   "security": {
     "title": "Security",
-    "help": "What concerns the security of every account: new devices, password changes, accounts blocked after wrong passwords, and problems on the server. Important ones also show on the home page.",
+    "help": "Security events for every account: new devices, password changes, accounts blocked after wrong passwords, and problems on the server. Important ones also show on the home page.",
     "empty": "Nothing yet. New sign-ins, password changes and server problems will show here.",
     "new": "New",
     "from": "from {{address}}",
