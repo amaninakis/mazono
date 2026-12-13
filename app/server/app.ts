@@ -46,7 +46,7 @@ import {
   securityEvents,
   securitySummary,
 } from './security.ts'
-import { setupCodeMatches } from './setup.ts'
+import { isOwnNetwork, setupCodeMatches } from './setup.ts'
 
 export const SESSION_COOKIE = 'mazono_session'
 /**
@@ -97,7 +97,8 @@ export interface ServerOptions {
    */
   setupCode?: string
   /** Called with the address the setup page was opened at, e.g. http://192.168.1.20:8080. */
-  onSetupOpened?: (address: string) => void
+  /** The setup page was opened at this address; `codeNeeded`: not from your own network. */
+  onSetupOpened?: (address: string, codeNeeded: boolean) => void
   /** Called once the administrator has been created. */
   onSetUp?: () => void
   /** Where the daily backups are (Settings → Data, installation owner). */
@@ -329,18 +330,33 @@ export async function buildServer(options: ServerOptions) {
 
   /* ---------- accounts ---------- */
 
+  /** No setup code from your own network (see server/setup.ts), nor once set up. */
+  function setupCodeNeeded(request: { ip: string; host: string }): boolean {
+    return (
+      options.setupCode !== undefined &&
+      userCount() === 0 &&
+      !isOwnNetwork(request.ip, request.host)
+    )
+  }
+
   app.get('/api/status', (request, reply) => {
     const needsSetup = userCount() === 0
+    const codeNeeded = setupCodeNeeded(request)
     if (needsSetup) {
-      options.onSetupOpened?.(`${request.protocol}://${request.host}`)
+      options.onSetupOpened?.(`${request.protocol}://${request.host}`, codeNeeded)
     }
 
-    return reply.send({ app: 'mazono', version: options.version ?? '', needsSetup })
+    return reply.send({
+      app: 'mazono',
+      version: options.version ?? '',
+      needsSetup,
+      setupCodeNeeded: codeNeeded,
+    })
   })
 
   /** Create the first account (the installation owner). Only while there are no accounts. */
   app.post('/api/setup', async (request, reply) => {
-    if (options.setupCode !== undefined && userCount() === 0) {
+    if (options.setupCode !== undefined && setupCodeNeeded(request)) {
       const key = `setup|${request.ip}`
       if (limiter.isBlocked(key, now())) {
         return await reply.code(429).send({ error: 'too-many-tries' })

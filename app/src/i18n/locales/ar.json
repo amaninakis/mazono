@@ -919,6 +919,7 @@
     "errorSameAsTemporary": "اختر كلمة سر مختلفة عن المؤقتة.",
     "errorTemporary": "كلمة السر المؤقتة غير صحيحة.",
     "setupCode": "رمز التثبيت",
+    "setupCodeOutside": "فتحت Mazono من خارج شبكته، لذلك يطلب ما يثبت أنك من ثبّته.",
     "setupCodeHelp": "يجده من ثبّت الخادم في سجلّه (docker compose logs mazono). يُطلب هذه المرة فقط.",
     "errorCodeMissing": "اكتب رمز التثبيت.",
     "errorCode": "رمز التثبيت غير صحيح. تثبّت منه في سجلّ الخادم.",

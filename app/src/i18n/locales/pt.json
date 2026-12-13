@@ -827,6 +827,7 @@
     "errorSameAsTemporary": "Escolha uma palavra-passe diferente da temporária.",
     "errorTemporary": "A palavra-passe temporária está errada.",
     "setupCode": "Código de instalação",
+    "setupCodeOutside": "Abriu o Mazono de fora da sua própria rede, por isso pede uma prova de que foi você que o instalou.",
     "setupCodeHelp": "Quem instalou o servidor encontra-o no registo (docker compose logs mazono). Só é preciso desta vez.",
     "errorCodeMissing": "Escreva o código de instalação.",
     "errorCode": "O código de instalação não está certo. Verifique-o no registo do servidor.",
