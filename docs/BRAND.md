@@ -61,9 +61,9 @@ darker wave climbs to the right. All on a ripe-olive tile: the grove, the fruit 
 oil in one scene. No outlines; shapes and colour only. The leaf's vein is one stroke of a thin
 brush: it follows a gentle curve from the stem to the tip, touches down fine and round at the
 stem, is widest a third of the way along (1.9 on the 130 grid), and lifts slowly to a sharp
-point, so it looks painted rather than ruled. It is a filled shape, drawn by `vein_path()`. Both waves are true sine waves (the oil:
-length 130, height 8, its dip under the olive; behind: length 176, height 9), so the shape can
-always be redrawn exactly from `brand/build.py`.
+point, so it looks painted rather than ruled (a filled shape, drawn by `vein_path()`). Both
+waves are true sine waves (the oil: length 130, height 8, its dip under the olive; behind:
+length 176, height 9), so the shape can always be redrawn exactly from `brand/build.py`.
 
 **Wordmark.** *Mazóno* in Comfortaa Bold, turned into outlines (no font needed). The
 stressed o, ma-**ZO**-no, is an olive: the typeface's own o, the same size, roundness and
