@@ -749,64 +749,66 @@ async function remove() {
             {{ fix.label }}
           </button>
         </div>
-        <label class="label after-sum" for="tx-acidity">{{ $t('tx.acidity') }}</label>
-        <NumberStepper
-          id="tx-acidity"
-          v-model="acidity"
-          :label="$t('tx.acidity')"
-          :step="0.1"
-        />
-        <label class="label" for="tx-fee">{{ $t('tx.fee') }}</label>
-        <div class="qty-row fee-row">
-          <NumberStepper
-            id="tx-fee"
-            :model-value="feeValue"
-            :label="$t('tx.fee')"
-            :step="feeKind === 'percent' ? 0.5 : 1"
-            @update:model-value="setFee"
-          />
-          <div class="chips tight" role="radiogroup" :aria-label="$t('tx.fee')">
-            <button
-              type="button"
-              role="radio"
-              :aria-checked="feeKind === 'percent'"
-              class="chip"
-              :class="[{ selected: feeKind === 'percent' }]"
-              @click="setFeeKind('percent')"
-            >
-              %
-            </button>
-            <button
-              type="button"
-              role="radio"
-              :aria-checked="feeKind === 'euro'"
-              class="chip"
-              :class="[{ selected: feeKind === 'euro' }]"
-              @click="setFeeKind('euro')"
-            >
-              {{ currencySymbol(formatLocale, currencyPref) }}
-            </button>
-          </div>
-        </div>
-        <table v-if="amounts.fee" class="kv sale-sum">
-          <tbody>
-            <tr>
-              <th>{{ $t('tx.total') }}</th>
-              <td>{{ formatMoney(amounts.gross, formatLocale, currencyPref) }}</td>
-            </tr>
-            <template v-if="amounts.fee">
-              <tr class="sub">
-                <th>{{ $t('tx.feeShort') }}</th>
-                <td>− {{ formatMoney(amounts.fee, formatLocale, currencyPref) }}</td>
-              </tr>
-              <tr class="strong">
-                <th>{{ $t('tx.received') }}</th>
-                <td>{{ formatMoney(amounts.received, formatLocale, currencyPref) }}</td>
-              </tr>
-            </template>
-          </tbody>
-        </table>
       </template>
+    </section>
+
+    <!-- Acidity and fee: optional extras, in their own card below kilos, price and total. -->
+    <section
+      v-if="kind === 'sale' && (sources.length || untrackedSeasons.length)"
+      class="card sale-extras"
+    >
+      <label class="label" for="tx-acidity">{{ $t('tx.acidity') }}</label>
+      <NumberStepper id="tx-acidity" v-model="acidity" :label="$t('tx.acidity')" :step="0.1" />
+      <label class="label" for="tx-fee">{{ $t('tx.fee') }}</label>
+      <div class="qty-row fee-row">
+        <NumberStepper
+          id="tx-fee"
+          :model-value="feeValue"
+          :label="$t('tx.fee')"
+          :step="feeKind === 'percent' ? 0.5 : 1"
+          @update:model-value="setFee"
+        />
+        <div class="chips tight" role="radiogroup" :aria-label="$t('tx.fee')">
+          <button
+            type="button"
+            role="radio"
+            :aria-checked="feeKind === 'percent'"
+            class="chip"
+            :class="[{ selected: feeKind === 'percent' }]"
+            @click="setFeeKind('percent')"
+          >
+            %
+          </button>
+          <button
+            type="button"
+            role="radio"
+            :aria-checked="feeKind === 'euro'"
+            class="chip"
+            :class="[{ selected: feeKind === 'euro' }]"
+            @click="setFeeKind('euro')"
+          >
+            {{ currencySymbol(formatLocale, currencyPref) }}
+          </button>
+        </div>
+      </div>
+      <table v-if="amounts.fee" class="kv sale-sum">
+        <tbody>
+          <tr>
+            <th>{{ $t('tx.total') }}</th>
+            <td>{{ formatMoney(amounts.gross, formatLocale, currencyPref) }}</td>
+          </tr>
+          <template v-if="amounts.fee">
+            <tr class="sub">
+              <th>{{ $t('tx.feeShort') }}</th>
+              <td>− {{ formatMoney(amounts.fee, formatLocale, currencyPref) }}</td>
+            </tr>
+            <tr class="strong">
+              <th>{{ $t('tx.received') }}</th>
+              <td>{{ formatMoney(amounts.received, formatLocale, currencyPref) }}</td>
+            </tr>
+          </template>
+        </tbody>
+      </table>
     </section>
 
     <section class="card">
