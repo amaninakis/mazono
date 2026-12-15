@@ -59,9 +59,10 @@ the colour of the moment the app is for, and nobody else in the category uses it
 rises on both sides of it, leaning over a little as if just set down; behind it a longer,
 darker wave climbs to the right. All on a ripe-olive tile: the grove, the fruit and plenty of
 oil in one scene. No outlines; shapes and colour only. The leaf's vein is one stroke of a thin
-brush: it follows a gentle curve from the stem to the tip, touches down fine and round at the
-stem, is widest a third of the way along (1.9 on the 130 grid), and lifts slowly to a sharp
-point, so it looks painted rather than ruled (a filled shape, drawn by `vein_path()`). Both
+brush: it starts on the leaf's centre line a little way in from the base, bows towards the
+leaf's upper edge and stops short of the tip; it touches down fine and round, is widest a
+third of the way along (1.8 on the 130 grid), and lifts slowly to a sharp point, so it looks
+painted rather than ruled (a filled shape, drawn by `vein_line()` and `vein_path()`). Both
 waves are true sine waves (the oil: length 130, height 8, its dip under the olive; behind:
 length 176, height 9), so the shape can always be redrawn exactly from `brand/build.py`.
 
@@ -195,7 +196,9 @@ moved to the stressed o, became the typeface's own o, and gained its leaf accent
 
 The leaf's vein (November–December 2026) was a straight line of even width with round ends,
 which looked stiff, like a thin rectangle laid on the leaf. In December 2026 it became a single
-brushstroke, thinner at both ends and slightly curved; the rest of the icon did not change.
+brushstroke, thinner at both ends and curved, set on the leaf's centre line and stopping short
+of the tip (its tilt, curve and length chosen with sliders); the rest of the icon did not
+change.
 
 ## Rebuilding the files
 

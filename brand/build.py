@@ -39,11 +39,18 @@ CREAM = '#F6F1E7'  # text on dark backgrounds, light backgrounds
 # that climbs to the right. No outlines: shapes and colour only.
 OLIVE = (65, 58, 22, 28)  # cx, cy, rx, ry, tilted −16°
 LEAF = 'M71 32Q80 4 118 6Q110 40 71 32Z'
-# The leaf's vein: one stroke of a thin brush (Dec 2026). It runs along a gentle curve from
-# the stem to the tip; the brush touches down fine, presses to its widest a third of the way
-# (1.9 on the 130 grid), then lifts slowly to a sharp point. Drawn as a filled shape.
-VEIN_LINE = ((76.4, 30.4), (88.33, 21.4), (101.81, 12.73), (115.2, 6.7))
-VEIN_PRESS = dict(peak=0.3, widest=1.9, start=0.7, lift=1.35)
+# The leaf's vein: one stroke of a thin brush (Dec 2026). It starts on the leaf's centre line
+# (the line halfway between the two edges where they leave the stem) a little way in from the
+# base, bows towards the leaf's upper edge, and stops short of the tip. The brush touches down
+# fine, presses to its widest a third of the way, then lifts slowly to a sharp point. Drawn as
+# a filled shape; settled with the user in an interactive playground (vein_line()).
+VEIN = dict(
+    gap=6.4,  # from the leaf's base along its centre line, where the stroke starts
+    tilt=5.5,  # degrees the whole stroke is turned about its start, towards the upper edge
+    length=0.79,  # how much of the way to the leaf's tip it goes
+    curve=5.1,  # how far it bows towards the upper edge
+)
+VEIN_PRESS = dict(peak=0.3, widest=1.8, start=0.66, lift=1.35)
 # The olive and its leaf, lowered into the dip and leaning over to the left.
 FRUIT = 'translate(0 12) rotate(-17 65 58)'
 # Both waves are sine waves drawn as smooth curves (within 0.01 of the true wave):
@@ -55,10 +62,45 @@ CREST = 'M0 80.31C5.42 79.16 10.83 78.74 16.25 79.17C21.67 79.60 27.08 80.86 32.
 OIL_HILL = CREST + 'V130H0Z'
 
 
+def vein_line():
+    """The vein's centre line, a cubic curve, from the settings in VEIN."""
+    base, tip = (71.0, 32.0), (115.2, 6.7)
+    # The leaf's centre line at its base: halfway between its two edges as they leave it.
+    edges = [(9, -28), (39, 8)]  # towards the leaf's two control points (80 4) and (110 40)
+    sx, sy = (sum(x / math.hypot(x, y) for x, y in edges), sum(y / math.hypot(x, y) for x, y in edges))
+    length = math.hypot(sx, sy)
+    ax, ay = sx / length, sy / length
+    nx, ny = ay, -ax  # towards the leaf's upper edge
+    if ny > 0:
+        nx, ny = -nx, -ny
+
+    def turned(point):
+        angle = math.radians(VEIN['tilt'])
+        x, y = point[0] - start[0], point[1] - start[1]
+        return (start[0] + x * math.cos(angle) - y * math.sin(angle), start[1] + x * math.sin(angle) + y * math.cos(angle))
+
+    start = (base[0] + VEIN['gap'] * ax, base[1] + VEIN['gap'] * ay)
+    bow = VEIN['curve']
+    first = (start[0] + 12 * ax + 0.3 * bow * nx, start[1] + 12 * ay + 0.3 * bow * ny)
+    along = (start[0] + (tip[0] - start[0]) * 0.72, start[1] + (tip[1] - start[1]) * 0.72)
+    second = (along[0] + bow * nx, along[1] + bow * ny)
+    points = [start, turned(first), turned(second), turned(tip)]
+    # Keep the part of the curve up to `length` (de Casteljau), so its shape stays the same.
+    t = VEIN['length']
+
+    def mix(a, b):
+        return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+
+    p0, p1, p2, p3 = points
+    a, b, c = mix(p0, p1), mix(p1, p2), mix(p2, p3)
+    d, e = mix(a, b), mix(b, c)
+    return p0, a, d, mix(d, e)
+
+
 def vein_path():
     """The brushstroke vein's outline: both edges of the stroke, a round start at the stem and
     a sharp tip, smoothed with Catmull-Rom curves so the outline has no corners or wobbles."""
-    p0, p1, p2, p3 = VEIN_LINE
+    p0, p1, p2, p3 = vein_line()
 
     def point(t):
         u = 1 - t
