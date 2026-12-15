@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, useTemplateRef } from 'vue'
+import { useChartSize } from './chartSize'
 
 /**
  * Running totals through the farming year (units, oil or trees), one line per year joining
@@ -29,8 +30,9 @@ const props = defineProps<{
   title: string
 }>()
 
-const WIDTH = 340
-const HEIGHT = 210
+const figure = useTemplateRef<HTMLElement>('figure')
+// Drawn at the size it has on screen (ui/chartSize.ts): wider and a little taller on a computer.
+const { width: chartWidth, height: chartHeight } = useChartSize(figure, { phoneHeight: 210 })
 const LEFT = 44
 /** Room for the end labels ("Μέσος όρος"). */
 const RIGHT = 78
@@ -73,12 +75,12 @@ const valueTicks = computed(() => {
 
 function xOf(day: number) {
   const [first, last] = dayRange.value
-  return LEFT + ((day - first) / (last - first)) * (WIDTH - LEFT - RIGHT)
+  return LEFT + ((day - first) / (last - first)) * (chartWidth.value - LEFT - RIGHT)
 }
 
 function yOf(value: number) {
   const high = valueTicks.value.at(-1)!
-  return TOP + (1 - value / high) * (HEIGHT - TOP - BOTTOM)
+  return TOP + (1 - value / high) * (chartHeight.value - TOP - BOTTOM)
 }
 
 const monthTicks = computed(() => {
@@ -139,13 +141,13 @@ const tooltip = computed(() => {
 </script>
 
 <template>
-  <figure class="chart" @mouseleave="active = null">
-    <svg :viewBox="`0 0 ${WIDTH} ${HEIGHT}`" role="img" :aria-label="title">
+  <figure ref="figure" class="chart wide-chart" @mouseleave="active = null">
+    <svg :viewBox="`0 0 ${chartWidth} ${chartHeight}`" role="img" :aria-label="title">
       <g v-for="value in valueTicks" :key="value">
         <line
           class="chart-grid"
           :x1="LEFT"
-          :x2="WIDTH - RIGHT"
+          :x2="chartWidth - RIGHT"
           :y1="yOf(value)"
           :y2="yOf(value)"
         />
@@ -158,13 +160,13 @@ const tooltip = computed(() => {
         :key="month.day"
         class="chart-tick"
         :x="xOf(month.day)"
-        :y="HEIGHT - 6"
+        :y="chartHeight - 6"
         text-anchor="middle"
       >
         {{ month.label }}
       </text>
       <g v-if="today != null" class="chart-today">
-        <line :x1="xOf(today)" :x2="xOf(today)" :y1="TOP" :y2="HEIGHT - BOTTOM" />
+        <line :x1="xOf(today)" :x2="xOf(today)" :y1="TOP" :y2="chartHeight - BOTTOM" />
         <text :x="xOf(today)" :y="TOP - 4" text-anchor="middle">{{ todayLabel }}</text>
       </g>
       <g

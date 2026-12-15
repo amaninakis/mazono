@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, useTemplateRef } from 'vue'
 import { ratioTicks } from '../core/format'
+import { useChartSize } from './chartSize'
 
 /**
  * Yield (oil ÷ olives) of each extraction against the day of the season, one line per season.
@@ -23,8 +24,9 @@ const props = defineProps<{
   title: string
 }>()
 
-const WIDTH = 340
-const HEIGHT = 200
+const figure = useTemplateRef<HTMLElement>('figure')
+// Drawn at the size it has on screen (ui/chartSize.ts): wider and a little taller on a computer.
+const { width: chartWidth, height: chartHeight } = useChartSize(figure, { phoneHeight: 200 })
 const LEFT = 40
 const RIGHT = 58
 const TOP = 12
@@ -59,12 +61,12 @@ const valueRange = computed(() => {
 
 function xOf(day: number) {
   const [first, last] = dayRange.value
-  return LEFT + ((day - first) / (last - first)) * (WIDTH - LEFT - RIGHT)
+  return LEFT + ((day - first) / (last - first)) * (chartWidth.value - LEFT - RIGHT)
 }
 
 function yOf(value: number) {
   const [low, high] = valueRange.value
-  return TOP + (1 - (value - low) / (high - low)) * (HEIGHT - TOP - BOTTOM)
+  return TOP + (1 - (value - low) / (high - low)) * (chartHeight.value - TOP - BOTTOM)
 }
 
 const valueTicks = computed(() => {
@@ -128,13 +130,13 @@ const tooltip = computed(() => {
 </script>
 
 <template>
-  <figure class="chart" @mouseleave="active = null">
-    <svg :viewBox="`0 0 ${WIDTH} ${HEIGHT}`" role="img" :aria-label="title">
+  <figure ref="figure" class="chart wide-chart" @mouseleave="active = null">
+    <svg :viewBox="`0 0 ${chartWidth} ${chartHeight}`" role="img" :aria-label="title">
       <g v-for="value in valueTicks" :key="value">
         <line
           class="chart-grid"
           :x1="LEFT"
-          :x2="WIDTH - RIGHT"
+          :x2="chartWidth - RIGHT"
           :y1="yOf(value)"
           :y2="yOf(value)"
         />
@@ -147,7 +149,7 @@ const tooltip = computed(() => {
         :key="month.day"
         class="chart-tick"
         :x="xOf(month.day)"
-        :y="HEIGHT - 6"
+        :y="chartHeight - 6"
         text-anchor="middle"
       >
         {{ month.label }}
