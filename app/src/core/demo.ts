@@ -15,7 +15,7 @@ import type {
   Transaction,
   Unit,
 } from './types'
-import { addDays, parseISODate, seasonOf, toISODate } from './dates'
+import { addDays, monthOf, parseISODate, seasonOf, toISODate } from './dates'
 import {
   BUILTIN_CATEGORIES,
   BUILTIN_CHARGES,
@@ -85,6 +85,8 @@ const YEARS = [
 ]
 
 const FIELD_TREES = [140, 85, 60, 110]
+/** Trees of the last field still to harvest this year: fewer than any day's work. */
+const TREES_LEFT = 9
 const totalTrees = FIELD_TREES.reduce((sum, trees) => sum + trees, 0)
 
 /** A small seeded random number generator (mulberry32), so the demo is the same every time. */
@@ -108,6 +110,17 @@ function round(value: number, decimals = 1): number {
 
 function isSunday(date: ISODate): boolean {
   return parseISODate(date).getDay() === 0
+}
+
+/** The working day on or before a date (no Sundays). */
+function workdayBefore(date: ISODate): ISODate {
+  return isSunday(date) ? addDays(date, -1) : date
+}
+
+/** The same day some years earlier (29 February becomes the 28th). */
+function yearsBefore(date: ISODate, years: number): ISODate {
+  const moved = `${Number(date.slice(0, 4)) - years}${date.slice(4)}`
+  return moved.endsWith('-02-29') ? `${moved.slice(0, 8)}28` : moved
 }
 
 /** The next working day on or after a date (no Sundays). */
@@ -257,17 +270,25 @@ export function demoGrove(input: {
 
   /* ---------- three years ---------- */
 
-  const thisSeason = seasonOf(today, 3)
+  // The current harvest ends yesterday, a few trees short of done, whatever the month: the
+  // farming year starts about nine months before today, so it holds the whole harvest.
+  const yesterday = workdayBefore(addDays(today, -1))
+  const seasonStart = `${addDays(today, -270).slice(0, 7)}-01`
+  const seasonStartMonth = Number(seasonStart.slice(5, 7))
+  const thisSeason = seasonOf(today, seasonStartMonth)
+  const harvestMonths = new Set<number>()
   for (const [index, year] of YEARS.entries()) {
-    const season = thisSeason - (YEARS.length - 1) + index
-    const next = season + 1
+    const yearsAgo = YEARS.length - 1 - index
+    const season = thisSeason - yearsAgo
+    const start = yearsBefore(seasonStart, yearsAgo)
+    const isCurrent = yearsAgo === 0
 
     // Spring: pruning, fertiliser and weeding; summer: spraying for the olive fly.
     for (const [order, field] of fields.entries()) {
-      const start = workday(addDays(`${season}-03-02`, order * 6 + Math.floor(random() * 4)))
+      const pruned = workday(addDays(start, 1 + order * 6 + Math.floor(random() * 4)))
       const firstPart = Math.round(field.trees * (0.5 + random() * 0.2))
       work({
-        date: start,
+        date: pruned,
         fieldId: field.id,
         taskTypeId: task.pruning,
         trees: firstPart,
@@ -276,7 +297,7 @@ export function demoGrove(input: {
         hours: 7,
       })
       work({
-        date: workday(addDays(start, 2)),
+        date: workday(addDays(pruned, 2)),
         fieldId: field.id,
         taskTypeId: task.pruning,
         trees: field.trees - firstPart,
@@ -285,7 +306,7 @@ export function demoGrove(input: {
         hours: 6,
       })
       work({
-        date: workday(addDays(`${season}-03-20`, order * 2)),
+        date: workday(addDays(start, 19 + order * 2)),
         fieldId: field.id,
         taskTypeId: task.fertilizer,
         product: names.fertilizer,
@@ -296,7 +317,7 @@ export function demoGrove(input: {
         hours: 3,
       })
       work({
-        date: workday(addDays(`${season}-04-22`, order * 3)),
+        date: workday(addDays(start, 52 + order * 3)),
         fieldId: field.id,
         taskTypeId: task.weeding,
         fieldFinished: true,
@@ -304,9 +325,9 @@ export function demoGrove(input: {
         hours: 5,
       })
 
-      for (const month of ['07', '09']) {
+      for (const daysIn of [125, 185]) {
         work({
-          date: workday(addDays(`${season}-${month}-05`, order)),
+          date: workday(addDays(start, daysIn + order)),
           fieldId: field.id,
           taskTypeId: spraying.id,
           fieldFinished: true,
@@ -316,63 +337,76 @@ export function demoGrove(input: {
       }
     }
     pay({
-      date: `${season}-03-15`,
+      date: addDays(start, 14),
       kind: 'expense',
       party: names.suppliesParty,
       categoryId: category.supplies,
       amount: amount(Math.ceil(totalTrees / 25) * 28),
     })
     pay({
-      date: `${season}-06-28`,
+      date: addDays(start, 118),
       kind: 'income',
       party: names.subsidyParty,
       categoryId: category.subsidy,
       amount: amount(1180 + Math.round(random() * 200)),
     })
+    /*
+     * The harvest: field after field, about 18 trees a day, ending on the same day of the
+     * year as this year's. This year the last field keeps a few trees, fewer than a usual
+     * day's, so saving the next harvest day as the app fills it in finishes the harvest.
+     */
+    const days: { field: Field; trees: number; finished: boolean }[] = []
+    for (const [order, field] of fields.entries()) {
+      const isLast = order === fields.length - 1
+      let left = field.trees - (isCurrent && isLast ? TREES_LEFT : 0)
+      while (left > 0) {
+        const trees = Math.min(left, 14 + Math.floor(random() * 9))
+        left -= trees
+        days.push({ field, trees, finished: left === 0 && !(isCurrent && isLast) })
+      }
+    }
+    const dates: ISODate[] = []
+    let day = yearsBefore(yesterday, yearsAgo)
+    for (const _ of days) {
+      day = workdayBefore(day)
+      dates.unshift(day)
+      day = addDays(day, -1)
+    }
     pay({
-      date: `${season}-10-12`,
+      date: addDays(dates[0], -15),
       kind: 'expense',
       party: names.suppliesParty,
       categoryId: category.supplies,
       amount: amount(165),
     })
-
-    /* The harvest: from late October, field after field, about 18 trees a day. */
-    let day = workday(addDays(`${season}-10-27`, Math.floor(random() * 5)))
     const harvestDays: TaskEntry[] = []
-    let harvestOver = true
-    for (const field of fields) {
-      let left = field.trees
-      while (left > 0) {
-        const trees = Math.min(left, 14 + Math.floor(random() * 9))
-        left -= trees
-        // About two thirds of a sack a tree, more in a good year; some days end with a half sack.
-        const sacks = trees * year.crop * (0.55 + random() * 0.25)
-        const whole = Math.max(1, Math.floor(sacks))
-        const quantities = [{ unitId: sack.id, amount: whole }]
-        if (sacks - whole >= 0.5) {
-          quantities.push({ unitId: halfSack.id, amount: 1 })
-        }
-        const entry: TaskEntry = {
-          ...base,
-          id: nextId(),
-          date: day,
-          fieldId: field.id,
-          taskTypeId: task.harvest,
-          trees,
-          quantities,
-          fieldFinished: left === 0,
-          workers: 4,
-          hours: 8,
-        }
-        if (happened(day)) {
-          entries.push(entry)
-          harvestDays.push(entry)
-        } else {
-          harvestOver = false
-        }
-        day = workday(addDays(day, 1))
+    const harvestOver = !isCurrent
+    for (const [i, { field, trees, finished }] of days.entries()) {
+      const date = dates[i]
+      if (isCurrent) {
+        harvestMonths.add(Number(date.slice(5, 7)))
       }
+      // About two thirds of a sack a tree, more in a good year; some days end with a half sack.
+      const sacks = trees * year.crop * (0.55 + random() * 0.25)
+      const whole = Math.max(1, Math.floor(sacks))
+      const quantities = [{ unitId: sack.id, amount: whole }]
+      if (sacks - whole >= 0.5) {
+        quantities.push({ unitId: halfSack.id, amount: 1 })
+      }
+      const entry: TaskEntry = {
+        ...base,
+        id: nextId(),
+        date,
+        fieldId: field.id,
+        taskTypeId: task.harvest,
+        trees,
+        quantities,
+        fieldFinished: finished,
+        workers: 4,
+        hours: 8,
+      }
+      entries.push(entry)
+      harvestDays.push(entry)
     }
 
     /* To the mill every five harvest days, the last visit once the harvest is over. */
@@ -452,7 +486,7 @@ export function demoGrove(input: {
       const lastPressing = extractions.at(-1)!.date
       const sales = [
         { date: workday(addDays(lastPressing, 10)), share: 0.55, buyer: names.buyers[0] },
-        { date: workday(`${next}-02-12`), share: 0.35, buyer: names.buyers[1] },
+        { date: workday(addDays(lastPressing, 75)), share: 0.35, buyer: names.buyers[1] },
       ]
 
       for (const sale of sales) {
@@ -470,7 +504,7 @@ export function demoGrove(input: {
         })
       }
 
-      for (const date of [`${next}-01-20`, `${next}-06-15`]) {
+      for (const date of [addDays(lastPressing, 45), addDays(lastPressing, 190)]) {
         if (happened(date) && keptAtHome > 0) {
           stockMovements.push({
             ...base,
@@ -486,13 +520,19 @@ export function demoGrove(input: {
     }
   }
 
+  // The harvest is the task of these months, so the app offers it first today.
+  const harvestType = taskTypes.find((type) => type.id === task.harvest)!
+  harvestType.activeMonths = [
+    ...new Set([...harvestType.activeMonths, ...harvestMonths, monthOf(today)]),
+  ].sort((first, second) => first - second)
+
   const settings: FarmSettings = {
     farmId,
     updatedAt,
     language,
     yieldFormat: 'ratio',
     currency: money.code,
-    seasonStartMonth: 3,
+    seasonStartMonth,
     labourEnabled: true,
     setupDone: true,
   }
@@ -504,7 +544,7 @@ export function demoGrove(input: {
     farm: {
       id: farmId,
       name: names.grove,
-      createdAt: parseISODate(`${thisSeason - 2}-03-01`).getTime(),
+      createdAt: parseISODate(yearsBefore(seasonStart, 2)).getTime(),
     },
     settings,
     fields,
