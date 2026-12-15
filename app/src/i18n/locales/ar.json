@@ -474,7 +474,7 @@
     "tooMuch": "يوجد فقط {{kg}} كغ من هذا الزيت في المخزون.",
     "available": "{{kg}} كغ في المخزون",
     "nothingToSave": "اكتب المبلغ أولًا.",
-    "saleNothingToSave": "اكتب الكيلوغرامات والسعر أولًا.",
+    "saleNothingToSave": "اكتب أولًا اثنين من: الكيلوغرامات والسعر والمجموع.",
     "saved": "تم الحفظ",
     "deleted": "تم الحذف",
     "newCategory": "صنف جديد…",
@@ -487,7 +487,17 @@
     "received": "تتسلّم",
     "feeShort": "العمولة",
     "acidity": "الحموضة ٪ (اختياري)",
-    "countsForTax": "يدخل في تقدير الضريبة"
+    "countsForTax": "يدخل في تقدير الضريبة",
+    "totalBox": "المجموع ({{currency}})",
+    "twoOfThree": "اكتب اثنين من الثلاثة ويُحسب الثالث وحده.",
+    "calc_price": "{{total}} ÷ {{kg}} كغ",
+    "calc_total": "{{kg}} كغ × {{price}}",
+    "calc_kg": "{{total}} ÷ {{price}} للكغ",
+    "mismatch": "{{kg}} كغ × {{price}} = {{product}}، لا {{total}}. ماذا نغيّر؟",
+    "fixPrice": "السعر: {{price}} للكغ",
+    "fixTotal": "المجموع: {{total}}",
+    "fixKg": "كغ: {{kg}}",
+    "mismatchSave": "الأرقام لا تتطابق بعد. اختر ما تغيّره."
   },
   "reports": {
     "tab": {

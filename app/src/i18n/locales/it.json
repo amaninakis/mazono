@@ -438,7 +438,7 @@
     "tooMuch": "Di questo olio ci sono solo {{kg}} kg in magazzino.",
     "available": "{{kg}} kg in magazzino",
     "nothingToSave": "Prima inserisci l’importo.",
-    "saleNothingToSave": "Prima inserisci i kg e il prezzo.",
+    "saleNothingToSave": "Compili prima due tra kg, prezzo e totale.",
     "saved": "Salvato",
     "deleted": "Eliminato",
     "newCategory": "Nuova categoria…",
@@ -451,7 +451,17 @@
     "received": "Ricevi",
     "feeShort": "Commissione",
     "acidity": "Acidità % (facoltativo)",
-    "countsForTax": "Conta per la stima delle tasse"
+    "countsForTax": "Conta per la stima delle tasse",
+    "totalBox": "Totale ({{currency}})",
+    "twoOfThree": "Compili due dei tre e il terzo si calcola da solo.",
+    "calc_price": "{{total}} ÷ {{kg}} kg",
+    "calc_total": "{{kg}} kg × {{price}}",
+    "calc_kg": "{{total}} ÷ {{price}} al kg",
+    "mismatch": "{{kg}} kg × {{price}} fanno {{product}}, non {{total}}. Cosa cambiamo?",
+    "fixPrice": "Prezzo: {{price}} al kg",
+    "fixTotal": "Totale: {{total}}",
+    "fixKg": "Kg: {{kg}}",
+    "mismatchSave": "I numeri non tornano ancora. Scelga quale cambiare."
   },
   "reports": {
     "tab": {

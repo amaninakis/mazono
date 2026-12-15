@@ -438,7 +438,7 @@
     "tooMuch": "Só há {{kg}} kg deste azeite em stock.",
     "available": "{{kg}} kg em stock",
     "nothingToSave": "Primeiro escreva o valor.",
-    "saleNothingToSave": "Primeiro escreva os kg e o preço.",
+    "saleNothingToSave": "Preencha primeiro dois de: kg, preço e total.",
     "saved": "Guardado",
     "deleted": "Apagado",
     "newCategory": "Nova categoria…",
@@ -451,7 +451,17 @@
     "received": "Recebe",
     "feeShort": "Comissão",
     "acidity": "Acidez % (opcional)",
-    "countsForTax": "Conta para a estimativa de impostos"
+    "countsForTax": "Conta para a estimativa de impostos",
+    "totalBox": "Total ({{currency}})",
+    "twoOfThree": "Preencha dois dos três e o terceiro sai sozinho.",
+    "calc_price": "{{total}} ÷ {{kg}} kg",
+    "calc_total": "{{kg}} kg × {{price}}",
+    "calc_kg": "{{total}} ÷ {{price}} o kg",
+    "mismatch": "{{kg}} kg × {{price}} dão {{product}}, não {{total}}. O que mudamos?",
+    "fixPrice": "Preço: {{price}} o kg",
+    "fixTotal": "Total: {{total}}",
+    "fixKg": "Kg: {{kg}}",
+    "mismatchSave": "Os números ainda não batem certo. Escolha qual mudar."
   },
   "reports": {
     "tab": {

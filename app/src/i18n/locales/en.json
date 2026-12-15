@@ -438,7 +438,7 @@
     "tooMuch": "Only {{kg}} kg of this olive oil in stock.",
     "available": "{{kg}} kg in stock",
     "nothingToSave": "Enter the amount first.",
-    "saleNothingToSave": "Enter the kg and the price first.",
+    "saleNothingToSave": "Fill in two of kg, price and total first.",
     "saved": "Saved",
     "deleted": "Deleted",
     "newCategory": "New category…",
@@ -451,7 +451,17 @@
     "received": "You receive",
     "feeShort": "Fee",
     "acidity": "Acidity % (optional)",
-    "countsForTax": "Counts towards the tax estimate"
+    "countsForTax": "Counts towards the tax estimate",
+    "totalBox": "Total ({{currency}})",
+    "twoOfThree": "Fill in two of the three and the app works out the third.",
+    "calc_price": "{{total}} ÷ {{kg}} kg",
+    "calc_total": "{{kg}} kg × {{price}}",
+    "calc_kg": "{{total}} ÷ {{price}} per kg",
+    "mismatch": "{{kg}} kg × {{price}} makes {{product}}, not {{total}}. Which should change?",
+    "fixPrice": "Price: {{price}} per kg",
+    "fixTotal": "Total: {{total}}",
+    "fixKg": "Kg: {{kg}}",
+    "mismatchSave": "The numbers don’t agree yet. Choose which one to change."
   },
   "reports": {
     "tab": {
