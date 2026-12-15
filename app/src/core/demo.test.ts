@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { demoGrove, type DemoNames } from './demo'
 import { unitWeights } from './oil'
+import {
+  averageTreesPerDay,
+  defaultFieldId,
+  defaultTaskTypeId,
+  fieldProgress,
+} from './progress'
 import { yearSummary } from './yearReport'
 
 const names: DemoNames = {
@@ -28,19 +34,46 @@ describe('demo grove', () => {
     expect(two).toEqual(one)
   })
 
-  it('has nothing after today, and the harvest under way in November', () => {
-    const grove = demoGrove({ language: 'en', today: '2026-11-12', names })
+  it('is one usual harvest day from finishing the harvest, whatever the day', () => {
+    for (const today of [
+      '2026-12-15',
+      '2026-06-03',
+      '2027-03-01',
+      '2026-11-22',
+      '2028-03-01',
+    ]) {
+      const grove = demoGrove({ language: 'en', today, names })
+      const startMonth = grove.settings.seasonStartMonth
+      const harvest = grove.taskTypes.find((type) => type.builtin === 'harvest')!
 
-    expect(grove.entries.every((entry) => entry.date <= '2026-11-12')).toBe(true)
-    expect(grove.transactions.every((item) => item.date <= '2026-11-12')).toBe(true)
-    const harvest = grove.taskTypes.find((type) => type.builtin === 'harvest')!.id
-    const thisYear = grove.entries.filter(
-      (entry) => entry.taskTypeId === harvest && entry.date >= '2026-10-01',
-    )
-    const trees = thisYear.reduce((sum, entry) => sum + (entry.trees ?? 0), 0)
+      expect(grove.entries.every((entry) => entry.date < today)).toBe(true)
+      expect(grove.transactions.every((item) => item.date <= today)).toBe(true)
+      // What the "log work" form offers today: the harvest, the unfinished field, and a usual
+      // day's trees, which are more than the trees left.
+      expect(defaultTaskTypeId(grove.taskTypes, grove.entries, today)).toBe(harvest.id)
+      const progress = fieldProgress(
+        grove.fields,
+        grove.entries,
+        harvest,
+        today,
+        startMonth,
+        undefined,
+        grove.taskTypes,
+      )
 
-    expect(trees).toBeGreaterThan(50)
-    expect(trees).toBeLessThan(395)
+      expect(progress.filter((row) => row.finished)).toHaveLength(3)
+      expect(defaultFieldId(progress)).toBe(grove.fields[3].id)
+      const left = progress.find((row) => !row.finished)!.remaining!
+      const usual = averageTreesPerDay({
+        entries: grove.entries,
+        taskTypeIds: [harvest.id],
+        date: today,
+        seasonStartMonth: startMonth,
+      })
+
+      expect(left).toBeGreaterThan(0)
+      expect(usual).toBeGreaterThan(left)
+    }
   })
 
   it('has three years whose pressings teach the sack’s weight', () => {
@@ -54,6 +87,7 @@ describe('demo grove', () => {
     for (const season of [2024, 2025, 2026]) {
       const summary = yearSummary({
         season,
+        seasonStartMonth: grove.settings.seasonStartMonth,
         entries: grove.entries,
         extractions: grove.extractions,
         fields: grove.fields,

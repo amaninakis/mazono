@@ -29,7 +29,7 @@ offline on your phone as an installable web app (PWA).
 </p>
 
 **Try it:** [the online demo](https://amaninakis.github.io/mazono/) opens on a made-up grove
-with three years of work, pressings and money. It runs only in your browser, so change
+with three years of work, pressings and money, one day from the end of the harvest. It runs only in your browser, so change
 anything you like: **Start over** in the bar at the top brings the example back.
 
 ## What it does
