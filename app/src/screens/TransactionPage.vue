@@ -749,7 +749,7 @@ async function remove() {
             {{ fix.label }}
           </button>
         </div>
-        <label class="label" for="tx-acidity">{{ $t('tx.acidity') }}</label>
+        <label class="label after-sum" for="tx-acidity">{{ $t('tx.acidity') }}</label>
         <NumberStepper
           id="tx-acidity"
           v-model="acidity"
