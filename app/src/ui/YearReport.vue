@@ -11,6 +11,7 @@ import {
   todayISO,
 } from '../core/dates'
 import { formatNumber, formatYield } from '../core/format'
+import { harvestFinished } from '../core/landing'
 import { percentChange } from '../core/reportViews'
 import { inShownUnits } from '../core/unitFamilies'
 import { inSentence, unitLabel } from '../core/units'
@@ -46,6 +47,16 @@ const startMonth = computed(() => farm.value.settings.seasonStartMonth)
 const today = todayISO()
 const season = computed(() => seasonOf(today, startMonth.value))
 const todayDay = computed(() => dayOfSeason(today, startMonth.value))
+/** Every field in use has its harvest finished this farming year. */
+const harvestDone = computed(() =>
+  harvestFinished({
+    today,
+    entries: farm.value.entries,
+    fields: farm.value.fields,
+    taskTypes: farm.value.taskTypes,
+    seasonStartMonth: startMonth.value,
+  }),
+)
 
 const harvestTypeIds = computed(
   () =>
@@ -370,7 +381,9 @@ const series = computed(() => {
       slot: 0,
       label: translate('reports.year.thisYear'),
       points: pointsOf(thisYearCurve.value, season.value),
-      until: todayDay.value,
+      // While the harvest goes on, the line runs flat to today ("nothing added since");
+      // once every field is finished it ends on its last day, like the earlier years.
+      until: harvestDone.value ? undefined : todayDay.value,
     })
   }
 

@@ -709,6 +709,10 @@ span.date-text { display: block; white-space: nowrap; }
 .chart-line { fill: none; stroke: var(--series); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .chart-dot { fill: var(--series); stroke: var(--card); stroke-width: 2; }
 .chart-tooltip { margin-top: 6px; padding: 8px 10px; border-radius: 10px; background: var(--accent-soft); font-size: 0.875rem; }
+/* The details box keeps room for two lines even when empty, so picking a point never moves
+   the chart or the page below it. */
+.chart-tooltip { line-height: 1.4; min-height: calc(2 * 1.4em + 16px); box-sizing: border-box; }
+.chart-tooltip.empty { background: transparent; }
 .chart-legend { display: flex; flex-wrap: wrap; gap: 12px; margin: 6px 0 0; padding: 0; list-style: none; font-size: 0.875rem; }
 .chart-legend li { display: inline-flex; align-items: center; gap: 6px; }
 .chart-swatch { width: 14px; height: 4px; border-radius: 2px; background: var(--series); }

@@ -198,8 +198,11 @@ const tooltip = computed(() => {
         />
       </g>
     </svg>
-    <figcaption v-if="tooltip" class="chart-tooltip" role="status">
-      <strong>{{ tooltip.label }}</strong> · {{ tooltip.point.detail }}
+    <!-- Always there, so the chart keeps its height when a point is picked. -->
+    <figcaption class="chart-tooltip" :class="{ empty: !tooltip }" role="status">
+      <template v-if="tooltip">
+        <strong>{{ tooltip.label }}</strong> · {{ tooltip.point.detail }}
+      </template>
     </figcaption>
     <ul v-if="drawn.length > 1" class="chart-legend">
       <li

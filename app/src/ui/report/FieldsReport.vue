@@ -443,7 +443,7 @@ function exportCsv() {
       <p class="shade-legend">
         <span class="shade-swatch" aria-hidden="true"></span>{{ shadeLegend }}
       </p>
-      <p v-if="cellInfo" class="chart-tooltip" role="status">{{ cellInfo }}</p>
+      <p class="chart-tooltip" :class="{ empty: !cellInfo }" role="status">{{ cellInfo }}</p>
       <button type="button" class="btn ghost small" @click="exportCsv">
         <AppIcon name="download" :size="18" /> {{ $t('reports.csv') }}
       </button>
