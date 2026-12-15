@@ -694,6 +694,8 @@ span.date-text { display: block; white-space: nowrap; }
 .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
 /* On a computer a chart would grow very tall with the width: keep it to a readable size. */
 .chart { max-width: 600px; margin-inline: auto; }
+/* Line charts drawn at their real size (ui/chartSize.ts) fill the card's width instead. */
+.chart.wide-chart { max-width: none; }
 .chart-grid { stroke: var(--line); stroke-width: 1; }
 .chart-axis { stroke: var(--muted); stroke-width: 1; }
 /* Charts are drawn 340 wide and shrink to about 320 on phones: 13 keeps every label at 12px or more. */
