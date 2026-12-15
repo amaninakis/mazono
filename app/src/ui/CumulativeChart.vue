@@ -167,7 +167,10 @@ const tooltip = computed(() => {
       </text>
       <g v-if="today != null" class="chart-today">
         <line :x1="xOf(today)" :x2="xOf(today)" :y1="TOP" :y2="chartHeight - BOTTOM" />
-        <text :x="xOf(today)" :y="TOP - 4" text-anchor="middle">{{ todayLabel }}</text>
+        <!-- Low down beside the line, clear of the year labels at the lines' ends up top. -->
+        <text :x="xOf(today) - 4" :y="chartHeight - BOTTOM - 6" text-anchor="end">
+          {{ todayLabel }}
+        </text>
       </g>
       <g
         v-for="(line, i) in drawn"
