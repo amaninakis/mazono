@@ -201,7 +201,12 @@ export interface SaleFee {
 
 /** kg × price, the fee in euros, and the money received. */
 export function saleAmounts(kg: number, pricePerKg: number, fee?: SaleFee) {
-  const gross = round2(kg * pricePerKg)
+  return amountsFromTotal(round2(kg * pricePerKg), fee)
+}
+
+/** The fee in euros and the money received, from the sale's total before the fee. */
+export function amountsFromTotal(total: number, fee?: SaleFee) {
+  const gross = round2(total)
   let feeEur = 0
   if (fee?.value) {
     feeEur = fee.kind === 'percent' ? round2((gross * fee.value) / 100) : round2(fee.value)
@@ -359,4 +364,75 @@ export function stockValueByPlace(input: {
   }
 
   return rows
+}
+
+/* ---------- a sale from any two of kilos, price and total ---------- */
+
+/** The three numbers of a sale as typed (null: empty, or left for the app to work out). */
+export interface SaleNumbers {
+  kg: number | null
+  price: number | null
+  total: number | null
+}
+
+export type SaleBox = keyof SaleNumbers
+
+/** What each box would be if it were worked out from the other two. */
+export interface SaleFixes {
+  kg: number
+  price: number
+  total: number
+}
+
+export type SaleCheck =
+  /** Fewer than two typed: nothing to work out yet. */
+  | { state: 'incomplete' }
+  /** Two typed, the third worked out (exactly, not rounded). */
+  | { state: 'calculated'; box: SaleBox; values: { kg: number; price: number; total: number } }
+  /** All three typed and they agree. */
+  | { state: 'agree'; values: { kg: number; price: number; total: number } }
+  /** All three typed and kilos × price is not the total: one has to change. */
+  | { state: 'disagree'; product: number; fixes: SaleFixes }
+
+/**
+ * A sale needs two of kilos, price per kilo and total: the third follows. When all three are
+ * typed they must agree, allowing for the price being rounded to the cent (half a cent a
+ * kilo).
+ */
+export function checkSale(typed: SaleNumbers): SaleCheck {
+  const kg = typed.kg && typed.kg > 0 ? typed.kg : null
+  const price = typed.price && typed.price > 0 ? typed.price : null
+  const total = typed.total && typed.total > 0 ? typed.total : null
+  const count = [kg, price, total].filter((value) => value != null).length
+  if (count < 2) {
+    return { state: 'incomplete' }
+  }
+  if (kg != null && price != null && total != null) {
+    const product = kg * price
+    if (Math.abs(product - total) <= Math.max(0.01, kg * 0.005) + 1e-9) {
+      return { state: 'agree', values: { kg, price, total } }
+    }
+
+    return {
+      state: 'disagree',
+      product: round2(product),
+      fixes: { kg: total / price, price: total / kg, total: round2(product) },
+    }
+  }
+  if (total == null) {
+    return {
+      state: 'calculated',
+      box: 'total',
+      values: { kg: kg!, price: price!, total: round2(kg! * price!) },
+    }
+  }
+  if (price == null) {
+    return {
+      state: 'calculated',
+      box: 'price',
+      values: { kg: kg!, price: total / kg!, total },
+    }
+  }
+
+  return { state: 'calculated', box: 'kg', values: { kg: total / price, price, total } }
 }

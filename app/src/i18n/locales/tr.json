@@ -438,7 +438,7 @@
     "tooMuch": "Bu zeytinyağından elde yalnızca {{kg}} kg var.",
     "available": "Elde {{kg}} kg",
     "nothingToSave": "Önce tutarı yazın.",
-    "saleNothingToSave": "Önce kiloyu ve fiyatı yazın.",
+    "saleNothingToSave": "Önce kilo, fiyat ve toplamdan ikisini yazın.",
     "saved": "Kaydedildi",
     "deleted": "Silindi",
     "newCategory": "Yeni tür…",
@@ -451,7 +451,17 @@
     "received": "Elinize geçen",
     "feeShort": "Komisyon",
     "acidity": "Asit % (isteğe bağlı)",
-    "countsForTax": "Vergi tahminine girer"
+    "countsForTax": "Vergi tahminine girer",
+    "totalBox": "Toplam ({{currency}})",
+    "twoOfThree": "Üçünden ikisini yazın, üçüncüsü kendiliğinden çıkar.",
+    "calc_price": "{{total}} ÷ {{kg}} kg",
+    "calc_total": "{{kg}} kg × {{price}}",
+    "calc_kg": "{{total}} ÷ kilosu {{price}}",
+    "mismatch": "{{kg}} kg × {{price}} = {{product}}, {{total}} değil. Hangisi değişsin?",
+    "fixPrice": "Fiyat: kilosu {{price}}",
+    "fixTotal": "Toplam: {{total}}",
+    "fixKg": "Kg: {{kg}}",
+    "mismatchSave": "Rakamlar henüz tutmuyor. Hangisinin değişeceğini seçin."
   },
   "reports": {
     "tab": {

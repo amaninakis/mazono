@@ -7,13 +7,15 @@ import { useRoute, useRouter } from 'vue-router'
 import { seasonLabel, seasonOf, todayISO } from '../core/dates'
 import { currencySymbol, formatMoney, formatNumber } from '../core/format'
 import {
+  amountsFromTotal,
   categoryForParty,
+  checkSale,
   countsForTax,
   defaultSaleSource,
   feeForBuyer,
   lastSaleAcidity,
   partyNames,
-  saleAmounts,
+  type SaleBox,
   taxChoiceFor,
 } from '../core/money'
 import { stockLevels, trackedVintages } from '../core/oil'
@@ -300,20 +302,127 @@ const available = computed(() =>
 )
 // Typed and shown in kilos or pounds (and the price per kilo or per pound); saved in kilos.
 const kg = ref<number | null>(editing?.kg == null ? null : roundShown(showKg(editing.kg)))
+/*
+ * A saved sale opens with its kilos and total, and the price worked out from them: a sale
+ * agreed as one sum keeps that sum, and the price shows to the cent.
+ */
 const price = ref<number | null>(
-  editing?.pricePerKg == null ? null : roundShown(showPerKg(editing.pricePerKg)),
+  editing?.pricePerKg != null && editing.kg == null
+    ? roundShown(showPerKg(editing.pricePerKg))
+    : null,
 )
 /** Acidity of the oil sold; a new sale starts with the previous sale's value. */
 const acidity = ref<number | null>(
   editing ? (editing.acidity ?? null) : (lastSaleAcidity(farm.value.transactions) ?? null),
 )
-const amounts = computed(() =>
-  saleAmounts(
-    kg.value ?? 0,
-    price.value ?? 0,
-    feeValue.value ? { kind: feeKind.value, value: feeValue.value } : undefined,
-  ),
+/**
+ * The total before any fee. A sale needs two of kilos, price and total: the box left empty is
+ * worked out from the other two (core/money.ts, checkSale), and three typed must agree.
+ */
+const total = ref<number | null>(
+  editing && kind === 'sale' && editing.kg != null
+    ? editing.amount + (editing.fee ?? 0)
+    : null,
 )
+const saleCheck = computed(() =>
+  checkSale({ kg: kg.value, price: price.value, total: total.value }),
+)
+const boxes = { kg, price, total }
+
+/** The box worked out by the app, if any. */
+const calculatedBox = computed(() =>
+  saleCheck.value.state === 'calculated' ? saleCheck.value.box : undefined,
+)
+
+/** What a box shows: as typed, or the worked-out value to two decimals. */
+function shownBox(box: SaleBox): number | null {
+  const check = saleCheck.value
+  if (check.state === 'calculated' && check.box === box) {
+    return Math.round(check.values[box] * 100) / 100
+  }
+
+  return boxes[box].value
+}
+
+/** Typing in a box makes it the user's, even the one the app worked out. */
+function setBox(box: SaleBox, value: number | null) {
+  boxes[box].value = value
+}
+
+function boxClass(box: SaleBox) {
+  return {
+    calculated: calculatedBox.value === box,
+    mismatch: saleCheck.value.state === 'disagree',
+  }
+}
+
+function money(value: number) {
+  return formatMoney(value, formatLocale.value, currencyPref.value)
+}
+
+/** How the worked-out box got its number: "120 € ÷ 16 κιλά". */
+const calcNote = computed(() => {
+  const check = saleCheck.value
+  if (check.state !== 'calculated') {
+    return ''
+  }
+  const { kg: kilos, price: perKg, total: sum } = check.values
+  const values = { kg: fmt(kilos, 3), price: money(perKg), total: money(sum) }
+
+  return translate(`tx.calc_${check.box}`, values)
+})
+
+const mismatchText = computed(() => {
+  const check = saleCheck.value
+  if (check.state !== 'disagree') {
+    return ''
+  }
+
+  return translate('tx.mismatch', {
+    kg: fmt(kg.value ?? 0, 3),
+    price: money(price.value ?? 0),
+    product: money(check.product),
+    total: money(total.value ?? 0),
+  })
+})
+
+/** One tap to put each of the three right, worked out from the other two. */
+const mismatchFixes = computed(() => {
+  const check = saleCheck.value
+  if (check.state !== 'disagree') {
+    return []
+  }
+
+  return [
+    {
+      box: 'price' as const,
+      label: translate('tx.fixPrice', { price: money(check.fixes.price) }),
+    },
+    {
+      box: 'total' as const,
+      label: translate('tx.fixTotal', { total: money(check.fixes.total) }),
+    },
+    {
+      box: 'kg' as const,
+      label: translate('tx.fixKg', { kg: fmt(Math.round(check.fixes.kg * 100) / 100, 3) }),
+    },
+  ]
+})
+
+/** A quick fix when the three disagree: this box goes back to being worked out. */
+function fixBox(box: SaleBox) {
+  boxes[box].value = null
+}
+
+const amounts = computed(() => {
+  const check = saleCheck.value
+  const fee = feeValue.value ? { kind: feeKind.value, value: feeValue.value } : undefined
+
+  return amountsFromTotal(
+    check.state === 'calculated' || check.state === 'agree' ? check.values.total : 0,
+    fee,
+  )
+})
 function setFeeKind(nextKind: 'percent' | 'euro') {
   feeKind.value = nextKind
   feeChosen = true
@@ -345,6 +454,7 @@ const draft = useDraft({
     source: source.value,
     kg: kg.value,
     price: price.value,
+    total: total.value,
     acidity: acidity.value,
     taxCounted: taxChosen ? taxCounted.value : undefined,
   }),
@@ -393,6 +503,9 @@ async function restoreValues(values: FormValues) {
   if ('price' in values) {
     price.value = values.price as number | null
   }
+  if ('total' in values) {
+    total.value = values.total as number | null
+  }
   if ('acidity' in values) {
     acidity.value = values.acidity as number | null
   }
@@ -400,6 +513,32 @@ async function restoreValues(values: FormValues) {
 }
 
 /* ---------- save ---------- */
+
+/** Kilos to save: as typed (or kept from before), else worked out from total and price. */
+function savedSaleKg(value: number): number {
+  if (kg.value != null && calculatedBox.value !== 'kg') {
+    return keptOr(kg.value, editing?.kg, showKg, (typed) => roundKg(saveKg(typed)))
+  }
+
+  return roundKg(saveKg(Math.round(value * 100) / 100))
+}
+
+/**
+ * Price to save: as typed (or kept from before), else worked out from a fixed total, kept
+ * unrounded so kilos × price stays that total.
+ */
+function savedSalePrice(value: number): number {
+  if (price.value != null && calculatedBox.value !== 'price') {
+    return keptOr(
+      price.value,
+      editing?.pricePerKg,
+      showPerKg,
+      (typed) => Math.round(savePerKg(typed) * 1e4) / 1e4,
+    )
+  }
+
+  return Math.round(savePerKg(value) * 1e6) / 1e6
+}
 const { saving, once } = useSaving()
 
 async function save() {
@@ -408,20 +547,27 @@ async function save() {
 
 async function saveTransaction() {
   error.value = ''
+  let sale: { kg: number; price: number; total: number } | undefined
   if (kind === 'sale') {
-    if (!kg.value || !price.value || !chosen.value) {
+    const check = saleCheck.value
+    if (check.state === 'disagree') {
+      error.value = translate('tx.mismatchSave')
+      return
+    }
+    if (check.state === 'incomplete' || !chosen.value) {
       error.value = sources.value.length
         ? translate('tx.saleNothingToSave')
         : translate('tx.noStock')
 
       return
     }
+    sale = check.values
     // An existing sale may keep its kg from the same oil, so it can be corrected step by step.
     const keepsOwnKg =
       editing?.vintage === chosen.value.vintage &&
       editing.locationId === chosen.value.locationId &&
-      kg.value <= showKg(editing.kg ?? 0) + 0.0001
-    if (!chosen.value.untracked && kg.value > available.value + 0.0001 && !keepsOwnKg) {
+      sale.kg <= showKg(editing.kg ?? 0) + 0.0001
+    if (!chosen.value.untracked && sale.kg > available.value + 0.0001 && !keepsOwnKg) {
       error.value = translate('tx.tooMuch', { kg: fmt(available.value, 3) })
       return
     }
@@ -441,19 +587,8 @@ async function saveTransaction() {
       kind === 'sale' && amounts.value.fee && feeKind.value === 'percent'
         ? feeValue.value!
         : undefined,
-    kg:
-      kind === 'sale'
-        ? keptOr(kg.value!, editing?.kg, showKg, (value) => roundKg(saveKg(value)))
-        : undefined,
-    pricePerKg:
-      kind === 'sale'
-        ? keptOr(
-            price.value!,
-            editing?.pricePerKg,
-            showPerKg,
-            (value) => Math.round(savePerKg(value) * 1e4) / 1e4,
-          )
-        : undefined,
+    kg: sale ? savedSaleKg(sale.kg) : undefined,
+    pricePerKg: sale ? savedSalePrice(sale.price) : undefined,
     acidity: kind === 'sale' ? (acidity.value ?? undefined) : undefined,
     vintage: kind === 'sale' ? chosen.value!.vintage : undefined,
     locationId: kind === 'sale' ? chosen.value!.locationId : undefined,
@@ -565,10 +700,13 @@ async function remove() {
         <label class="label" for="tx-kg">{{ $t('tx.kg') }}</label>
         <NumberStepper
           id="tx-kg"
-          v-model="kg"
+          :model-value="shownBox('kg')"
+          :class="boxClass('kg')"
           :label="$t('tx.kg')"
           :max="chosen?.untracked ? undefined : available"
+          @update:model-value="setBox('kg', $event)"
         />
+        <p v-if="calculatedBox === 'kg'" class="calc-note">{{ calcNote }}</p>
         <p v-if="!chosen?.untracked" class="hint">
           {{ $t('tx.available', { kg: fmt(available, 3) }) }}
         </p>
@@ -577,12 +715,40 @@ async function remove() {
         }}</label>
         <NumberStepper
           id="tx-price"
-          v-model="price"
+          :model-value="shownBox('price')"
+          :class="boxClass('price')"
           :label="
             $t('tx.pricePerKg', { currency: currencySymbol(formatLocale, currencyPref) })
           "
           :step="0.1"
+          @update:model-value="setBox('price', $event)"
         />
+        <p v-if="calculatedBox === 'price'" class="calc-note">{{ calcNote }}</p>
+        <label class="label" for="tx-total">{{
+          $t('tx.totalBox', { currency: currencySymbol(formatLocale, currencyPref) })
+        }}</label>
+        <NumberStepper
+          id="tx-total"
+          :model-value="shownBox('total')"
+          :class="boxClass('total')"
+          :label="$t('tx.totalBox', { currency: currencySymbol(formatLocale, currencyPref) })"
+          :step="5"
+          @update:model-value="setBox('total', $event)"
+        />
+        <p v-if="calculatedBox === 'total'" class="calc-note">{{ calcNote }}</p>
+        <p v-if="saleCheck.state === 'incomplete'" class="hint">{{ $t('tx.twoOfThree') }}</p>
+        <div v-if="saleCheck.state === 'disagree'" class="sale-mismatch" role="alert">
+          <p>{{ mismatchText }}</p>
+          <button
+            v-for="fix in mismatchFixes"
+            :key="fix.box"
+            type="button"
+            class="btn small sale-fix"
+            @click="fixBox(fix.box)"
+          >
+            {{ fix.label }}
+          </button>
+        </div>
         <label class="label" for="tx-acidity">{{ $t('tx.acidity') }}</label>
         <NumberStepper
           id="tx-acidity"
@@ -622,7 +788,7 @@ async function remove() {
             </button>
           </div>
         </div>
-        <table class="kv sale-sum">
+        <table v-if="amounts.fee" class="kv sale-sum">
           <tbody>
             <tr>
               <th>{{ $t('tx.total') }}</th>
@@ -661,7 +827,14 @@ async function remove() {
       <button type="button" class="btn ghost" @click="router.push(sheetBackdrop)">
         {{ $t('common.cancel') }}
       </button>
-      <button type="button" class="btn primary big" :disabled="saving" @click="save">
+      <button
+        type="button"
+        class="btn primary big"
+        :class="{ blocked: saleCheck.state === 'disagree' }"
+        :aria-disabled="saleCheck.state === 'disagree'"
+        :disabled="saving"
+        @click="save"
+      >
         {{ $t('common.save') }}
       </button>
     </div>

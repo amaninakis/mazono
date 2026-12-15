@@ -438,7 +438,7 @@
     "tooMuch": "Seulement {{kg}} kg de cette huile en stock.",
     "available": "{{kg}} kg en stock",
     "nothingToSave": "Saisissez d’abord le montant.",
-    "saleNothingToSave": "Saisissez d’abord les kg et le prix.",
+    "saleNothingToSave": "Remplissez d’abord deux des trois\u00a0: kg, prix et total.",
     "saved": "Enregistré",
     "deleted": "Supprimé",
     "newCategory": "Nouvelle catégorie…",
@@ -451,7 +451,17 @@
     "received": "Vous recevez",
     "feeShort": "Frais",
     "acidity": "Acidité % (facultatif)",
-    "countsForTax": "Compte pour l’estimation des impôts"
+    "countsForTax": "Compte pour l’estimation des impôts",
+    "totalBox": "Total ({{currency}})",
+    "twoOfThree": "Remplissez deux des trois, le troisième se calcule tout seul.",
+    "calc_price": "{{total}} ÷ {{kg}} kg",
+    "calc_total": "{{kg}} kg × {{price}}",
+    "calc_kg": "{{total}} ÷ {{price}} le kg",
+    "mismatch": "{{kg}} kg × {{price}} font {{product}}, pas {{total}}. Que faut-il changer\u00a0?",
+    "fixPrice": "Prix\u00a0: {{price}} le kg",
+    "fixTotal": "Total\u00a0: {{total}}",
+    "fixKg": "Kg\u00a0: {{kg}}",
+    "mismatchSave": "Les chiffres ne concordent pas encore. Choisissez lequel changer."
   },
   "reports": {
     "tab": {

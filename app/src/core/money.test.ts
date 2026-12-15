@@ -1,8 +1,10 @@
 import type { Extraction, StorageLocation, Transaction } from './types'
 import { describe, expect, it } from 'vitest'
 import {
+  amountsFromTotal,
   categoryBars,
   categoryForParty,
+  checkSale,
   defaultSaleSource,
   feeForBuyer,
   inPeriod,
@@ -417,5 +419,54 @@ describe('stockValueByPlace', () => {
     expect(
       stockValueByPlace({ stock, locationIds: ['home'], locations, transactions: [] }),
     ).toEqual([])
+  })
+})
+
+describe('a sale from two of kilos, price and total', () => {
+  it('works out the third, keeping a fixed total exact', () => {
+    expect(checkSale({ kg: 16, price: null, total: 120 })).toEqual({
+      state: 'calculated',
+      box: 'price',
+      values: { kg: 16, price: 7.5, total: 120 },
+    })
+    const tin = checkSale({ kg: 17, price: null, total: 120 })
+
+    expect(tin.state === 'calculated' && tin.values.price * 17).toBeCloseTo(120, 9)
+    expect(checkSale({ kg: 16, price: 7.5, total: null })).toMatchObject({
+      box: 'total',
+      values: { total: 120 },
+    })
+
+    expect(checkSale({ kg: null, price: 7.5, total: 120 })).toMatchObject({
+      box: 'kg',
+      values: { kg: 16 },
+    })
+  })
+
+  it('waits for two numbers', () => {
+    expect(checkSale({ kg: 16, price: null, total: null })).toEqual({ state: 'incomplete' })
+    expect(checkSale({ kg: 0, price: 7.5, total: null })).toEqual({ state: 'incomplete' })
+  })
+
+  it('accepts three that agree, the price rounded to the cent', () => {
+    expect(checkSale({ kg: 16, price: 7.5, total: 120 }).state).toBe('agree')
+    // 120 € for 17 kilos is 7.0588… a kilo: 7,06 typed is close enough.
+    expect(checkSale({ kg: 17, price: 7.06, total: 120 }).state).toBe('agree')
+  })
+
+  it('offers a fix for each when they do not', () => {
+    expect(checkSale({ kg: 17, price: 7.5, total: 120 })).toEqual({
+      state: 'disagree',
+      product: 127.5,
+      fixes: { kg: 16, price: 120 / 17, total: 127.5 },
+    })
+  })
+
+  it('takes the fee from the total', () => {
+    expect(amountsFromTotal(120, { kind: 'percent', value: 1 })).toEqual({
+      gross: 120,
+      fee: 1.2,
+      received: 118.8,
+    })
   })
 })
