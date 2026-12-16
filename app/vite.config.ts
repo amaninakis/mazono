@@ -44,10 +44,11 @@ export default defineConfig({
     }),
     VitePWA({
       registerType: 'autoUpdate',
-      // Server calls must always reach the server, never the offline copy of the app.
+      // Server calls must always reach the server, never the offline copy of the app, and so
+      // must the licence texts, a plain file opened in a new tab (Settings → About).
       // push-sw.js shows phone notifications for the installation owner (Settings → Security).
       workbox: {
-        navigateFallbackDenylist: [/^\/api\//],
+        navigateFallbackDenylist: [/^\/api\//, /\/third-party-licenses\.txt$/],
         // licenses.json too, so Settings → About lists the software offline as well.
         globPatterns: ['**/*.{js,wasm,css,html}', 'licenses.json'],
         importScripts: demo ? [] : ['push-sw.js'],

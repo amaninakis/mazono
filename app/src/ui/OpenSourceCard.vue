@@ -86,7 +86,7 @@ function named(packages: ShippedPackage[]) {
     <div class="link-row">
       <a :href="`${base}third-party-licenses.txt`" target="_blank" rel="noopener">{{
         list
-          ? $t('settings.openSourceAll', { count: list.total })
+          ? $t('settings.openSourceAll', { number: list.total })
           : $t('settings.openSourceAllNoCount')
       }}</a>
     </div>
