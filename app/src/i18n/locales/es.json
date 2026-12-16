@@ -695,7 +695,8 @@
         "year_other": "{{year}}: {{count}} días",
         "average_one": "media {{count}} día",
         "average_other": "media {{count}} días"
-      }
+      },
+      "unitsADay": "{{amount}} al día"
     },
     "changeVs": {
       "lastYear": "{{change}} % sobre la campaña pasada",

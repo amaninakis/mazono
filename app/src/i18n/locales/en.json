@@ -695,7 +695,8 @@
         "year_other": "{{year}}: {{count}} days",
         "average_one": "average {{count}} day",
         "average_other": "average {{count}} days"
-      }
+      },
+      "unitsADay": "{{amount}} a day"
     },
     "changeVs": {
       "lastYear": "{{change}}% on last year",

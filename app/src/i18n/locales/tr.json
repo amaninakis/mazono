@@ -695,7 +695,8 @@
         "year_other": "{{year}}: {{count}} gün",
         "average_one": "ortalama {{count}} gün",
         "average_other": "ortalama {{count}} gün"
-      }
+      },
+      "unitsADay": "günde {{amount}}"
     },
     "changeVs": {
       "lastYear": "geçen sezona göre %{{change}}",

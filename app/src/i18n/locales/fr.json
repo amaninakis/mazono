@@ -695,7 +695,8 @@
         "year_other": "{{year}}\u00a0: {{count}} jours",
         "average_one": "moyenne {{count}} jour",
         "average_other": "moyenne {{count}} jours"
-      }
+      },
+      "unitsADay": "{{amount}} par jour"
     },
     "changeVs": {
       "lastYear": "{{change}} % sur la campagne dernière",

@@ -767,7 +767,8 @@
         "average_other": "المتوسط {{count}} يومًا",
         "average_many": "المتوسط {{count}} يومًا",
         "average_zero": "المتوسط {{count}} يومًا"
-      }
+      },
+      "unitsADay": "{{amount}} في اليوم"
     },
     "changeVs": {
       "lastYear": "{{change}}٪ مقارنة بالموسم الفارط",
