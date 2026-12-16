@@ -94,11 +94,13 @@ export function yearSummary(input: {
   for (const entry of entries) {
     if (harvestIds.has(entry.taskTypeId)) {
       treesHarvested += entry.trees ?? 0
+      // Any day with harvest work counts, sacks or not: picking and sacking are both the
+      // harvest, so a day picking and a day sacking are two days for the sacks too.
+      harvestDates.add(entry.date)
 
       for (const quantity of inShownUnits(entry.quantities ?? [], input.units)) {
         if (quantity.amount > 0) {
           units[quantity.unitId] = (units[quantity.unitId] ?? 0) + quantity.amount
-          harvestDates.add(entry.date)
         }
       }
     }
@@ -521,7 +523,6 @@ export function harvestDaysByDay(input: {
   for (const entry of live(input.entries)) {
     if (
       !input.harvestTypeIds.has(entry.taskTypeId) ||
-      !(entry.quantities ?? []).some((quantity) => quantity.amount > 0) ||
       dayOfSeason(entry.date, startMonth) > input.day
     ) {
       continue
