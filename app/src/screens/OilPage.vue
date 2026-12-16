@@ -19,7 +19,7 @@ import {
   trackedVintages,
   unitWeights,
 } from '../core/oil'
-import { dateLocale, formatLocale, showKg } from '../i18n'
+import { dateLocale, formatLocale, showKg, yieldFormatPref } from '../i18n'
 import AppIcon from '../ui/AppIcon.vue'
 import { canDo, locationName, useFarm } from '../ui/farm'
 import OilDrop from '../ui/OilDrop.vue'
@@ -50,7 +50,7 @@ function chargeKg(value: number) {
 }
 
 function yieldOf(olives: number, oil: number) {
-  return formatYield(olives, oil, farm.value.settings.yieldFormat, formatLocale.value)
+  return formatYield(olives, oil, yieldFormatPref.value, formatLocale.value)
 }
 
 function pct(part: number, whole: number) {

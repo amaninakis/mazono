@@ -6,8 +6,9 @@ import { computed, provide, useTemplateRef, watch } from 'vue'
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import { type Area, can, PRESETS } from './core/access'
 import { todayISO } from './core/dates'
+import { shownDisplay } from './core/displayChoices'
 import { landingPage } from './core/landing'
-import { formatChoices, pickLanguage } from './core/locale'
+import { pickLanguage } from './core/locale'
 import { localDb } from './db/db'
 import { FarmRepo } from './db/repo'
 import { isDemo } from './demo'
@@ -19,6 +20,7 @@ import {
   numberStylePref,
   setLanguage,
   weightPref,
+  yieldFormatPref,
 } from './i18n'
 import AccountScreen from './screens/AccountScreen.vue'
 import NewPasswordScreen from './screens/NewPasswordScreen.vue'
@@ -28,6 +30,7 @@ import AppIcon from './ui/AppIcon.vue'
 import AppLogo from './ui/AppLogo.vue'
 import AppToast from './ui/AppToast.vue'
 import DemoBar from './ui/DemoBar.vue'
+import { phoneDisplay } from './ui/displayChoices'
 import { hasDraft } from './ui/draft'
 import { type FarmData, provideFarm } from './ui/farm'
 import { useLiveQuery } from './ui/live'
@@ -154,11 +157,13 @@ watch(
   { immediate: true },
 )
 
+// Numbers, dates and the yield: this phone's own choice, else the grove's.
 watch(
-  () => formatChoices(data.value?.settings),
-  (choices) => {
-    numberStylePref.value = choices.numberStyle
-    dateOrderPref.value = choices.dateOrder
+  () => shownDisplay(phoneDisplay.value, data.value?.settings),
+  (shown) => {
+    numberStylePref.value = shown.numberStyle
+    dateOrderPref.value = shown.dateOrder
+    yieldFormatPref.value = shown.yieldFormat
   },
   { immediate: true },
 )

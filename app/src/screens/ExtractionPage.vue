@@ -19,7 +19,7 @@ import {
 } from '../core/oil'
 import { unitLabel } from '../core/units'
 import { roundKg } from '../core/weight'
-import { dateLocale, formatLocale, saveKg, showKg, weightPref } from '../i18n'
+import { dateLocale, formatLocale, saveKg, showKg, weightPref, yieldFormatPref } from '../i18n'
 import AppModal from '../ui/AppModal.vue'
 import DateField from '../ui/DateField.vue'
 import { useDraft } from '../ui/draft'
@@ -156,12 +156,7 @@ const storedElsewhere = computed(() =>
 const storedMain = computed(() => r3(net.value - storedElsewhere.value))
 
 const yieldText = computed(() =>
-  formatYield(
-    oliveKg.value ?? 0,
-    oilKg.value ?? 0,
-    farm.value.settings.yieldFormat,
-    formatLocale.value,
-  ),
+  formatYield(oliveKg.value ?? 0, oilKg.value ?? 0, yieldFormatPref.value, formatLocale.value),
 )
 
 /* ---------- harvest days ---------- */

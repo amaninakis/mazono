@@ -39,6 +39,7 @@ export const ICONS = {
   device: 'lucide:smartphone',
   lock: 'lucide:lock',
   disk: 'lucide:hard-drive',
+  server: 'lucide:server',
 } as const
 
 export type IconName = keyof typeof ICONS

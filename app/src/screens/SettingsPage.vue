@@ -5,16 +5,12 @@ import { useTranslation } from 'i18next-vue'
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { currencyOptions } from '../core/currency'
-import { numericDate, todayISO } from '../core/dates'
+import { numericDate, parseISODate, todayISO } from '../core/dates'
 import { TASK_COLORS, TASK_ICONS, UNIT_PRESETS } from '../core/defaults'
+import { type DisplayChoices, shownDisplay } from '../core/displayChoices'
 import { earlierYearsWithWork, moveOnePlace } from '../core/fieldOrder'
-import { formatNumber, monthName } from '../core/format'
-import {
-  dateLocaleFor,
-  formatChoices,
-  numberLocaleFor,
-  resolvedDateOrder,
-} from '../core/locale'
+import { currencySymbol, formatNumber, monthName } from '../core/format'
+import { dateLocaleFor, numberLocaleFor, resolvedDateOrder } from '../core/locale'
 import { unitWeights } from '../core/oil'
 import { parseDecimal } from '../core/progress'
 import { taskIconName } from '../core/taskIcons'
@@ -26,6 +22,7 @@ import { importFarm } from '../db/repo'
 import {
   chooseLanguage,
   dateLocale,
+  dateOrder,
   formatLocale,
   LANGUAGES,
   locale,
@@ -38,7 +35,9 @@ import AppIcon from '../ui/AppIcon.vue'
 import AppLogo from '../ui/AppLogo.vue'
 import AppModal from '../ui/AppModal.vue'
 import DevicesCard from '../ui/DevicesCard.vue'
+import { chooseDisplay, phoneDisplay } from '../ui/displayChoices'
 import { canDo, categoryName, chargeName, locationName, taskName, useFarm } from '../ui/farm'
+import OpenSourceCard from '../ui/OpenSourceCard.vue'
 import PasskeysCard from '../ui/PasskeysCard.vue'
 import PushCard from '../ui/PushCard.vue'
 import SecurityCard from '../ui/SecurityCard.vue'
@@ -113,9 +112,6 @@ function browserLanguages(): readonly string[] {
 function timeZone() {
   return new Intl.DateTimeFormat().resolvedOptions().timeZone
 }
-
-/** The grove's choices, or what its old combined setting meant. */
-const formatChosen = computed(() => formatChoices(settings.value))
 
 /** A weight typed in the unit shown, in kilos (undefined when the box is empty). */
 function typedKg(text: string) {
@@ -437,7 +433,51 @@ async function exportData() {
   link.download = `mazono-${new Date().toISOString().slice(0, 10)}.json`
   link.click()
   URL.revokeObjectURL(link.href)
+  saveLastExport(todayISO())
 }
+
+/*
+ * Without a server the file is the grove's only copy, so the list says when it was last saved.
+ * Kept on this phone, per grove.
+ */
+const lastExportKey = computed(() => `mazono.lastExport.${repo.value.farmId}`)
+const lastExport = ref<string | null>(readLastExport())
+
+function readLastExport(): string | null {
+  try {
+    return localStorage.getItem(lastExportKey.value)
+  } catch {
+    return null
+  }
+}
+
+function saveLastExport(date: string) {
+  lastExport.value = date
+
+  try {
+    localStorage.setItem(lastExportKey.value, date)
+  } catch {
+    // private browsing: remembered until the app is closed
+  }
+}
+
+watch(lastExportKey, () => (lastExport.value = readLastExport()))
+
+const lastExportText = computed(() =>
+  lastExport.value
+    ? numericDate(parseISODate(lastExport.value), dateOrder.value, dateLocale.value)
+    : undefined,
+)
+
+const fileSummary = computed(() => {
+  if (account.mode === 'server') {
+    return translate('settings.summary.file')
+  }
+
+  return lastExportText.value
+    ? translate('settings.summary.fileSaved', { date: lastExportText.value })
+    : translate('settings.summary.fileNever')
+})
 
 /** Backup file waiting for the user to confirm the restore. */
 const pendingImport = ref<File | null>(null)
@@ -466,6 +506,20 @@ async function confirmImport() {
 const canSeeSettings = computed(() => canDo(farm.value, 'settings'))
 const canEditSettings = computed(() => canDo(farm.value, 'settings', 'change'))
 
+/**
+ * How numbers, dates and the yield are written: this phone's choice. Whoever may change the
+ * grove's settings also sets the grove's choice, the starting point for everyone who has not
+ * chosen (core/displayChoices.ts).
+ */
+const display = computed(() => shownDisplay(phoneDisplay.value, settings.value))
+
+function changeDisplay(choice: DisplayChoices) {
+  chooseDisplay(choice)
+  if (canEditSettings.value) {
+    void repo.value.updateSettings(choice)
+  }
+}
+
 function changeLang(language: Language) {
   chooseLanguage(language)
   if (canEditSettings.value) {
@@ -487,15 +541,18 @@ watch(section, () => {
 
 type SectionKey =
   | 'account'
-  | 'security'
-  | 'people'
   | 'fields'
-  | 'units'
+  | 'people'
   | 'oil'
-  | 'money'
+  | 'units'
   | 'tasks'
+  | 'money'
+  | 'grove'
+  | 'file'
   | 'general'
-  | 'data'
+  | 'security'
+  | 'server'
+  | 'about'
 
 interface SectionItem {
   key: SectionKey
@@ -506,8 +563,32 @@ interface SectionItem {
   dot?: boolean
 }
 
+/** One group of the list, under its heading (none for the account and About). */
+interface SectionGroup {
+  heading?: string
+  items: SectionItem[]
+}
+
 /** Sections of the grove's own settings (need settings access). */
-const GROVE_SECTIONS: SectionKey[] = ['fields', 'units', 'oil', 'money', 'tasks', 'general']
+const GROVE_SECTIONS: SectionKey[] = ['fields', 'oil', 'units', 'tasks', 'money', 'grove']
+
+/** Sections with lists that can hide archived rows. */
+const ARCHIVE_SECTIONS: SectionKey[] = ['units', 'oil', 'money', 'tasks']
+
+const REPO_URL = 'https://github.com/amaninakis/mazono'
+
+/** The yield format matters only to people who see olive oil or reports. */
+const seesYields = computed(() => canDo(farm.value, 'oil') || canDo(farm.value, 'reports'))
+
+const displayHelp = computed(() => {
+  if (account.mode !== 'server') {
+    return translate('settings.displayHelpAlone')
+  }
+
+  return translate(
+    canEditSettings.value ? 'settings.displayHelpGrove' : 'settings.displayHelp',
+  )
+})
 
 function activeCount(rows: { archived: boolean }[]) {
   return rows.filter((row) => !row.archived).length
@@ -517,56 +598,109 @@ function count(key: string, value: number) {
   return translate(key, { count: value })
 }
 
-const sections = computed<SectionItem[]>(() => {
-  const list: SectionItem[] = []
+/**
+ * The list, in the order of docs/DESIGN.md → Settings: the account; the grove's sections, used
+ * most first; this phone's choices; the server's (installation administrator); About.
+ */
+const sectionGroups = computed<SectionGroup[]>(() => {
   const server = account.mode === 'server'
+  const groups: SectionGroup[] = []
+
   if (server && account.user) {
-    list.push({
-      key: 'account',
-      icon: 'user',
-      title: translate('account.title'),
-      summary: myName.value
-        ? `${myName.value} · ${account.user.username}`
-        : account.user.username,
+    groups.push({
+      items: [
+        {
+          key: 'account',
+          icon: 'user',
+          title: translate('account.title'),
+          summary: myName.value
+            ? `${myName.value} · ${account.user.username}`
+            : account.user.username,
+        },
+      ],
     })
   }
-  if (server && account.user?.isOwner) {
-    list.push({
-      key: 'security',
-      icon: 'shield',
-      title: translate('security.title'),
-      summary: account.security.unseen
-        ? translate('security.summaryNew', { count: account.security.unseen })
-        : translate('security.summaryNone'),
-      dot: account.security.unseen > 0,
-    })
-  }
-  if (server && isAdmin.value) {
-    list.push({
-      key: 'people',
-      icon: 'users',
-      title: translate('users.title'),
-      summary: translate('settings.summary.people'),
-    })
-  }
-  if (canSeeSettings.value) {
-    const fields = farm.value.fields.filter((field) => !field.archived)
-    const trees = fields.reduce((sum, field) => sum + (field.trees ?? 0), 0)
-    const units = farm.value.units.filter((unit) => !unit.archived).map((unit) => unit.name)
-    list.push(
+
+  groups.push({ heading: farm.value.farmName, items: groveSections() })
+  groups.push({
+    heading: translate('settings.groupDevice'),
+    items: [
       {
+        key: 'general',
+        icon: 'device',
+        title: translate('settings.general'),
+        summary: [
+          LANGUAGES.find((language) => language.code === locale.value)?.label,
+          translate(`settings.theme_${themeChoice.value}`),
+        ].join(' · '),
+      },
+    ],
+  })
+
+  if (server && account.user?.isOwner) {
+    groups.push({
+      heading: translate('settings.groupServer'),
+      items: [
+        {
+          key: 'security',
+          icon: 'shield',
+          title: translate('security.title'),
+          summary: account.security.unseen
+            ? translate('security.summaryNew', { count: account.security.unseen })
+            : translate('security.summaryNone'),
+          dot: account.security.unseen > 0,
+        },
+        {
+          key: 'server',
+          icon: 'server',
+          title: translate('settings.serverSection'),
+          summary: translate('settings.summary.server'),
+        },
+      ],
+    })
+  }
+
+  groups.push({
+    items: [
+      {
+        key: 'about',
+        icon: 'info',
+        title: translate('settings.aboutSection'),
+        summary: translate('settings.summary.about', { version }),
+      },
+    ],
+  })
+
+  return groups.filter((group) => group.items.length)
+})
+
+/** The grove's sections, most used first, as far as this person may see them. */
+function groveSections(): SectionItem[] {
+  const fields = farm.value.fields.filter((field) => !field.archived)
+  const trees = fields.reduce((sum, field) => sum + (field.trees ?? 0), 0)
+  const mayManage = isAdmin.value
+  const candidates: { shown: boolean; item: SectionItem }[] = [
+    {
+      shown: canSeeSettings.value,
+      item: {
         key: 'fields',
         icon: 'fields',
         title: translate('settings.fields'),
         summary: `${count('settings.summary.fields', fields.length)} · ${count('settings.summary.trees', trees)}`,
       },
-      {
-        key: 'units',
-        icon: 'sack',
-        title: translate('settings.units'),
-        summary: units.join(', '),
+    },
+    {
+      shown: account.mode === 'server' && mayManage,
+      item: {
+        key: 'people',
+        icon: 'users',
+        title: translate('users.title'),
+        summary: translate('settings.summary.people'),
       },
-      {
+    },
+    {
+      shown: canSeeSettings.value,
+      item: {
         key: 'oil',
         icon: 'oil',
         title: translate('settings.oilSection'),
@@ -576,57 +710,76 @@ const sections = computed<SectionItem[]>(() => {
           count('settings.summary.locations', activeCount(farm.value.locations)),
         ].join(' · '),
       },
-      {
-        key: 'money',
-        icon: 'money',
-        title: translate('settings.finance'),
-        summary: count('settings.summary.categories', activeCount(farm.value.categories)),
+    },
+    {
+      shown: canSeeSettings.value,
+      item: {
+        key: 'units',
+        icon: 'sack',
+        title: translate('settings.units'),
+        summary: farm.value.units
+          .filter((unit) => !unit.archived)
+          .map((unit) => unit.name)
+          .join(', '),
       },
-      {
+    },
+    {
+      shown: canSeeSettings.value,
+      item: {
         key: 'tasks',
         icon: 'tasks',
-        title: translate('settings.taskTypes'),
+        title: translate('settings.workSection'),
         summary: farm.value.taskTypes
           .filter((type) => !type.archived)
           .sort((left, right) => left.order - right.order)
           .map((type) => taskName(translate, type))
           .join(', '),
       },
-    )
-  }
-  list.push({
-    key: 'general',
-    icon: 'settings',
-    title: translate('settings.general'),
-    summary: [
-      canSeeSettings.value ? farm.value.farmName : undefined,
-      LANGUAGES.find((language) => language.code === locale.value)?.label,
-      translate(`settings.theme_${themeChoice.value}`),
-    ]
-      .filter(Boolean)
-      .join(' · '),
-  })
-  if (isAdmin.value) {
-    list.push({
-      key: 'data',
-      icon: 'backup',
-      title: translate('settings.data'),
-      summary: translate(
-        server && account.user?.isOwner
-          ? 'settings.summary.dataOwner'
-          : 'settings.summary.data',
-      ),
-    })
-  }
+    },
+    {
+      shown: canSeeSettings.value,
+      item: {
+        key: 'money',
+        icon: 'money',
+        title: translate('settings.finance'),
+        summary: `${currencySymbol(formatLocale.value, settings.value.currency)} · ${count('settings.summary.categories', activeCount(farm.value.categories))}`,
+      },
+    },
+    {
+      shown: canSeeSettings.value,
+      item: {
+        key: 'grove',
+        icon: 'settings',
+        title: translate('settings.groveSection'),
+        summary: [
+          farm.value.farmName,
+          translate(
+            settings.value.weightUnit === 'lb' ? 'settings.weightLb' : 'settings.weightKg',
+          ),
+          monthName(settings.value.seasonStartMonth, dateLocale.value),
+        ].join(' · '),
+      },
+    },
+    {
+      shown: mayManage,
+      item: {
+        key: 'file',
+        icon: 'backup',
+        title: translate('settings.fileSection'),
+        summary: fileSummary.value,
+      },
+    },
+  ]
 
-  return list
-})
+  return candidates.filter((candidate) => candidate.shown).map((candidate) => candidate.item)
+}
 
 /** Your name: with the account when there is one (it follows you), else under General. */
 const nameSection = computed<SectionKey>(() =>
   account.mode === 'server' && account.user ? 'account' : 'general',
 )
 
+const sections = computed(() => sectionGroups.value.flatMap((group) => group.items))
 const current = computed(() => sections.value.find((item) => item.key === section.value))
 const isGroveSection = computed(() => GROVE_SECTIONS.includes(section.value as SectionKey))
 
@@ -716,27 +869,76 @@ watch(
       <p class="hint">{{ $t('settings.themeHelp') }}</p>
     </section>
 
+    <section v-if="section === 'general'" class="card">
+      <h2>{{ $t('settings.displaySection') }}</h2>
+      <label class="label" for="s-numbers">{{ $t('settings.numberFormat') }}</label>
+      <select
+        id="s-numbers"
+        class="input select"
+        :value="display.numberStyle"
+        @change="(e) => changeDisplay({ numberStyle: val(e) as NumberStyle })"
+      >
+        <option v-for="o in numberOptions" :key="o.value" :value="o.value">
+          {{ o.value === 'auto' ? `${$t('settings.format_auto')} (${o.example})` : o.example }}
+        </option>
+      </select>
+      <label class="label" for="s-dates">{{ $t('settings.dateFormat') }}</label>
+      <select
+        id="s-dates"
+        class="input select"
+        :value="display.dateOrder"
+        @change="(e) => changeDisplay({ dateOrder: val(e) as DateOrderPref })"
+      >
+        <option v-for="o in dateOptions" :key="o.value" :value="o.value">
+          {{ o.value === 'auto' ? `${$t('settings.format_auto')} (${o.example})` : o.example }}
+        </option>
+      </select>
+      <template v-if="seesYields">
+        <span class="label">{{ $t('settings.yieldFormat') }}</span>
+        <div class="chips" role="radiogroup" :aria-label="$t('settings.yieldFormat')">
+          <button
+            v-for="f in ['ratio', 'percent'] as const"
+            :key="f"
+            type="button"
+            role="radio"
+            class="chip"
+            :class="[{ selected: display.yieldFormat === f }]"
+            :aria-checked="display.yieldFormat === f"
+            @click="changeDisplay({ yieldFormat: f })"
+          >
+            {{ $t(f === 'ratio' ? 'settings.yieldRatio' : 'settings.yieldPercent') }}
+          </button>
+        </div>
+      </template>
+      <p class="hint">{{ displayHelp }}</p>
+    </section>
+
     <UpdateNotice v-if="!section" compact />
 
-    <nav class="settings-nav" :aria-label="$t('settings.sections')">
-      <RouterLink
-        v-for="item in sections"
-        :key="item.key"
-        :to="`/settings/${item.key}`"
-        class="settings-row"
-        :aria-current="section === item.key ? 'page' : undefined"
-      >
-        <span class="settings-icon"><AppIcon :name="item.icon" :size="20" /></span>
-        <span class="settings-text">
-          <span class="settings-name"
-            >{{ item.title }}
-            <span v-if="item.dot" class="dot" :aria-label="$t('security.dot')"></span
-          ></span>
-          <small class="muted">{{ item.summary }}</small>
-        </span>
-        <AppIcon name="chevronRight" :size="20" class="chevron" />
-      </RouterLink>
-    </nav>
+    <div class="settings-menu">
+      <template v-for="(group, index) in sectionGroups" :key="index">
+        <p v-if="group.heading" class="settings-group">{{ group.heading }}</p>
+        <nav class="settings-nav" :aria-label="group.heading ?? $t('settings.sections')">
+          <RouterLink
+            v-for="item in group.items"
+            :key="item.key"
+            :to="`/settings/${item.key}`"
+            class="settings-row"
+            :aria-current="section === item.key ? 'page' : undefined"
+          >
+            <span class="settings-icon"><AppIcon :name="item.icon" :size="20" /></span>
+            <span class="settings-text">
+              <span class="settings-name"
+                >{{ item.title }}
+                <span v-if="item.dot" class="dot" :aria-label="$t('security.dot')"></span
+              ></span>
+              <small class="muted">{{ item.summary }}</small>
+            </span>
+            <AppIcon name="chevronRight" :size="20" class="chevron" />
+          </RouterLink>
+        </nav>
+      </template>
+    </div>
 
     <!-- The grove's settings: hidden, or shown read-only, for people without access to them. -->
     <fieldset
@@ -744,7 +946,7 @@ watch(
       class="plain"
       :disabled="!canEditSettings"
     >
-      <section v-if="section === 'general'" class="card">
+      <section v-if="section === 'grove'" class="card">
         <label class="label" for="s-farm">{{ $t('settings.farmName') }}</label>
         <SettingInput
           id="s-farm"
@@ -752,57 +954,18 @@ watch(
           :value="farm.farmName"
           @blur="(e) => val(e).trim() && db.farms.update(repo.farmId, { name: val(e).trim() })"
         />
-        <span class="label">{{ $t('settings.yieldFormat') }}</span>
-        <div class="chips">
-          <button
-            v-for="f in ['ratio', 'percent'] as const"
-            :key="f"
-            type="button"
-            class="chip"
-            :class="[{ selected: settings.yieldFormat === f }]"
-            @click="repo.updateSettings({ yieldFormat: f })"
-          >
-            {{ $t(f === 'ratio' ? 'settings.yieldRatio' : 'settings.yieldPercent') }}
-          </button>
-        </div>
-        <label class="label" for="s-numbers">{{ $t('settings.numberFormat') }}</label>
+        <label class="label" for="s-season">{{ $t('settings.seasonStart') }}</label>
         <select
-          id="s-numbers"
+          id="s-season"
           class="input select"
-          :value="formatChosen.numberStyle"
-          @change="(e) => repo.updateSettings({ numberStyle: val(e) as NumberStyle })"
+          :value="settings.seasonStartMonth"
+          @change="(e) => repo.updateSettings({ seasonStartMonth: Number(val(e)) })"
         >
-          <option v-for="o in numberOptions" :key="o.value" :value="o.value">
-            {{
-              o.value === 'auto' ? `${$t('settings.format_auto')} (${o.example})` : o.example
-            }}
+          <option v-for="m in months" :key="m.number" :value="m.number">
+            {{ m.long }}
           </option>
         </select>
-        <label class="label" for="s-dates">{{ $t('settings.dateFormat') }}</label>
-        <select
-          id="s-dates"
-          class="input select"
-          :value="formatChosen.dateOrder"
-          @change="(e) => repo.updateSettings({ dateOrder: val(e) as DateOrderPref })"
-        >
-          <option v-for="o in dateOptions" :key="o.value" :value="o.value">
-            {{
-              o.value === 'auto' ? `${$t('settings.format_auto')} (${o.example})` : o.example
-            }}
-          </option>
-        </select>
-        <label class="label" for="s-currency">{{ $t('settings.currency') }}</label>
-        <select
-          id="s-currency"
-          class="input select"
-          :value="settings.currency ?? 'EUR'"
-          @change="(e) => repo.updateSettings({ currency: val(e) })"
-        >
-          <option v-for="c in currencies" :key="c.code" :value="c.code">
-            {{ c.label }}
-          </option>
-        </select>
-        <p class="muted small">{{ $t('settings.currencyHelp') }}</p>
+        <p class="muted small">{{ $t('settings.seasonStartHelp') }}</p>
         <span class="label">{{ $t('settings.weightUnit') }}</span>
         <div class="chips">
           <button
@@ -817,31 +980,9 @@ watch(
           </button>
         </div>
         <p class="muted small">{{ $t('settings.weightHelp') }}</p>
-        <label class="label" for="s-season">{{ $t('settings.seasonStart') }}</label>
-        <select
-          id="s-season"
-          class="input select"
-          :value="settings.seasonStartMonth"
-          @change="(e) => repo.updateSettings({ seasonStartMonth: Number(val(e)) })"
-        >
-          <option v-for="m in months" :key="m.number" :value="m.number">
-            {{ m.long }}
-          </option>
-        </select>
-        <p class="muted small">{{ $t('settings.seasonStartHelp') }}</p>
       </section>
 
-      <section v-if="section === 'general'" class="card">
-        <h2>{{ $t('settings.modules') }}</h2>
-        <ToggleSwitch
-          :model-value="settings.labourEnabled"
-          :label="$t('settings.labour')"
-          :help="$t('settings.labourHelp')"
-          @update:model-value="(v) => repo.updateSettings({ labourEnabled: v })"
-        />
-      </section>
-
-      <div v-if="section !== 'general' && section !== 'fields'" class="row-end">
+      <div v-if="ARCHIVE_SECTIONS.includes(section as SectionKey)" class="row-end">
         <ToggleSwitch v-model="showArchived" :label="$t('settings.showArchived')" />
       </div>
 
@@ -1274,6 +1415,18 @@ watch(
       </section>
 
       <section v-if="section === 'money'" id="money" class="card">
+        <label class="label" for="s-currency">{{ $t('settings.currency') }}</label>
+        <select
+          id="s-currency"
+          class="input select"
+          :value="settings.currency ?? 'EUR'"
+          @change="(e) => repo.updateSettings({ currency: val(e) })"
+        >
+          <option v-for="c in currencies" :key="c.code" :value="c.code">
+            {{ c.label }}
+          </option>
+        </select>
+        <p class="muted small">{{ $t('settings.currencyHelp') }}</p>
         <label class="label" for="s-tax">{{ $t('settings.taxPercent') }}</label>
         <SettingInput
           id="s-tax"
@@ -1329,6 +1482,16 @@ watch(
             </button>
           </div>
         </template>
+      </section>
+
+      <section v-if="section === 'tasks'" class="card">
+        <h2>{{ $t('settings.modules') }}</h2>
+        <ToggleSwitch
+          :model-value="settings.labourEnabled"
+          :label="$t('settings.labour')"
+          :help="$t('settings.labourHelp')"
+          @update:model-value="(v) => repo.updateSettings({ labourEnabled: v })"
+        />
       </section>
 
       <section v-if="section === 'tasks'" class="card">
@@ -1422,10 +1585,17 @@ watch(
       </section>
     </fieldset>
 
-    <section v-if="section === 'data' && isAdmin" class="card">
+    <section v-if="section === 'file' && isAdmin" class="card">
       <p class="muted small">
         {{
           $t(account.mode === 'server' ? 'settings.storageNoteServer' : 'settings.storageNote')
+        }}
+      </p>
+      <p v-if="account.mode !== 'server'" class="hint">
+        {{
+          lastExportText
+            ? $t('settings.fileLastSaved', { date: lastExportText })
+            : $t('settings.fileNeverSaved')
         }}
       </p>
       <div class="actions wrap">
@@ -1439,26 +1609,44 @@ watch(
       </div>
     </section>
 
-    <ServerBackupsCard
-      v-if="section === 'data' && account.mode === 'server' && account.user?.isOwner"
-    />
-    <ServerAccountsCard
-      v-if="section === 'data' && account.mode === 'server' && account.user?.isOwner"
-    />
+    <template
+      v-if="section === 'server' && account.mode === 'server' && account.user?.isOwner"
+    >
+      <UpdateNotice compact />
+      <ServerAccountsCard />
+      <ServerBackupsCard />
+    </template>
 
-    <section v-if="!section" class="about" :aria-label="$t('settings.aboutTitle')">
-      <AppLogo size="large" />
-      <p class="about-line">{{ $t('brand.line') }}</p>
-      <p class="muted small">{{ $t('settings.about') }}</p>
-      <p class="muted small">{{ $t('settings.version', { version }) }}</p>
-      <a
-        class="source-link small"
-        href="https://github.com/amaninakis/mazono"
-        target="_blank"
-        rel="noopener"
-        >{{ $t('settings.sourceCode') }}</a
-      >
-    </section>
+    <template v-if="section === 'about'">
+      <section class="about card">
+        <AppLogo size="large" />
+        <p class="about-line">{{ $t('brand.line') }}</p>
+        <p class="muted small">{{ $t('settings.about') }}</p>
+        <p class="muted small">{{ $t('settings.version', { version }) }}</p>
+      </section>
+      <section class="card">
+        <h2>{{ $t('settings.licenceTitle') }}</h2>
+        <p class="plain-text">{{ $t('settings.licenceText') }}</p>
+        <div class="link-row">
+          <a :href="`${REPO_URL}/blob/main/LICENSE`" target="_blank" rel="noopener">{{
+            $t('settings.licenceRead')
+          }}</a>
+          <a :href="REPO_URL" target="_blank" rel="noopener">{{
+            $t('settings.sourceCode')
+          }}</a>
+        </div>
+      </section>
+      <section class="card">
+        <h2>{{ $t('settings.trademarkTitle') }}</h2>
+        <p class="plain-text">{{ $t('settings.trademarkText') }}</p>
+        <div class="link-row">
+          <a :href="`${REPO_URL}/blob/main/TRADEMARKS.md`" target="_blank" rel="noopener">{{
+            $t('settings.trademarkLink')
+          }}</a>
+        </div>
+      </section>
+      <OpenSourceCard />
+    </template>
 
     <AppModal
       v-if="pendingImport"

@@ -21,7 +21,14 @@ import {
 } from '../core/reportViews'
 import { unitLabel } from '../core/units'
 import { oliveEstimate } from '../core/yearReport'
-import { currencyPref, dateLocale, formatLocale, showKg, showPerKg } from '../i18n'
+import {
+  currencyPref,
+  dateLocale,
+  formatLocale,
+  showKg,
+  showPerKg,
+  yieldFormatPref,
+} from '../i18n'
 import { canDo, useFarm } from './farm'
 import AnswerTile from './report/AnswerTile.vue'
 import DetailsFold from './report/DetailsFold.vue'
@@ -74,7 +81,7 @@ function day(isoDate: string) {
 }
 
 function yieldText(olives: number, oil: number) {
-  return formatYield(olives, oil, farm.value.settings.yieldFormat, formatLocale.value)
+  return formatYield(olives, oil, yieldFormatPref.value, formatLocale.value)
 }
 
 function fieldName(id: string) {
