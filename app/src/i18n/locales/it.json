@@ -145,7 +145,12 @@
     "treesLeft_one": "Restano {{left}} di {{total}} ulivi",
     "treesLeft_other": "Restano {{left}} di {{total}} ulivi",
     "treesFilled": "Dato che il terreno è finito, sono stati inseriti tutti gli ulivi rimasti: {{count}} invece di {{before}}. Se alcuni non sono stati raccolti, abbassa il numero.",
-    "fieldDone": "Ben fatto! {{field}} è finito"
+    "fieldDone": "Ben fatto! {{field}} è finito",
+    "deleteEntry": "Elimina questo lavoro",
+    "deletedEntry": "Eliminato: {{what}}",
+    "treesCount_one": "{{count}} albero",
+    "treesCount_other": "{{count}} alberi",
+    "finishedFieldNote": "Tutti gli alberi sono raccolti. Registri solo le olive, per es. dalle reti o raccolte da terra."
   },
   "inputKind": {
     "harvest": "Ulivi e contenitori",

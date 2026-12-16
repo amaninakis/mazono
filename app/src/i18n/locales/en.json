@@ -145,7 +145,12 @@
     "treesLeft_one": "{{left}} of {{total}} trees remaining",
     "treesLeft_other": "{{left}} of {{total}} trees remaining",
     "treesFilled": "As the field is finished, all the trees left were filled in: {{count}} instead of {{before}}. If some were not harvested, lower the number.",
-    "fieldDone": "Well done! {{field}} is finished"
+    "fieldDone": "Well done! {{field}} is finished",
+    "deleteEntry": "Delete this work",
+    "deletedEntry": "Deleted: {{what}}",
+    "treesCount_one": "{{count}} tree",
+    "treesCount_other": "{{count}} trees",
+    "finishedFieldNote": "Every tree here is harvested. Log only the olives, e.g. from the nets or picked up from the ground."
   },
   "inputKind": {
     "harvest": "Trees and collection units",

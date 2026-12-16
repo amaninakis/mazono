@@ -145,7 +145,12 @@
     "treesLeft_one": "{{total}} ağaçtan {{left}} kaldı",
     "treesLeft_other": "{{total}} ağaçtan {{left}} kaldı",
     "treesFilled": "Tarla bittiği için kalan bütün ağaçlar yazıldı: {{before}} yerine {{count}}. Bazıları toplanmadıysa sayıyı azaltın.",
-    "fieldDone": "Tebrikler! {{field}} bitti"
+    "fieldDone": "Tebrikler! {{field}} bitti",
+    "deleteEntry": "Bu işi sil",
+    "deletedEntry": "Silindi: {{what}}",
+    "treesCount_one": "{{count}} ağaç",
+    "treesCount_other": "{{count}} ağaç",
+    "finishedFieldNote": "Buradaki bütün ağaçlar toplandı. Yalnızca zeytini yazın, örn. filelerden ya da yerden toplanan."
   },
   "inputKind": {
     "harvest": "Ağaç ve kap",

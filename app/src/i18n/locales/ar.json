@@ -149,7 +149,16 @@
     "treesLeft_many": "بقي {{left}} من {{total}} شجرة",
     "treesLeft_zero": "بقي {{left}} من {{total}} شجرة",
     "treesFilled": "بما أن القطعة انتهت، كُتبت كل الأشجار الباقية: {{count}} بدل {{before}}. إن لم يُجنَ بعضها، أنقص العدد.",
-    "fieldDone": "أحسنت! انتهت {{field}}"
+    "fieldDone": "أحسنت! انتهت {{field}}",
+    "deleteEntry": "احذف هذا العمل",
+    "deletedEntry": "حُذف: {{what}}",
+    "treesCount_zero": "{{count}} شجرة",
+    "treesCount_one": "شجرة واحدة",
+    "treesCount_two": "شجرتان",
+    "treesCount_few": "{{count}} أشجار",
+    "treesCount_many": "{{count}} شجرة",
+    "treesCount_other": "{{count}} شجرة",
+    "finishedFieldNote": "جُنيت كل الأشجار هنا. سجّل الزيتون فقط، مثلًا من الشباك أو ما سقط على الأرض."
   },
   "inputKind": {
     "harvest": "الأشجار والأوعية",

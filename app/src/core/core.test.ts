@@ -187,6 +187,17 @@ describe('default task type', () => {
   it('falls back to the first type when nothing is active', () => {
     expect(defaultTaskTypeId(types, [], '2026-07-01')).toBe('h')
   })
+
+  it('does not offer first a task done everywhere this year, but still offers it', () => {
+    const entries = [entry({ taskTypeId: 'h', date: '2025-12-20' })]
+    function harvestDone(taskType: TaskType) {
+      return taskType.id === 'h'
+    }
+
+    expect(defaultTaskTypeId(types, entries, '2025-12-23', harvestDone)).toBe('p')
+    // Nothing else in season: the first other task.
+    expect(defaultTaskTypeId(types, entries, '2025-11-23', harvestDone)).toBe('p')
+  })
 })
 
 describe('harvest maths', () => {
