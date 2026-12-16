@@ -695,7 +695,8 @@
         "year_other": "{{year}}: {{count}} μέρες",
         "average_one": "μέσος όρος {{count}} μέρα",
         "average_other": "μέσος όρος {{count}} μέρες"
-      }
+      },
+      "unitsADay": "{{amount}} τη μέρα"
     },
     "changeVs": {
       "lastYear": "{{change}}% από πέρυσι",

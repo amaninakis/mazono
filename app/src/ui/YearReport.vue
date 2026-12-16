@@ -541,8 +541,8 @@ const oilTile = computed(() =>
           : [],
       },
 )
-/** The olives in the farm's collecting unit (or the unit used most), e.g. "127 τσουβάλια". */
-const defaultUnitLine = computed(() => {
+/** The farm's collecting unit if the year used it, else the unit used most. */
+const yearUnit = computed(() => {
   const used = Object.entries(summary.value.units).filter(([, amount]) => amount > 0)
   if (!used.length) {
     return undefined
@@ -552,7 +552,21 @@ const defaultUnitLine = computed(() => {
     used.find(([id]) => id === defaultId) ??
     used.sort(([, left], [, right]) => right - left)[0]
 
-  return unitAmount(unitId, amount, 1)
+  return { unitId, amount }
+})
+/** The olives in that unit, e.g. "127 τσουβάλια". */
+const defaultUnitLine = computed(() =>
+  yearUnit.value ? unitAmount(yearUnit.value.unitId, yearUnit.value.amount, 1) : undefined,
+)
+/** Under the harvest days: that unit a day, e.g. "5,8 τσουβάλια τη μέρα". */
+const unitsADayLine = computed(() => {
+  const perDay = yearUnit.value && summary.value.unitsPerHarvestDay[yearUnit.value.unitId]
+
+  return perDay
+    ? translate('reports.yearR.unitsADay', {
+        amount: unitAmount(yearUnit.value.unitId, perDay, 1),
+      })
+    : undefined
 })
 const olivesTile = computed(() =>
   olives.value.estimatedKg
@@ -630,11 +644,12 @@ function compareChange(event: Event) {
     <AnswerTile
       :label="$t('reports.yearR.harvestDays')"
       :value="fmt(summary.harvestDays)"
-      :notes="
-        treesPerHarvestDay
+      :notes="[
+        ...(treesPerHarvestDay
           ? [$t('reports.yearR.treesADay', { trees: trees(treesPerHarvestDay) })]
-          : []
-      "
+          : []),
+        ...(unitsADayLine ? [unitsADayLine] : []),
+      ]"
       :change="daysChange"
     />
   </div>
