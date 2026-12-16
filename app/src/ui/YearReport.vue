@@ -25,7 +25,7 @@ import {
   valueOnDay,
   yearSummary,
 } from '../core/yearReport'
-import { dateLocale, formatLocale, showKg } from '../i18n'
+import { dateLocale, formatLocale, showKg, yieldFormatPref } from '../i18n'
 import CumulativeChart from './CumulativeChart.vue'
 import { taskName, useFarm } from './farm'
 import { seasonMonthTicks } from './monthTicks'
@@ -168,7 +168,7 @@ const oilRateText = computed(() => {
   const shown = formatYield(
     rate.oliveKg,
     rate.oilKg,
-    farm.value.settings.yieldFormat,
+    yieldFormatPref.value,
     formatLocale.value,
   )
 

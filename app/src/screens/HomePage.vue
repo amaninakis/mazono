@@ -42,7 +42,14 @@ import {
 import { stockLevels } from '../core/oil'
 import { unitLabel } from '../core/units'
 import { oilEstimate, oliveEstimate, yearSummary } from '../core/yearReport'
-import { currencyPref, dateLocale, formatLocale, showKg, showPerKg } from '../i18n'
+import {
+  currencyPref,
+  dateLocale,
+  formatLocale,
+  showKg,
+  showPerKg,
+  yieldFormatPref,
+} from '../i18n'
 import { account, myName } from '../sync/account'
 import AppIcon from '../ui/AppIcon.vue'
 import { useEasedNumber } from '../ui/easedNumber'
@@ -408,7 +415,7 @@ const oilLine = computed(() => {
             value: formatYield(
               summary.value.oliveKg,
               summary.value.oilKg,
-              farm.value.settings.yieldFormat,
+              yieldFormatPref.value,
               formatLocale.value,
             ),
           })

@@ -13,7 +13,7 @@ import {
   percentChange,
 } from '../../core/reportViews'
 import { unitLabel, unitPlural } from '../../core/units'
-import { formatLocale, showKg } from '../../i18n'
+import { formatLocale, showKg, yieldFormatPref } from '../../i18n'
 import AppIcon from '../AppIcon.vue'
 import { usePrefersDark } from '../colorScheme'
 import { downloadCsv } from '../csv'
@@ -105,7 +105,7 @@ function plainText(value: number | null) {
     return '–'
   }
   if (metric.value === 'yield') {
-    return formatYield(1, value, farm.value.settings.yieldFormat, formatLocale.value)
+    return formatYield(1, value, yieldFormatPref.value, formatLocale.value)
   }
   const perTree = metric.value === 'oilPerTree' || metric.value === 'olivesPerTree'
 
@@ -121,7 +121,7 @@ function withUnit(value: number, cell?: FieldSeasonCell) {
   const kg = translate('common.kg')
 
   if (metric.value === 'yield') {
-    return formatYield(1, value, farm.value.settings.yieldFormat, formatLocale.value)
+    return formatYield(1, value, yieldFormatPref.value, formatLocale.value)
   }
   if (metric.value === 'oil') {
     return `≈ ${fmt(showKg(value), 0)} ${kg}`
@@ -312,12 +312,7 @@ function exportCsv() {
         showKg(cell.netKg),
         cell.oliveKg ? showKg(cell.oliveKg) : null,
         cell.oliveKg
-          ? formatYield(
-              cell.oliveKg,
-              cell.oilKg,
-              farm.value.settings.yieldFormat,
-              formatLocale.value,
-            )
+          ? formatYield(cell.oliveKg, cell.oilKg, yieldFormatPref.value, formatLocale.value)
           : null,
         cell.perTreeOf || null,
         perTreeShown(fieldMetricValue(cell, 'oilPerTree')),

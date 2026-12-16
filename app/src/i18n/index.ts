@@ -1,4 +1,10 @@
-import type { DateOrderPref, Language, NumberStyle, WeightUnit } from '../core/types'
+import type {
+  DateOrderPref,
+  Language,
+  NumberStyle,
+  WeightUnit,
+  YieldFormat,
+} from '../core/types'
 import i18n from 'i18next'
 import { computed, ref, watch } from 'vue'
 import {
@@ -105,9 +111,13 @@ i18n.on('languageChanged', (lng) => {
 })
 setPluralLanguage(i18n.language as Language)
 
-/** The grove's number style and date order ('auto' = detect). */
+/**
+ * How this phone writes numbers, dates ('auto' = detect) and the olive oil yield: the phone's
+ * own choice, else the grove's (core/displayChoices.ts, set in App.vue).
+ */
 export const numberStylePref = ref<NumberStyle>('auto')
 export const dateOrderPref = ref<DateOrderPref>('auto')
+export const yieldFormatPref = ref<YieldFormat>('ratio')
 
 /** Texts are redrawn when the weight unit changes (kg → lb in every text). */
 watch(weightPref, () => i18n.emit('loaded', {}))

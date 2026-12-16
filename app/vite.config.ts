@@ -3,6 +3,7 @@ import vue from '@vitejs/plugin-vue'
 import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
 
+import { openSourceLicenses } from './build/licenses.ts'
 import pkg from './package.json' with { type: 'json' }
 import { TASK_ICON_NAMES } from './src/core/taskIcons.ts'
 import { ICONS } from './src/ui/icons.ts'
@@ -31,12 +32,24 @@ export default defineConfig({
       scan: false,
       customCollections: [{ prefix: 'mazono', dir: './src/assets/icons' }],
     }),
+    // Settings → About: the open-source software shipped, with its licences (build/licenses.ts).
+    openSourceLicenses({
+      root: import.meta.dirname,
+      alsoInApp: [
+        '@iconify-json/lucide',
+        'workbox-core',
+        'workbox-precaching',
+        'workbox-routing',
+      ],
+    }),
     VitePWA({
       registerType: 'autoUpdate',
       // Server calls must always reach the server, never the offline copy of the app.
       // push-sw.js shows phone notifications for the installation owner (Settings → Security).
       workbox: {
         navigateFallbackDenylist: [/^\/api\//],
+        // licenses.json too, so Settings → About lists the software offline as well.
+        globPatterns: ['**/*.{js,wasm,css,html}', 'licenses.json'],
         importScripts: demo ? [] : ['push-sw.js'],
       },
       // The logo and icons are drawn by brand/build.py (see BRAND.md).

@@ -4,7 +4,7 @@ import { computed, ref } from 'vue'
 import { parseISODate, seasonLabel } from '../../core/dates'
 import { formatNumber, formatYield } from '../../core/format'
 import { seasonHistory, yieldThroughSeason } from '../../core/reports'
-import { dateLocale, formatLocale, showKg } from '../../i18n'
+import { dateLocale, formatLocale, showKg, yieldFormatPref } from '../../i18n'
 import AppIcon from '../AppIcon.vue'
 import { downloadCsv } from '../csv'
 import { useFarm } from '../farm'
@@ -27,7 +27,7 @@ function fmt(value: number, decimals = 1) {
 }
 
 function yieldText(olives: number, oil: number) {
-  return formatYield(olives, oil, farm.value.settings.yieldFormat, formatLocale.value)
+  return formatYield(olives, oil, yieldFormatPref.value, formatLocale.value)
 }
 
 /** Yield chart values (oil ÷ olives) in the farm's chosen style: 1/4,3 or 23%. */
@@ -226,7 +226,7 @@ function exportCsv() {
       :series="series"
       :months="monthTicks"
       :format-value="yieldAxis"
-      :ratio-axis="farm.settings.yieldFormat === 'ratio'"
+      :ratio-axis="yieldFormatPref === 'ratio'"
       :title="$t('reports.title.yield')"
     />
   </ChartCard>
