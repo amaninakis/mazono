@@ -144,12 +144,17 @@ export function defaultTaskTypeId(
   types: TaskType[],
   entries: TaskEntry[],
   date: ISODate,
+  done?: (taskType: TaskType) => boolean,
 ): string | undefined {
   const usable = live(types)
     .filter((taskType) => !taskType.archived)
     .sort((left, right) => left.order - right.order)
   const month = Number(date.slice(5, 7))
-  const active = usable.filter((taskType) => taskType.activeMonths.includes(month))
+  // A task already done everywhere this year (the harvest once every field is finished)
+  // is not offered first; it stays one tap away.
+  const active = usable.filter(
+    (taskType) => taskType.activeMonths.includes(month) && !done?.(taskType),
+  )
   const lastUse = new Map<string, string>()
   for (const entry of live(entries)) {
     if (entry.date > date) {
@@ -164,7 +169,12 @@ export function defaultTaskTypeId(
     .filter((taskType) => lastUse.has(taskType.id))
     .sort((left, right) => (lastUse.get(right.id)! > lastUse.get(left.id)! ? 1 : -1))[0]
 
-  return (recentActive ?? active[0] ?? usable[0])?.id
+  return (
+    recentActive ??
+    active[0] ??
+    usable.find((taskType) => !done?.(taskType)) ??
+    usable[0]
+  )?.id
 }
 
 /** Units per tree for each unit, e.g. { sackId: 1.5 }. */

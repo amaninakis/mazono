@@ -145,7 +145,12 @@
     "treesLeft_one": "Il reste {{left}} oliviers sur {{total}}",
     "treesLeft_other": "Il reste {{left}} oliviers sur {{total}}",
     "treesFilled": "Comme la parcelle est terminée, tous les oliviers restants ont été saisis\u00a0: {{count}} au lieu de {{before}}. Si certains n’ont pas été cueillis, baissez le nombre.",
-    "fieldDone": "Bravo\u00a0! {{field}} est terminée"
+    "fieldDone": "Bravo\u00a0! {{field}} est terminée",
+    "deleteEntry": "Supprimer ce travail",
+    "deletedEntry": "Supprimé\u00a0: {{what}}",
+    "treesCount_one": "{{count}} arbre",
+    "treesCount_other": "{{count}} arbres",
+    "finishedFieldNote": "Tous les arbres sont récoltés. Notez seulement les olives, p. ex. celles des filets ou ramassées au sol."
   },
   "inputKind": {
     "harvest": "Oliviers et contenants",

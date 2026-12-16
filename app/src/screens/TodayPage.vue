@@ -72,8 +72,23 @@ function seasonStart() {
 
 // Form state, initialised once from the entry being edited or from smart defaults.
 const startDate = editing?.date ?? (route.query.date as string | undefined) ?? today
+// Once every field is harvested this year, the harvest is not offered first (it stays one tap
+// away, for olives from the nets or the ground, or a day logged late).
+const harvestOverOn = harvestFinished({
+  today: startDate,
+  entries: farm.value.entries,
+  fields: farm.value.fields,
+  taskTypes: farm.value.taskTypes,
+  seasonStartMonth: farm.value.settings.seasonStartMonth,
+})
 const startType =
-  editing?.taskTypeId ?? defaultTaskTypeId(activeTypes.value, farm.value.entries, startDate)
+  editing?.taskTypeId ??
+  defaultTaskTypeId(
+    activeTypes.value,
+    farm.value.entries,
+    startDate,
+    (taskType) => harvestOverOn && taskType.inputKind === 'harvest',
+  )
 
 const date = ref(startDate)
 /**
@@ -412,20 +427,6 @@ function addUnitRow() {
   }
 }
 
-function resetForNext() {
-  autoFinished = false
-  filledFrom.value = undefined
-  treesFollowField = true
-  lastAutoTrees = null
-  trees.value = null
-  quantities.value = emptyQuantities()
-  amount.value = null
-  finished.value = false
-  notes.value = ''
-  workers.value = null
-  hours.value = null
-}
-
 const { saving, once } = useSaving()
 
 /** The Save button turns green with a ✓ for a moment after each save. */
@@ -526,22 +527,65 @@ async function saveEntry() {
     },
   })
   flashSaved()
+  // The form closes once the ✓ (or a finished field's burst) has shown; the next entry is
+  // one tap away and starts with the same date and task.
+  await new Promise((resolve) => setTimeout(resolve, celebrate(saved, harvestDone)))
+  draft.clear()
+  void router.push(harvestDone ? '/' : sheetBackdrop.value)
+}
+
+/** The buzz and burst of a save; returns how long to wait before the form closes (ms). */
+function celebrate(saved: TaskEntry, harvestDone: boolean): number {
   if (harvestDone) {
     // The one real celebration: on the home page, where the season's ring fills up.
     buzz([30, 80, 30, 80, 60])
     harvestJustFinished.value = true
-    setTimeout(() => void router.push('/'), 650)
-  } else if (saved.fieldFinished) {
+
+    return 650
+  }
+  if (saved.fieldFinished) {
     buzz([20, 60, 30])
     celebrateField(saved.fieldId)
-  } else {
-    buzz(20)
+
+    return 900
   }
-  resetForNext()
-  fieldId.value = defaultFieldId(inOrder(after, tt, date.value))
-  // The form is ready for the next entry: that is the new start, not a draft.
-  await nextTick()
+  buzz(20)
+
+  return 650
+}
+
+/**
+ * Delete from the edit form, undone from the toast (no question first, as everywhere in the
+ * app). The toast names what went and stays longer, so a slip of the finger is seen.
+ */
+async function removeEntry() {
+  if (!editing) {
+    return
+  }
+  const repo = farm.value.repo
+  const tt = farm.value.taskTypes.find((x) => x.id === editing.taskTypeId)
+  const what = [
+    tt ? taskName(translate, tt) : '',
+    fieldName(editing.fieldId),
+    editing.trees ? translate('today.treesCount', { count: editing.trees }) : '',
+  ]
+    .filter(Boolean)
+    .join(' · ')
+  await repo.softDelete('entries', editing.id)
   draft.clear()
+  showToast({
+    title: translate('today.deletedEntry', { what }),
+    duration: 9000,
+    action: {
+      label: translate('common.undo'),
+      run: () => void repo.restore('entries', editing.id),
+    },
+  })
+  void router.push(
+    sheetBackdrop.value.startsWith('/journal')
+      ? { path: '/journal', query: { date: editing.date } }
+      : sheetBackdrop.value,
+  )
 }
 
 /** Whether this save is the one that finished the harvest in every field. */
@@ -625,6 +669,7 @@ function summaryLines(entry: TaskEntry, finished: { done: number; total: number 
 
 /** Adding a task type or unit from here changes the grove's settings. */
 const canEditSettings = computed(() => canDo(farm.value, 'settings', 'change'))
+const canDelete = computed(() => canDo(farm.value, 'work', 'change'))
 </script>
 
 <template>
@@ -721,6 +766,14 @@ const canEditSettings = computed(() => canDo(farm.value, 'settings', 'change'))
         </div>
         <p v-if="leftAfter != null && kind !== 'quantity'" class="hint">
           {{ $t('today.leftAfter', { left: leftAfter, field: current!.field.name }) }}
+        </p>
+        <p
+          v-if="!editing && kind === 'harvest' && current?.finished"
+          class="trees-filled"
+          role="note"
+        >
+          <AppIcon name="info" :size="20" />
+          <span>{{ $t('today.finishedFieldNote') }}</span>
         </p>
         <p v-if="filledFrom !== undefined" class="trees-filled" role="status">
           <AppIcon name="info" :size="20" />
@@ -826,6 +879,13 @@ const canEditSettings = computed(() => canDo(farm.value, 'settings', 'change'))
     </template>
 
     <p v-if="error" class="error">{{ error }}</p>
+
+    <!-- Apart from Save, at the very end, so it is not hit by accident. -->
+    <div v-if="editing && canDelete" class="delete-row">
+      <button type="button" class="link-btn danger" @click="removeEntry">
+        <AppIcon name="trash" :size="18" /> {{ $t('today.deleteEntry') }}
+      </button>
+    </div>
 
     <div v-if="fieldId" class="save-bar">
       <button

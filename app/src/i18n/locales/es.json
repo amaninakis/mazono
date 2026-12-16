@@ -145,7 +145,12 @@
     "treesLeft_one": "Quedan {{left}} de {{total}} olivos",
     "treesLeft_other": "Quedan {{left}} de {{total}} olivos",
     "treesFilled": "Como la parcela está terminada, se han puesto todos los olivos que quedaban: {{count}} en vez de {{before}}. Si algunos no se recogieron, baje el número.",
-    "fieldDone": "¡Bien hecho! {{field}} está terminada"
+    "fieldDone": "¡Bien hecho! {{field}} está terminada",
+    "deleteEntry": "Borrar este trabajo",
+    "deletedEntry": "Borrado: {{what}}",
+    "treesCount_one": "{{count}} árbol",
+    "treesCount_other": "{{count}} árboles",
+    "finishedFieldNote": "Todos los árboles están recogidos. Anote solo las aceitunas, p. ej. de las redes o del suelo."
   },
   "inputKind": {
     "harvest": "Olivos y envases",
