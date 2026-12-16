@@ -118,6 +118,26 @@ describe('yearSummary', () => {
     expect(summary.productions).toBe(2)
   })
 
+  it('counts a harvest day without sacks: picking one day, sacking the next', () => {
+    const picking = {
+      ...entries.find((entry) => entry.taskTypeId === 'h')!,
+      id: 'pick',
+      date: '2026-11-20',
+      trees: 10,
+      quantities: [],
+    }
+    const withPicking = yearSummary({
+      season: 2026,
+      entries: [...entries, picking],
+      extractions,
+      fields,
+      taskTypes,
+    })
+
+    expect(withPicking.harvestDays).toBe(4)
+    expect(withPicking.unitsPerHarvestDay.sack).toBeCloseTo(26 / 4)
+  })
+
   it('averages per work day, counting a day once', () => {
     expect(summary.harvestDays).toBe(3)
     expect(summary.unitsPerHarvestDay.sack).toBeCloseTo(26 / 3)
@@ -418,6 +438,7 @@ describe('harvestDaysByDay', () => {
     })
 
     expect(days.get(2025)).toBe(2)
-    expect(days.get(2026)).toBe(1)
+    // 4 November had trees but no sacks yet: still a harvest day.
+    expect(days.get(2026)).toBe(2)
   })
 })
