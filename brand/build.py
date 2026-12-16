@@ -39,7 +39,18 @@ CREAM = '#F6F1E7'  # text on dark backgrounds, light backgrounds
 # that climbs to the right. No outlines: shapes and colour only.
 OLIVE = (65, 58, 22, 28)  # cx, cy, rx, ry, tilted −16°
 LEAF = 'M71 32Q80 4 118 6Q110 40 71 32Z'
-VEIN = 'M76 30Q94 18 114 8'
+# The leaf's vein: one stroke of a thin brush (Dec 2026). It starts on the leaf's centre line
+# (the line halfway between the two edges where they leave the stem) a little way in from the
+# base, bows towards the leaf's upper edge, and stops short of the tip. The brush touches down
+# fine, presses to its widest a third of the way, then lifts slowly to a sharp point. Drawn as
+# a filled shape; settled with the user in an interactive playground (vein_line()).
+VEIN = dict(
+    gap=6.4,  # from the leaf's base along its centre line, where the stroke starts
+    tilt=5.5,  # degrees the whole stroke is turned about its start, towards the upper edge
+    length=0.79,  # how much of the way to the leaf's tip it goes
+    curve=5.1,  # how far it bows towards the upper edge
+)
+VEIN_PRESS = dict(peak=0.3, widest=1.8, start=0.66, lift=1.35)
 # The olive and its leaf, lowered into the dip and leaning over to the left.
 FRUIT = 'translate(0 12) rotate(-17 65 58)'
 # Both waves are sine waves drawn as smooth curves (within 0.01 of the true wave):
@@ -49,6 +60,92 @@ HILL = '#67654A'  # grove green at 55 % over ripe olive
 BACK_HILL = 'M0 78.00C5.42 79.74 10.83 81.48 16.25 82.93C21.67 84.39 27.08 85.56 32.50 86.25C37.92 86.95 43.33 87.16 48.75 86.87C54.17 86.58 59.58 85.77 65.00 84.59C70.42 83.40 75.83 81.84 81.25 80.15C86.67 78.46 92.08 76.65 97.50 75.01C102.92 73.36 108.33 71.90 113.75 70.84C119.17 69.79 124.58 69.15 130.00 69.02V130H0Z'
 CREST = 'M0 80.31C5.42 79.16 10.83 78.74 16.25 79.17C21.67 79.60 27.08 80.86 32.50 82.62C37.92 84.37 43.33 86.58 48.75 88.63C54.17 90.68 59.58 92.54 65.00 93.69C70.42 94.84 75.83 95.26 81.25 94.83C86.67 94.40 92.08 93.14 97.50 91.38C102.92 89.63 108.33 87.42 113.75 85.37C119.17 83.32 124.58 81.46 130.00 80.31'
 OIL_HILL = CREST + 'V130H0Z'
+
+
+def vein_line():
+    """The vein's centre line, a cubic curve, from the settings in VEIN."""
+    base, tip = (71.0, 32.0), (115.2, 6.7)
+    # The leaf's centre line at its base: halfway between its two edges as they leave it.
+    edges = [(9, -28), (39, 8)]  # towards the leaf's two control points (80 4) and (110 40)
+    sx, sy = (sum(x / math.hypot(x, y) for x, y in edges), sum(y / math.hypot(x, y) for x, y in edges))
+    length = math.hypot(sx, sy)
+    ax, ay = sx / length, sy / length
+    nx, ny = ay, -ax  # towards the leaf's upper edge
+    if ny > 0:
+        nx, ny = -nx, -ny
+
+    def turned(point):
+        angle = math.radians(VEIN['tilt'])
+        x, y = point[0] - start[0], point[1] - start[1]
+        return (start[0] + x * math.cos(angle) - y * math.sin(angle), start[1] + x * math.sin(angle) + y * math.cos(angle))
+
+    start = (base[0] + VEIN['gap'] * ax, base[1] + VEIN['gap'] * ay)
+    bow = VEIN['curve']
+    first = (start[0] + 12 * ax + 0.3 * bow * nx, start[1] + 12 * ay + 0.3 * bow * ny)
+    along = (start[0] + (tip[0] - start[0]) * 0.72, start[1] + (tip[1] - start[1]) * 0.72)
+    second = (along[0] + bow * nx, along[1] + bow * ny)
+    points = [start, turned(first), turned(second), turned(tip)]
+    # Keep the part of the curve up to `length` (de Casteljau), so its shape stays the same.
+    t = VEIN['length']
+
+    def mix(a, b):
+        return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+
+    p0, p1, p2, p3 = points
+    a, b, c = mix(p0, p1), mix(p1, p2), mix(p2, p3)
+    d, e = mix(a, b), mix(b, c)
+    return p0, a, d, mix(d, e)
+
+
+def vein_path():
+    """The brushstroke vein's outline: both edges of the stroke, a round start at the stem and
+    a sharp tip, smoothed with Catmull-Rom curves so the outline has no corners or wobbles."""
+    p0, p1, p2, p3 = vein_line()
+
+    def point(t):
+        u = 1 - t
+        return tuple(u**3 * a + 3 * u * u * t * b + 3 * u * t * t * c + t**3 * d for a, b, c, d in zip(p0, p1, p2, p3))
+
+    def direction(t):
+        u = 1 - t
+        dx, dy = (3 * u * u * (b - a) + 6 * u * t * (c - b) + 3 * t * t * (d - c) for a, b, c, d in zip(p0, p1, p2, p3))
+        length = math.hypot(dx, dy)
+        return dx / length, dy / length
+
+    def width(t):
+        press = VEIN_PRESS
+        if t < press['peak']:
+            x = t / press['peak']
+            return press['start'] + (press['widest'] - press['start']) * (1 - (1 - x) ** 2)
+        x = (t - press['peak']) / (1 - press['peak'])
+        return press['widest'] * (1 - x**1.5) ** press['lift']
+
+    left, right = [], []
+    for step in range(41):
+        t = step / 40
+        (x, y), (dx, dy), half = point(t), direction(t), width(t) / 2
+        left.append((x - dy * half, y + dx * half))
+        right.append((x + dy * half, y - dx * half))
+    # A half circle round the start, from the right edge back to the left.
+    (x, y), (dx, dy), half = point(0), direction(0), width(0) / 2
+    start = [
+        (x - dx * half * math.sin(a) + dy * half * math.cos(a), y - dy * half * math.sin(a) - dx * half * math.cos(a))
+        for a in (math.pi * k / 10 for k in range(1, 10))
+    ]
+    outline = left + right[-2::-1] + start
+    tip = len(left) - 1
+    count = len(outline)
+    path = f'M{outline[0][0]:.2f} {outline[0][1]:.2f}'
+    for i in range(count):
+        before, here, after, next_after = (outline[(i + k) % count] for k in (-1, 0, 1, 2))
+        if i == tip:  # the tip stays a sharp point: no smoothing across it
+            before = here
+        if i == tip - 1:
+            next_after = after
+        first = (here[0] + (after[0] - before[0]) / 6, here[1] + (after[1] - before[1]) / 6)
+        second = (after[0] - (next_after[0] - here[0]) / 6, after[1] - (next_after[1] - here[1]) / 6)
+        path += f'C{first[0]:.2f} {first[1]:.2f} {second[0]:.2f} {second[1]:.2f} {after[0]:.2f} {after[1]:.2f}'
+    return path + 'Z'
 
 
 def svg(width, height, body, view=None, label='Mazono'):
@@ -74,7 +171,7 @@ def olive(small=False, fill=GROVE):
 def fruit(small=False, inset=False):
     """The olive and its leaf. `inset` sinks them a little behind the hill so they fit the
     safe circle of phones that crop icons round."""
-    vein = '' if small else f'<path d="{VEIN}" fill="none" stroke="{RIPE}" stroke-width="2" stroke-linecap="round" opacity="0.7"/>'
+    vein = '' if small else f'<path d="{vein_path()}" fill="{RIPE}" opacity="0.7"/>'
     body = f'<g transform="{FRUIT}">{olive(small)}<path d="{LEAF}" fill="{OIL}"/>{vein}</g>'
     if inset:
         body = f'<g transform="translate(65 88) scale(0.82) translate(-65 -88)">{body}</g>'
