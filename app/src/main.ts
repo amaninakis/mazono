@@ -6,6 +6,7 @@ import { openLocalDatabase } from './db/db'
 import i18next from './i18n'
 import { router } from './router'
 import { startAccount } from './sync/account'
+import { watchPresses } from './ui/formMotion'
 import { growSettingsFromGear } from './ui/settingsTransition'
 import { applyTheme } from './ui/theme'
 import './styles.css'
@@ -22,4 +23,5 @@ void navigator.storage?.persist?.()
 openLocalDatabase()
 void startAccount()
 growSettingsFromGear(router)
+watchPresses()
 createApp(App).use(router).use(I18NextVue, { i18next }).mount('#root')
