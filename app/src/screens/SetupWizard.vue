@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Language, WeightUnit } from '../core/types'
+import type { Language, WeightUnit, YieldFormat } from '../core/types'
 import { useTranslation } from 'i18next-vue'
 import { computed, ref, watch } from 'vue'
 import { currencyOptions } from '../core/currency'
@@ -7,6 +7,7 @@ import { UNIT_PRESETS } from '../core/defaults'
 import { guessCurrency } from '../core/locale'
 import { parseDecimal } from '../core/progress'
 import { guessWeightUnit, roundKg, savedWeight } from '../core/weight'
+import { guessYieldFormat } from '../core/yieldGuess'
 import { createFarm, importFarm } from '../db/repo'
 import { chooseLanguage, LANGUAGES, weightPref } from '../i18n'
 import { myName, setMyName } from '../sync/account'
@@ -39,6 +40,14 @@ const currency = ref(
 const currencies = computed(() => currencyOptions(lang.value, currency.value))
 const weightUnit = ref<WeightUnit>(
   guessWeightUnit(
+    typeof navigator !== 'undefined' ? (navigator.languages ?? [navigator.language]) : [],
+    new Intl.DateTimeFormat().resolvedOptions().timeZone,
+  ),
+)
+// The way mills around the grower give the yield (core/yieldGuess.ts); each person can change it.
+const yieldFormat = ref<YieldFormat>(
+  guessYieldFormat(
+    lang.value,
     typeof navigator !== 'undefined' ? (navigator.languages ?? [navigator.language]) : [],
     new Intl.DateTimeFormat().resolvedOptions().timeZone,
   ),
@@ -153,6 +162,7 @@ async function saveSetup() {
   await repo.updateSettings({
     currency: currency.value,
     weightUnit: weightUnit.value,
+    yieldFormat: yieldFormat.value,
     setupDone: true,
   })
   // Only for the greeting: a server that cannot be reached must not stop the setup.
@@ -214,6 +224,22 @@ async function restore(event: Event) {
           {{ $t(unit === 'kg' ? 'setup.weightKg' : 'setup.weightLb') }}
         </button>
       </div>
+      <span class="label">{{ $t('settings.yieldFormat') }}</span>
+      <div class="chips" role="radiogroup" :aria-label="$t('settings.yieldFormat')">
+        <button
+          v-for="format in ['ratio', 'percent'] as const"
+          :key="format"
+          type="button"
+          role="radio"
+          class="chip"
+          :class="[{ selected: yieldFormat === format }]"
+          :aria-checked="yieldFormat === format"
+          @click="yieldFormat = format"
+        >
+          {{ $t(format === 'ratio' ? 'settings.yieldRatio' : 'settings.yieldPercent') }}
+        </button>
+      </div>
+      <p class="hint">{{ $t('setup.yieldHelp') }}</p>
       <span class="label">{{ $t('settings.theme') }}</span>
       <div class="chips" role="radiogroup" :aria-label="$t('settings.theme')">
         <button

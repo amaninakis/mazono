@@ -381,6 +381,7 @@ very welcome.
 
 Next: Android/iOS apps (Capacitor), daily reminders, location-aware default field, equipment log,
 tasks per tree (numbered or NFC-tagged trees), weather, labour reports and spreadsheet import.
+To be confirmed with growers: olive oil counted in litres, as mills do in Tunisia.
 See [docs/DESIGN.md](docs/DESIGN.md) for details.
 
 ## Licence
