@@ -20,6 +20,7 @@ import { currencyPref, dateLocale, formatLocale, showKg, showPerKg } from '../i1
 import { canDo, categoryName, locationName, useFarm } from '../ui/farm'
 import OilDrop from '../ui/OilDrop.vue'
 import { moneyPeriod } from '../ui/periods'
+import { vSlidingMark } from '../ui/slidingMark'
 import YearPicker from '../ui/YearPicker.vue'
 
 const { t: translate } = useTranslation()
@@ -340,7 +341,12 @@ const canEditSettings = computed(() => canDo(farm.value, 'settings', 'change'))
       </div>
     </section>
 
-    <div class="money-tabs part-tabs" role="tablist" :aria-label="$t('money.kindOfEntry')">
+    <div
+      v-sliding-mark="{ selector: 'button.selected' }"
+      class="money-tabs part-tabs"
+      role="tablist"
+      :aria-label="$t('money.kindOfEntry')"
+    >
       <button
         v-for="tab in tabs"
         :key="tab.id"

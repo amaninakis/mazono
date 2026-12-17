@@ -225,6 +225,16 @@ Saving should feel done, not just say so, and the feedback grows with how rare t
 - **Less motion**: with "reduce motion" on in the phone, every one of these becomes a short fade (no pulse, ripple, burst, glow or wipe), and the figures change at once. The vibration stays.
 - Mockups: the "Mazono · confirming success" design canvas.
 
+## Motion — v0.62
+
+One way of moving on the phone and the computer (`ui/motion.ts`): whatever travels to a new place starts fast and lands softly (`cubic-bezier(0.2, 0.8, 0.2, 1)`, the curve of sheets and of the phone's page slide; a spring and a small overshoot were tried in the "Mazono: motion" mockup and not kept). The direction follows the layout: sideways on the phone, whose menu runs along the bottom; up and down on the computer, whose menu is a column on the side. Only movement and fading, nothing longer than about a third of a second, and nothing that makes you wait before the next tap.
+
+- **Settings grows from the gear** (rare, so it may move most): a circle opens from the gear in the title row (phone) or in the side menu (computer) and shrinks back into it when you leave Settings (`ui/settingsTransition.ts`, the browser's page transition, animated from script after checking the browser has it; otherwise the page just opens). Moving between sections is not this.
+- **Highlights travel** (`ui/slidingMark.ts`, `v-sliding-mark`): the chosen tab of Money (Όλα / Έσοδα / Έξοδα) and Oil (Παραγωγές / Χωράφια / Απόθεμα), and on a computer the side menu's and the settings list's highlight, move to the new choice instead of jumping. The mark is placed from where the item really is, so it mirrors in Arabic by itself.
+- **Pages on a computer** fade in rising 8 px (0.19 s); on the phone they still slide in from their side. Settings stays one page while its sections change (`pageKey`): on a computer the list stays and the section fades in rising; on a phone a section slides in from the end and the list back from the start.
+- **Hover and press**: with a mouse, buttons, chips, tabs, settings rows and the side menu answer the pointer; a pressed button, chip or icon gives a little (97%).
+- **Less motion**: everything just changes (no circle, slide, rise or press), as for the success moments.
+
 ## Task page — v0.1
 
 

@@ -2,7 +2,7 @@
 import type { DateOrderPref, InputKind, Language, NumberStyle, TaskType } from '../core/types'
 import type { IconName } from '../ui/icons'
 import { useTranslation } from 'i18next-vue'
-import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, reactive, ref, useTemplateRef, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { currencyOptions } from '../core/currency'
 import { numericDate, parseISODate, todayISO } from '../core/dates'
@@ -37,13 +37,16 @@ import AppModal from '../ui/AppModal.vue'
 import DevicesCard from '../ui/DevicesCard.vue'
 import { chooseDisplay, phoneDisplay } from '../ui/displayChoices'
 import { canDo, categoryName, chargeName, locationName, taskName, useFarm } from '../ui/farm'
+import { EASE_OUT, mayMove } from '../ui/motion'
 import OpenSourceCard from '../ui/OpenSourceCard.vue'
 import PasskeysCard from '../ui/PasskeysCard.vue'
 import PushCard from '../ui/PushCard.vue'
+import { forwardSign } from '../ui/rtl'
 import SecurityCard from '../ui/SecurityCard.vue'
 import ServerAccountsCard from '../ui/ServerAccountsCard.vue'
 import ServerBackupsCard from '../ui/ServerBackupsCard.vue'
 import SettingInput from '../ui/SettingInput.vue'
+import { vSlidingMark } from '../ui/slidingMark'
 import TaskIcon from '../ui/TaskIcon.vue'
 import { setTheme, THEME_CHOICES, themeChoice } from '../ui/theme'
 import { showToast } from '../ui/toast'
@@ -535,9 +538,51 @@ const isAdmin = computed(() => farm.value.access.role === 'admin')
 const route = useRoute()
 const router = useRouter()
 const section = computed(() => (route.params.section as string | undefined) || undefined)
-watch(section, () => {
+const pageElement = useTemplateRef<HTMLElement>('pageElement')
+
+// Settings stays one page while its sections change (core/pages.ts pageKey), so what each
+// section had open starts closed again, and the new section comes in (ui/motion.ts).
+watch(section, async (now) => {
   reorderingFields.value = false
+  showArchived.value = false
+  await nextTick()
+  showSection(now ? 1 : -1)
 })
+
+/**
+ * A section, or the list, comes in: on a computer, where the list stays on the left, the
+ * section fades in rising a little; on a phone it slides in from the side it lies on (a
+ * section from the end, the list back from the start).
+ */
+function showSection(way: 1 | -1) {
+  const page = pageElement.value
+  if (!page || !mayMove()) {
+    return
+  }
+  const menu = page.querySelector<HTMLElement>('.settings-menu')
+  const listStays = menu !== null && getComputedStyle(menu).display !== 'none' && way === 1
+  const shown = [...page.children].filter(
+    (child): child is HTMLElement =>
+      child instanceof HTMLElement &&
+      child !== page.firstElementChild &&
+      (listStays ? child !== menu : true) &&
+      getComputedStyle(child).display !== 'none',
+  )
+  const from = listStays ? 'translateY(8px)' : `translateX(${way * forwardSign() * 24}px)`
+
+  for (const element of shown) {
+    element.animate(
+      [
+        { opacity: 0, transform: from },
+        { opacity: 1, transform: 'none' },
+      ],
+      {
+        duration: 200,
+        easing: EASE_OUT,
+      },
+    )
+  }
+}
 
 type SectionKey =
   | 'account'
@@ -806,7 +851,7 @@ watch(
 </script>
 
 <template>
-  <main class="page settings" :class="{ 'in-section': section }">
+  <main ref="pageElement" class="page settings" :class="{ 'in-section': section }">
     <header class="page-head">
       <RouterLink v-if="section" to="/settings" class="back-link">
         <AppIcon name="chevronLeft" :size="24" /><span class="back-text">{{
@@ -908,7 +953,10 @@ watch(
 
     <UpdateNotice v-if="!section" compact />
 
-    <div class="settings-menu">
+    <div
+      v-sliding-mark="{ selector: '.settings-row[aria-current=page]', inset: 4 }"
+      class="settings-menu"
+    >
       <template v-for="(group, index) in sectionGroups" :key="index">
         <p v-if="group.heading" class="settings-group">{{ group.heading }}</p>
         <nav class="settings-nav" :aria-label="group.heading ?? $t('settings.sections')">

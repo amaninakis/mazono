@@ -9,6 +9,7 @@ import { todayISO } from './core/dates'
 import { shownDisplay } from './core/displayChoices'
 import { landingPage } from './core/landing'
 import { pickLanguage } from './core/locale'
+import { pageKey } from './core/pages'
 import { localDb } from './db/db'
 import { FarmRepo } from './db/repo'
 import { isDemo } from './demo'
@@ -38,6 +39,7 @@ import { OPEN_PAGE } from './ui/pageLink'
 import PageSheet from './ui/PageSheet.vue'
 import PageSwiper from './ui/PageSwiper.vue'
 import { isSheetPath, sheetBackdrop, sheetIsOpen, sheetParent } from './ui/sheet'
+import { vSlidingMark } from './ui/slidingMark'
 
 /** The grove data on this phone (picked before the app started). */
 const db = localDb()
@@ -408,7 +410,7 @@ watch(
         :aria-hidden="sheetOpen || undefined"
       >
         <RouterView
-          :key="sheetOpen ? backdrop.path : route.path"
+          :key="pageKey(sheetOpen ? backdrop.path : route.path)"
           :route="sheetOpen ? backdrop : undefined"
         />
       </div>
@@ -418,7 +420,7 @@ watch(
         <RouterView :key="route.path" />
       </PageSheet>
     </Transition>
-    <nav class="bottom-nav">
+    <nav v-sliding-mark="{ selector: 'a.active:not(.nav-new)' }" class="bottom-nav">
       <div class="nav-logo"><AppLogo /></div>
       <RouterLink
         v-if="mayLogWork"
