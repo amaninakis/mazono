@@ -34,6 +34,7 @@ import DemoBar from './ui/DemoBar.vue'
 import { phoneDisplay } from './ui/displayChoices'
 import { hasDraft } from './ui/draft'
 import { type FarmData, provideFarm } from './ui/farm'
+import { formCloses, formOpens, plusPressed } from './ui/formMotion'
 import { useLiveQuery } from './ui/live'
 import { OPEN_PAGE } from './ui/pageLink'
 import PageSheet from './ui/PageSheet.vue'
@@ -415,7 +416,7 @@ watch(
         />
       </div>
     </PageSwiper>
-    <Transition name="sheet" appear>
+    <Transition name="sheet" appear @enter="formOpens" @leave="formCloses">
       <PageSheet v-if="sheetOpen" @close="closeSheet">
         <RouterView :key="route.path" />
       </PageSheet>
@@ -428,6 +429,7 @@ watch(
         class="nav-new"
         :style="{ '--phone-order': plusSlot }"
         :aria-label="translate('nav.newTask')"
+        @pointerdown="plusPressed"
       >
         <span class="nav-new-button" aria-hidden="true"
           ><AppIcon name="plus" :size="28"

@@ -1564,6 +1564,14 @@ fieldset.plain:disabled .btn, fieldset.plain:disabled .input { opacity: 0.7; }
 }
 @keyframes page-rise { from { opacity: 0; transform: translateY(8px); } }
 
+/* Forms on a computer grow from what opened them (ui/formMotion.ts): no slide then. */
+@media (min-width: 768px) {
+  .sheet-enter-from.from-origin .sheet, .sheet-leave-to.from-origin .sheet { transform: none; }
+}
+/* The phone's + gives as it is pressed; letting go rings it (ui/formMotion.ts). */
+.nav-new-button { transition: transform 0.08s ease-out; }
+.nav-new:active .nav-new-button { transform: scale(0.9); }
+
 /* Hover and press: on a computer things answer the pointer; a pressed button gives a little. */
 @media (hover: hover) {
   .btn, .chip, .settings-row, .oil-tabs button, .part-tabs button, .segmented button, .bottom-nav a, .icon-btn {
@@ -1585,4 +1593,5 @@ fieldset.plain:disabled .btn, fieldset.plain:disabled .input { opacity: 0.7; }
   .page-host.current > .page { animation: none; }
   .btn:active:not(:disabled), .chip:active, .icon-btn:active { transform: none; }
   .oil-tabs.has-mark button, .part-tabs.has-mark button { transition: none; }
+  .nav-new:active .nav-new-button { transform: none; }
 }
