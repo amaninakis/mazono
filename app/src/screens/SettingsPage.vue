@@ -699,16 +699,23 @@ function groveSections(): SectionItem[] {
       },
     },
     {
-      shown: canSeeSettings.value,
+      // Also for people who see olive oil but not the grove's settings: their yield format.
+      shown: canSeeSettings.value || seesYields.value,
       item: {
         key: 'oil',
         icon: 'oil',
         title: translate('settings.oilSection'),
-        summary: [
-          count('settings.summary.mills', activeCount(farm.value.mills)),
-          count('settings.summary.charges', activeCount(farm.value.chargeTypes)),
-          count('settings.summary.locations', activeCount(farm.value.locations)),
-        ].join(' · '),
+        summary: canSeeSettings.value
+          ? [
+              count('settings.summary.mills', activeCount(farm.value.mills)),
+              count('settings.summary.charges', activeCount(farm.value.chargeTypes)),
+              count('settings.summary.locations', activeCount(farm.value.locations)),
+            ].join(' · ')
+          : translate(
+              display.value.yieldFormat === 'ratio'
+                ? 'settings.yieldRatio'
+                : 'settings.yieldPercent',
+            ),
       },
     },
     {
@@ -893,23 +900,6 @@ watch(
           {{ o.value === 'auto' ? `${$t('settings.format_auto')} (${o.example})` : o.example }}
         </option>
       </select>
-      <template v-if="seesYields">
-        <span class="label">{{ $t('settings.yieldFormat') }}</span>
-        <div class="chips" role="radiogroup" :aria-label="$t('settings.yieldFormat')">
-          <button
-            v-for="f in ['ratio', 'percent'] as const"
-            :key="f"
-            type="button"
-            role="radio"
-            class="chip"
-            :class="[{ selected: display.yieldFormat === f }]"
-            :aria-checked="display.yieldFormat === f"
-            @click="changeDisplay({ yieldFormat: f })"
-          >
-            {{ $t(f === 'ratio' ? 'settings.yieldRatio' : 'settings.yieldPercent') }}
-          </button>
-        </div>
-      </template>
       <p class="hint">{{ displayHelp }}</p>
     </section>
 
@@ -939,6 +929,26 @@ watch(
         </nav>
       </template>
     </div>
+
+    <!-- Each person's own (core/displayChoices.ts), where people look for it: with the olive oil. -->
+    <section v-if="section === 'oil' && seesYields" class="card">
+      <span class="label">{{ $t('settings.yieldFormat') }}</span>
+      <div class="chips" role="radiogroup" :aria-label="$t('settings.yieldFormat')">
+        <button
+          v-for="f in ['ratio', 'percent'] as const"
+          :key="f"
+          type="button"
+          role="radio"
+          class="chip"
+          :class="[{ selected: display.yieldFormat === f }]"
+          :aria-checked="display.yieldFormat === f"
+          @click="changeDisplay({ yieldFormat: f })"
+        >
+          {{ $t(f === 'ratio' ? 'settings.yieldRatio' : 'settings.yieldPercent') }}
+        </button>
+      </div>
+      <p class="hint">{{ displayHelp }}</p>
+    </section>
 
     <!-- The grove's settings: hidden, or shown read-only, for people without access to them. -->
     <fieldset
