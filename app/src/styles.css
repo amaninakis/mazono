@@ -170,6 +170,7 @@ html { scroll-padding-top: calc(var(--page-top) + var(--head-row) + 22px); }
 .about .source-link { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 8px; }
 /* Settings → Σχετικά και άδειες: the about card, the licences and the software Mazono uses. */
 .about.card { margin: 0 0 12px; padding-block: 20px; }
+.about .site-link { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 8px; font-weight: 600; }
 .plain-text { margin: 0; }
 .link-row { display: flex; flex-wrap: wrap; column-gap: 20px; margin-top: 4px; }
 .link-row a { display: inline-flex; align-items: center; min-height: var(--tap); font-weight: 600; }

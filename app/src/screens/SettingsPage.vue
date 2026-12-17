@@ -621,6 +621,8 @@ const GROVE_SECTIONS: SectionKey[] = ['fields', 'oil', 'units', 'tasks', 'money'
 const ARCHIVE_SECTIONS: SectionKey[] = ['units', 'oil', 'money', 'tasks']
 
 const REPO_URL = 'https://github.com/amaninakis/mazono'
+/** Mazono's website, shown under the version (a name, not a text to translate). */
+const SITE_URL = 'https://mazono.cc'
 
 /** The yield format matters only to people who see olive oil or reports. */
 const seesYields = computed(() => canDo(farm.value, 'oil') || canDo(farm.value, 'reports'))
@@ -1684,6 +1686,7 @@ watch(
         <p class="about-line">{{ $t('brand.line') }}</p>
         <p class="muted small">{{ $t('settings.about') }}</p>
         <p class="muted small">{{ $t('settings.version', { version }) }}</p>
+        <a class="site-link" :href="SITE_URL" target="_blank" rel="noopener">mazono.cc</a>
       </section>
       <section class="card">
         <h2>{{ $t('settings.licenceTitle') }}</h2>
