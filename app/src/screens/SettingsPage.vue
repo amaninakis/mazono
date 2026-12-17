@@ -580,9 +580,12 @@ const REPO_URL = 'https://github.com/amaninakis/mazono'
 /** The yield format matters only to people who see olive oil or reports. */
 const seesYields = computed(() => canDo(farm.value, 'oil') || canDo(farm.value, 'reports'))
 
+/**
+ * Without a server the grove is only on this device, so there is no one else to tell about.
+ */
 const displayHelp = computed(() => {
   if (account.mode !== 'server') {
-    return translate('settings.displayHelpAlone')
+    return undefined
   }
 
   return translate(
@@ -900,7 +903,7 @@ watch(
           {{ o.value === 'auto' ? `${$t('settings.format_auto')} (${o.example})` : o.example }}
         </option>
       </select>
-      <p class="hint">{{ displayHelp }}</p>
+      <p v-if="displayHelp" class="hint">{{ displayHelp }}</p>
     </section>
 
     <UpdateNotice v-if="!section" compact />
@@ -947,7 +950,7 @@ watch(
           {{ $t(f === 'ratio' ? 'settings.yieldRatio' : 'settings.yieldPercent') }}
         </button>
       </div>
-      <p class="hint">{{ displayHelp }}</p>
+      <p v-if="displayHelp" class="hint">{{ displayHelp }}</p>
     </section>
 
     <!-- The grove's settings: hidden, or shown read-only, for people without access to them. -->
