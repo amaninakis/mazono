@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { neighbourTab, tabOf } from './pages'
+import { neighbourTab, pageKey, settingsMove, tabOf } from './pages'
 
 const tabs = ['/', '/journal', '/oil', '/money', '/reports', '/settings']
 
@@ -36,5 +36,27 @@ describe('swiping between pages', () => {
 
     expect(neighbourTab('/journal', fewer, 1)).toBe('/reports')
     expect(neighbourTab('/journal', fewer, -1)).toBeUndefined()
+  })
+})
+
+describe('settings opening and closing', () => {
+  it('grows when Settings opens and shrinks when it is left', () => {
+    expect(settingsMove('/money', '/settings')).toBe('open')
+    expect(settingsMove('/', '/settings/fields')).toBe('open')
+    expect(settingsMove('/settings/oil', '/oil')).toBe('close')
+    expect(settingsMove('/settings', '/')).toBe('close')
+  })
+
+  it('does neither between its sections or elsewhere', () => {
+    expect(settingsMove('/settings', '/settings/fields')).toBeUndefined()
+    expect(settingsMove('/settings/fields', '/settings')).toBeUndefined()
+    expect(settingsMove('/money', '/oil')).toBeUndefined()
+    expect(settingsMove('/settingsx', '/')).toBeUndefined()
+  })
+
+  it('keeps Settings one page while its sections change', () => {
+    expect(pageKey('/settings/fields')).toBe('/settings')
+    expect(pageKey('/settings')).toBe('/settings')
+    expect(pageKey('/oil/new')).toBe('/oil/new')
   })
 })

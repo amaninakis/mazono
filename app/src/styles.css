@@ -1527,3 +1527,60 @@ fieldset.plain:disabled .btn, fieldset.plain:disabled .input { opacity: 0.7; }
   .save-btn.done::after, .field-chip.just-done::after { display: none; }
 }
 .home-ring .ring-fill { transition: none; } /* the figure counts up frame by frame (ui/easedNumber.ts) */
+
+/* Motion (docs/DESIGN.md → Motion, ui/motion.ts): one curve for everything that travels, fast
+   start and soft landing; sideways on the phone, up and down on the computer. */
+:root { --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+/* The highlight that travels to the chosen item (ui/slidingMark.ts). It is placed from where
+   the item really is, so it needs physical top/left to start from; it still mirrors in Arabic. */
+/* Its container holds it (the side menu is already fixed in place, so it stays so). */
+.oil-tabs.has-mark, .part-tabs.has-mark, .settings-menu.has-mark { position: relative; }
+.has-mark { isolation: isolate; }
+.sliding-mark { position: absolute; top: 0; left: 0; z-index: 0; pointer-events: none; }
+.oil-tabs > .sliding-mark, .part-tabs > .sliding-mark { border-radius: 999px; background: var(--accent); }
+.oil-tabs.has-mark button, .part-tabs.has-mark button { position: relative; z-index: 1; transition: color 0.18s 0.05s, background-color 0.12s; }
+.oil-tabs.has-mark button.selected, .part-tabs.has-mark button.selected { background: none; }
+/* On a computer: the side menu's and the settings list's highlights travel too. */
+.bottom-nav > .sliding-mark, .settings-menu > .sliding-mark { display: none; }
+@media (min-width: 768px) {
+  .bottom-nav > .sliding-mark { display: block; border-radius: 10px; background: var(--accent-soft); }
+  .bottom-nav.has-mark a { position: relative; z-index: 1; }
+  .bottom-nav.has-mark a.active:not(.nav-new) { background: none; }
+}
+@media (min-width: 1024px) {
+  .settings-menu > .sliding-mark { display: block; border-radius: 10px; background: var(--accent-soft); z-index: 1; }
+  .settings-menu.has-mark .settings-row { position: relative; z-index: 2; }
+  .settings-menu.has-mark .settings-row[aria-current='page'] { background: none; }
+}
+
+/* Changing page on a computer: the new page fades in, rising a little. Not while Settings
+   grows from the gear, which is its own move. */
+@media (min-width: 768px) {
+  .page-host.current > .page { animation: page-rise 0.19s var(--ease-out); }
+  :root[data-motion] .page-host.current > .page { animation: none; }
+}
+@keyframes page-rise { from { opacity: 0; transform: translateY(8px); } }
+
+/* Hover and press: on a computer things answer the pointer; a pressed button gives a little. */
+@media (hover: hover) {
+  .btn, .chip, .settings-row, .oil-tabs button, .part-tabs button, .segmented button, .bottom-nav a, .icon-btn {
+    transition: background-color 0.12s, color 0.16s, border-color 0.12s, transform 0.1s, filter 0.12s;
+  }
+  .btn:hover:not(:disabled) { background: var(--accent-soft); }
+  .btn.primary:hover:not(:disabled) { background: var(--accent); filter: brightness(1.1); }
+  .chip:hover:not(.selected) { background: var(--accent-soft); }
+  .settings-row:hover:not([aria-current='page']) { background: color-mix(in srgb, var(--accent-soft) 60%, transparent); }
+  .oil-tabs button:hover:not(.selected), .part-tabs button:hover:not(.selected), .segmented button:hover:not(.selected) { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+  .icon-btn:hover { background: var(--accent-soft); }
+}
+@media (min-width: 768px) and (hover: hover) {
+  .bottom-nav a:hover:not(.active):not(.nav-new) { background: color-mix(in srgb, var(--accent-soft) 60%, transparent); }
+}
+.btn:active:not(:disabled), .chip:active, .icon-btn:active { transform: scale(0.97); }
+
+@media (prefers-reduced-motion: reduce) {
+  .page-host.current > .page { animation: none; }
+  .btn:active:not(:disabled), .chip:active, .icon-btn:active { transform: none; }
+  .oil-tabs.has-mark button, .part-tabs.has-mark button { transition: none; }
+}

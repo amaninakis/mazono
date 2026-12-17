@@ -26,6 +26,7 @@ import OilDrop from '../ui/OilDrop.vue'
 import { oilPeriod } from '../ui/periods'
 import { forwardArrow } from '../ui/rtl'
 import ShortfallModal from '../ui/ShortfallModal.vue'
+import { vSlidingMark } from '../ui/slidingMark'
 import StockMoveModal from '../ui/StockMoveModal.vue'
 import { showToast } from '../ui/toast'
 import YearPicker from '../ui/YearPicker.vue'
@@ -387,7 +388,12 @@ async function removeAnyway() {
     </div>
 
     <!-- On a phone one part at a time; on a computer all of them side by side. -->
-    <div class="oil-tabs" role="tablist" :aria-label="$t('oil.parts')">
+    <div
+      v-sliding-mark="{ selector: 'button.selected' }"
+      class="oil-tabs"
+      role="tablist"
+      :aria-label="$t('oil.parts')"
+    >
       <button
         v-for="tab in tabs"
         :id="`oil-tab-${tab.id}`"

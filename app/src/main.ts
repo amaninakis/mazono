@@ -6,6 +6,7 @@ import { openLocalDatabase } from './db/db'
 import i18next from './i18n'
 import { router } from './router'
 import { startAccount } from './sync/account'
+import { growSettingsFromGear } from './ui/settingsTransition'
 import { applyTheme } from './ui/theme'
 import './styles.css'
 import 'virtual:nuxt-icon-bundle/register'
@@ -20,4 +21,5 @@ void navigator.storage?.persist?.()
 // in? (The app shows a loading screen meanwhile.)
 openLocalDatabase()
 void startAccount()
+growSettingsFromGear(router)
 createApp(App).use(router).use(I18NextVue, { i18next }).mount('#root')
