@@ -39,7 +39,13 @@ import { useLiveQuery } from './ui/live'
 import { OPEN_PAGE } from './ui/pageLink'
 import PageSheet from './ui/PageSheet.vue'
 import PageSwiper from './ui/PageSwiper.vue'
-import { isSheetPath, sheetBackdrop, sheetIsOpen, sheetParent } from './ui/sheet'
+import {
+  isSheetPath,
+  sheetBackdrop,
+  sheetIsOpen,
+  sheetOnScreen,
+  sheetParent,
+} from './ui/sheet'
 import { vSlidingMark } from './ui/slidingMark'
 
 /** The grove data on this phone (picked before the app started). */
@@ -416,7 +422,15 @@ watch(
         />
       </div>
     </PageSwiper>
-    <Transition name="sheet" appear @enter="formOpens" @leave="formCloses">
+    <Transition
+      name="sheet"
+      appear
+      @before-enter="sheetOnScreen = true"
+      @enter="formOpens"
+      @leave="formCloses"
+      @after-leave="sheetOnScreen = false"
+      @leave-cancelled="sheetOnScreen = false"
+    >
       <PageSheet v-if="sheetOpen" @close="closeSheet">
         <RouterView :key="route.path" />
       </PageSheet>

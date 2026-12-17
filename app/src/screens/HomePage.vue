@@ -59,7 +59,7 @@ import HttpWarning from '../ui/HttpWarning.vue'
 import { harvestJustFinished } from '../ui/moments'
 import OilDrop from '../ui/OilDrop.vue'
 import PageLink from '../ui/PageLink.vue'
-import { sheetIsOpen } from '../ui/sheet'
+import { sheetOnScreen } from '../ui/sheet'
 import SwipeTrack from '../ui/SwipeTrack.vue'
 import TaskIcon from '../ui/TaskIcon.vue'
 import UpdateNotice from '../ui/UpdateNotice.vue'
@@ -163,15 +163,15 @@ const mainTask = computed(() => {
 const mainRing = computed(() => (mainTask.value ? ringFor(mainTask.value) : undefined))
 /**
  * Work just saved adds up before your eyes: the ring and its figures count up to the new
- * values once the form has slid away (held while it covers the page).
+ * values once the form has gone (held while it is on screen, also while it goes away).
  */
 const { shown: doneShown, moving: doneMoving } = useEasedNumber(
   () => mainRing.value?.done ?? 0,
-  sheetIsOpen,
+  sheetOnScreen,
 )
 const { shown: finishedShown, moving: finishedMoving } = useEasedNumber(
   () => mainRing.value?.fieldsFinished ?? 0,
-  sheetIsOpen,
+  sheetOnScreen,
   300,
 )
 const shownRing = computed(() =>
@@ -216,9 +216,10 @@ const harvestStats = computed(() => {
 /** The save that finished the harvest: the ring fills and glows, then the card turns green. */
 const celebrating = ref(false)
 watch(
-  [harvestJustFinished, sheetIsOpen],
-  ([just, open]) => {
-    if (just && !open) {
+  [harvestJustFinished, sheetOnScreen],
+  ([just, onScreen]) => {
+    // Only once the form has fully gone, so none of it plays behind the form.
+    if (just && !onScreen) {
       harvestJustFinished.value = false
       celebrating.value = true
       setTimeout(() => (celebrating.value = false), 2500)

@@ -29,3 +29,11 @@ export const sheetBackdrop = ref('/')
 
 /** Whether a form is open over the pages (set by App.vue). */
 export const sheetIsOpen = ref(false)
+
+/**
+ * Whether a form is on screen at all: from the moment it starts coming in until it has
+ * finished going away (slid down, or shrunk back into its button). What should be seen on the
+ * page underneath, such as the home page's figures counting up or the harvest celebration,
+ * waits for this, not for the form to be closed (set by App.vue).
+ */
+export const sheetOnScreen = ref(false)
