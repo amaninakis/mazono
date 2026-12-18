@@ -1359,7 +1359,7 @@
   },
   "demo": {
     "banner": "Uydurma örnek veriler",
-    "reset": "Baştan başla",
+    "reset": "Örneği sıfırla",
     "install": "Kur",
     "grove": "Örnek zeytinlik",
     "field1": "Ova",
@@ -1375,6 +1375,11 @@
     "fuelParty": "Akaryakıt istasyonu",
     "suppliesParty": "Zirai malzeme",
     "labourParty": "Hasat yevmiyeleri",
-    "subsidyParty": "Tarım desteği"
+    "subsidyParty": "Tarım desteği",
+    "resetShort": "Sıfırla",
+    "clear": "Örneği sil",
+    "clearShort": "Sil",
+    "clearHelp": "Örnek silinir ve kendi bilgilerinizle boş bir zeytinlik başlatırsınız. Sıfırla onu geri getirir. Her şey yalnızca bu cihazda kalır.",
+    "ownBanner": "Deneme, yalnızca bu cihazda"
   }
 }

@@ -1359,7 +1359,7 @@
   },
   "demo": {
     "banner": "Dati di esempio inventati",
-    "reset": "Ricomincia",
+    "reset": "Ripristina l’esempio",
     "install": "Installa",
     "grove": "Oliveto di esempio",
     "field1": "Piana",
@@ -1375,6 +1375,11 @@
     "fuelParty": "Distributore",
     "suppliesParty": "Consorzio agrario",
     "labourParty": "Giornate di raccolta",
-    "subsidyParty": "Pagamento di base PAC"
+    "subsidyParty": "Pagamento di base PAC",
+    "resetShort": "Ripristina",
+    "clear": "Cancella l’esempio",
+    "clearShort": "Cancella",
+    "clearHelp": "L’esempio viene cancellato e inizi un uliveto vuoto con i tuoi dati. Ripristina lo riporta. Tutto resta solo su questo dispositivo.",
+    "ownBanner": "Prova, solo su questo dispositivo"
   }
 }
