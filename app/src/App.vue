@@ -396,7 +396,11 @@ watch(
       </button>
     </template>
   </main>
-  <SetupWizard v-else-if="state === 'setup'" />
+  <!-- In the online demo the bar stays while a visitor sets up a grove of their own. -->
+  <div v-else-if="state === 'setup'" :class="{ 'demo-setup': isDemo }">
+    <DemoBar v-if="isDemo" />
+    <SetupWizard />
+  </div>
   <div v-else class="shell">
     <DemoBar v-if="isDemo" />
     <header class="brand-bar">

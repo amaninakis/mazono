@@ -1359,7 +1359,7 @@
   },
   "demo": {
     "banner": "Dados de exemplo inventados",
-    "reset": "Recomeçar",
+    "reset": "Repor o exemplo",
     "install": "Instalar",
     "grove": "Olival de exemplo",
     "field1": "Várzea",
@@ -1375,6 +1375,11 @@
     "fuelParty": "Bomba de gasolina",
     "suppliesParty": "Loja agrícola",
     "labourParty": "Jornas da apanha",
-    "subsidyParty": "Pagamento base PAC"
+    "subsidyParty": "Pagamento base PAC",
+    "resetShort": "Repor",
+    "clear": "Apagar o exemplo",
+    "clearShort": "Apagar",
+    "clearHelp": "O exemplo é apagado e começa um olival vazio com os seus dados. Repor trá-lo de volta. Tudo fica só neste dispositivo.",
+    "ownBanner": "Em teste, só neste dispositivo"
   }
 }

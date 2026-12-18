@@ -1359,7 +1359,7 @@
   },
   "demo": {
     "banner": "Données d’exemple inventées",
-    "reset": "Recommencer",
+    "reset": "Rétablir l’exemple",
     "install": "Installer",
     "grove": "Oliveraie d’exemple",
     "field1": "La Plaine",
@@ -1375,6 +1375,11 @@
     "fuelParty": "Station-service",
     "suppliesParty": "Fournitures agricoles",
     "labourParty": "Journées de récolte",
-    "subsidyParty": "Aides PAC"
+    "subsidyParty": "Aides PAC",
+    "resetShort": "Rétablir",
+    "clear": "Effacer l’exemple",
+    "clearShort": "Effacer",
+    "clearHelp": "L’exemple est effacé et vous commencez une oliveraie vide avec vos propres données. Rétablir le ramène. Tout reste uniquement sur cet appareil.",
+    "ownBanner": "Essai, uniquement sur cet appareil"
   }
 }
