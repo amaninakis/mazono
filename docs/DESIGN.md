@@ -439,6 +439,13 @@ These are planned but not yet scheduled in detail. Open an issue before starting
 - A short summary to send to a worker («Νίκος, Νοέμβριος: 18 μέρες, 6 στο Καμίνι…») and CSV like the other reports.
 - To decide: a wage per worker or per task; whether workers are names only or people with accounts.
 
+**A shorter README**
+
+- The README has grown to about 400 lines and 3,600 words: a long feature tour (Home page, Field work, Mill and olive oil, Money, Reports, Languages, People and sync) and a long "Run it" (Docker alone is about 125 lines, plus updating, security and development).
+- Keep on the front page what a visitor decides from: what Mazono is and who it is for (made for the field), a few screenshots, the demo link, the quickest install (`docker compose` in a few lines), how updates arrive, the licence.
+- Move the rest into `docs/` and link it: the feature tour (`docs/FEATURES.md`), installing and running in full, HTTPS, the edge channel, environment settings and backups (`docs/INSTALL.md`), security (`docs/SECURITY.md` or GitHub's security page), development, project layout and translating (`CONTRIBUTING.md`).
+- Check every link into the README still works (the demo bar's «Εγκατάσταση» points at `#run-it`, and the release notes link to it).
+
 **Better defaults for a new installation**
 
 - Goal: a grower logs the first harvest day without opening Settings.
