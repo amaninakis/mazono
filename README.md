@@ -383,6 +383,7 @@ Next: Android/iOS apps (Capacitor), daily reminders, location-aware default fiel
 tasks per tree (numbered or NFC-tagged trees), weather, labour reports and spreadsheet import.
 To be decided or confirmed with growers: several groves or groups of fields, a report for workers,
 better defaults for a new installation, and olive oil counted in litres, as mills do in Tunisia.
+Also planned: a shorter README, with the details moved into `docs/`.
 See [docs/DESIGN.md](docs/DESIGN.md) for details.
 
 ## Licence
