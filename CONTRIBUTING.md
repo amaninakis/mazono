@@ -21,10 +21,26 @@ Mazono is licensed under the [GNU AGPL-3.0-or-later](LICENSE). The name and logo
 cd app
 npm install        # also installs the pre-commit hook
 npm run lint       # must report 0 problems (warnings count too)
-npm run server     # optional: the sync server on port 8787, for npm run dev
+npm run server     # optional: the sync server on port 8787 (data in app/data)
+npm run dev        # http://localhost:5173 (talks to the server above, or works on its own)
 npm run typecheck
 npm test
 npm run build
+```
+
+## Project layout
+
+```
+app/                 the web app (Vue 3 + TypeScript + Vite)
+  src/core/          business logic, no UI (seasons, field progress, defaults) + tests
+  src/db/            local database (Dexie / IndexedDB), multi-farm from the start
+  src/i18n/locales/  translation files (en, el, es, it, pt, tr, fr, ar)
+  src/screens/       Home, task form, Journal, Oil, Money, Reports, Settings (Vue single-file components)
+  src/ui/            shared components (Stepper, Toggle, Modal, Toast, page swiping, sheets,
+                     right-to-left helpers) and farm state
+  src/sync/          sign-in and sync with the server (api, sync engine, account state)
+app/server/          the server: Fastify + SQLite (Node's built-in), accounts, sync, backups
+deploy/Caddyfile     optional HTTPS front for a public server (docker compose --profile https)
 ```
 
 ## Code style
@@ -49,7 +65,23 @@ constants, no nested ternaries, explicit `public`/`private` in classes, multi-wo
 
 ## Translations
 
-See [Translating](README.md#translating) in the README.
+1. Copy `app/src/i18n/locales/en.json` to `app/src/i18n/locales/<code>.json` (e.g. `de.json`).
+2. Translate the values (keep the keys and the `{{placeholders}}`). Use the words olive growers
+   in that country use (the mill, the pressing, the yield, the mill's share), not a
+   word-for-word translation.
+3. Register the language in `app/src/i18n/index.ts` (`LANGUAGES` and `resources`),
+   `LANGUAGE_CODES` and `FORMATS` in `app/src/core/locale.ts`, the `Language` type in
+   `app/src/core/types.ts`, the unit presets in `app/src/core/units.ts` and the locales test.
+4. If the language says "kilo" in its own way, add its word for pounds to `POUND_WORDS` in
+   `app/src/core/weight.ts`. For a right-to-left language, set `dir` in `setLanguage`.
+
+A test checks that every language has the same keys and `{{placeholders}}` as English
+(Arabic also has its own plural forms: `_zero`, `_two`, `_few` and `_many`).
+
+**Needs review by a native speaker who grows olives:** Español, Italiano, Português, Türkçe,
+Français and العربية were written in December 2026 from official glossaries (International Olive
+Council) and local farming sources, but no grower has checked them yet. Corrections are
+very welcome.
 
 The same thing always has the same name. In English and Greek (the full list, with notes, is in
 [docs/DESIGN.md](docs/DESIGN.md)):
