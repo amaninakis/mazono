@@ -424,6 +424,28 @@ The list, top to bottom (v0.60). Each person sees only the rows they may use.
 
 These are planned but not yet scheduled in detail. Open an issue before starting on one.
 
+**Several groves, or groups of fields** (to discuss before any work)
+
+- Today: with a server an account can have several groves and every device syncs them all; each grove has its own fields, mills, stock, money, reports and people. Without a server a phone holds one grove.
+- What growers need: land in two villages, or family plots kept apart (a parent's and their own), seen separately and together.
+- Options: (a) **groups of fields** inside one grove, a group name on each field («Πάνω χωριό», «Του πατέρα»), with the Journal, harvest progress and reports filtered by group and a total; one set of mills, stock and money. (b) **several groves on a phone without a server**, with a view across groves in the reports. (c) Both.
+- To decide: whether olive oil stock and money are split by group; whether a person's access can be limited to one group; how a grower moves from one grove to groups (or back) without losing history.
+
+**A report for workers** (with the Labour module)
+
+- The Labour module records workers and hours on each task, but nothing adds them up yet.
+- Per worker and period (week, month, season): days, hours, tasks and fields; with a wage per day or hour, what is owed and what was paid (from Money's labour expenses).
+- Per field and task: labour days and hours, and labour cost per kilo of olive oil (beside the cost report).
+- A short summary to send to a worker («Νίκος, Νοέμβριος: 18 μέρες, 6 στο Καμίνι…») and CSV like the other reports.
+- To decide: a wage per worker or per task; whether workers are names only or people with accounts.
+
+**Better defaults for a new installation**
+
+- Goal: a grower logs the first harvest day without opening Settings.
+- Review what a new grove starts with: collecting units (sack about 50 kg, half sack), task types with their colours and the months they are suggested, expense and income categories, mill charges and their usual %, the year start month, worker logging off. Already guessed from where the grower is: currency, kilos or pounds, yield format (v0.61).
+- Ideas: defaults by country (units, common mill charges, the year start by hemisphere), confirmed with growers there before relying on them; one question in setup about how the olives are collected (sacks, crates, bins, straight to the mill).
+- Learn from use: what new installations and demo visitors change first after setup (from growers who agree to share it).
+
 **Olive oil in litres** (needs confirmation before any work)
 
 - In Tunisia mills speak of the kilos of olives needed for one **litre** of olive oil (9 to 12 kg early in the 2026 season), and olive oil is priced by the litre; Portugal often speaks of litres too. Mazono counts olive oil in kilos everywhere, so a grower there would see other numbers than on the mill's ticket: about 8% apart (a litre weighs about 0.916 kg).
@@ -502,4 +524,4 @@ These are planned but not yet scheduled in detail. Open an issue before starting
 7. **v0.29–0.32 — Home page** ✅: a home page with the season at a glance (rings, field checklist, harvest countdown, oil in stock and sold), this week with past weeks a drag away, and the latest work; a raised + in the middle of the phone's menu; the entry forms slide up as sheets over the page they came from; logo and settings gear at the top right of every phone page.
 8. **v0.46–0.49 — Languages and formats** ✅: Spanish, Italian, Portuguese, Turkish, French and Arabic (right to left), with each country's harvest words; currency; kilos or pounds; number format and date format chosen apart. The new languages still need review by native growers.
 9. **v0.53 — Confirming success** ✅: a pulse on every save, a burst for a field finished, and a celebration on the home page when the harvest is done; figures count up on the home page.
-10. **v1.0+**: olive oil in litres for Tunisia and wherever mills count that way (needs confirmation, see Future features), Android/iOS builds (Capacitor), weather integration, daily reminders, location-aware default field, equipment log, tasks per tree (tree numbers and NFC tags), Labour reports, spreadsheet import, receipt photos, more languages.
+10. **v1.0+**: several groves or groups of fields, a report for workers, better defaults for a new installation, olive oil in litres for Tunisia and wherever mills count that way (each needs deciding or confirming first, see Future features), Android/iOS builds (Capacitor), weather integration, daily reminders, location-aware default field, equipment log, tasks per tree (tree numbers and NFC tags), Labour reports, spreadsheet import, receipt photos, more languages.
