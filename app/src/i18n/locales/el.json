@@ -450,7 +450,8 @@
     "barsIncome": "Από πού ήρθαν τα έσοδα",
     "barsExpense": "Πού πήγαν τα έξοδα",
     "taxPrompt": "Εκτίμηση φόρου; Ορίστε ποσοστό",
-    "taxPromptHide": "Απόκρυψη"
+    "taxPromptHide": "Απόκρυψη",
+    "taxNone": "Εκτίμηση φόρου ({{percent}}%): {{amount}}, χωρίς φορολογητέο κέρδος"
   },
   "tx": {
     "newExpense": "Νέο έξοδο",

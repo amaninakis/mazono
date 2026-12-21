@@ -490,7 +490,8 @@
     "barsIncome": "من أين جاءت المداخيل",
     "barsExpense": "أين ذهب المال",
     "taxPrompt": "تقدير الضريبة؟ حدّد نسبة",
-    "taxPromptHide": "إخفاء"
+    "taxPromptHide": "إخفاء",
+    "taxNone": "الضريبة التقديرية ({{percent}}٪): {{amount}}، لا يوجد ربح خاضع للضريبة"
   },
   "tx": {
     "newExpense": "مصروف جديد",

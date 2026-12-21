@@ -450,7 +450,8 @@
     "barsIncome": "Da dove sono arrivate le entrate",
     "barsExpense": "Dove sono andati i soldi",
     "taxPrompt": "Stima delle tasse? Imposta una percentuale",
-    "taxPromptHide": "Nascondi"
+    "taxPromptHide": "Nascondi",
+    "taxNone": "Tasse stimate ({{percent}}%): {{amount}}, nessun utile tassabile"
   },
   "tx": {
     "newExpense": "Nuova spesa",
