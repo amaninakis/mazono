@@ -448,7 +448,9 @@
     "kindOfEntry": "Tipo de anotación",
     "barsAll": "Ingresos y gastos por categoría",
     "barsIncome": "De dónde vinieron los ingresos",
-    "barsExpense": "Adónde fue el dinero"
+    "barsExpense": "Adónde fue el dinero",
+    "taxPrompt": "¿Estimar impuestos? Fije un porcentaje",
+    "taxPromptHide": "Ocultar"
   },
   "tx": {
     "newExpense": "Nuevo gasto",

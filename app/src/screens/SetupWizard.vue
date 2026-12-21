@@ -6,6 +6,7 @@ import { currencyOptions } from '../core/currency'
 import { UNIT_PRESETS } from '../core/defaults'
 import { guessCurrency } from '../core/locale'
 import { parseDecimal } from '../core/progress'
+import { greekPractice, regionDefaults } from '../core/regionDefaults'
 import { guessWeightUnit, roundKg, savedWeight } from '../core/weight'
 import { guessYieldFormat } from '../core/yieldGuess'
 import { createFarm, importFarm } from '../db/repo'
@@ -129,6 +130,14 @@ async function saveSetup() {
   const repo = await createFarm(
     farmName.value.trim() || translate('setup.farmNamePlaceholder'),
     lang.value,
+    undefined,
+    regionDefaults(
+      greekPractice(
+        lang.value,
+        typeof navigator !== 'undefined' ? (navigator.languages ?? [navigator.language]) : [],
+        new Intl.DateTimeFormat().resolvedOptions().timeZone,
+      ),
+    ),
   )
   const def = selected.value.some((draft) => draft.key === defaultKey.value)
     ? defaultKey.value

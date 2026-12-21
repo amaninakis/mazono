@@ -448,7 +448,9 @@
     "kindOfEntry": "Tipo de registo",
     "barsAll": "Receitas e despesas por categoria",
     "barsIncome": "De onde vieram as receitas",
-    "barsExpense": "Para onde foi o dinheiro"
+    "barsExpense": "Para onde foi o dinheiro",
+    "taxPrompt": "Estimar impostos? Defina uma percentagem",
+    "taxPromptHide": "Ocultar"
   },
   "tx": {
     "newExpense": "Nova despesa",

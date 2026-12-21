@@ -16,6 +16,7 @@ import type {
 } from '../core/types'
 import { BUILTIN_TASKS } from '../core/defaults'
 import { BACKUP_FORMAT, isBackupFormat } from '../core/names'
+import { type RegionDefaults, regionDefaults } from '../core/regionDefaults'
 import { uuid } from '../core/uuid'
 import { type HarvestDB, localDb, moneyDefaults, oilDefaults } from './db'
 
@@ -180,14 +181,19 @@ export class FarmRepo {
   }
 }
 
-/** Create a farm with settings, the built-in task types, charges and storage locations. */
+/**
+ * Create a farm with settings, the built-in task types, charges and storage locations. The
+ * charges and income categories follow where the grove is (core/regionDefaults.ts); without
+ * that, all of them.
+ */
 export async function createFarm(
   name: string,
   language: Language,
   database: HarvestDB = localDb(),
+  region: RegionDefaults = regionDefaults(true),
 ): Promise<FarmRepo> {
   const farmId = uuid()
-  const oil = oilDefaults(farmId, uuid)
+  const oil = oilDefaults(farmId, uuid, region.charges)
   await database.transaction(
     'rw',
     [
@@ -222,7 +228,7 @@ export async function createFarm(
       )
       await database.chargeTypes.bulkPut(oil.chargeTypes)
       await database.locations.bulkPut(oil.locations)
-      await database.categories.bulkPut(moneyDefaults(farmId, uuid))
+      await database.categories.bulkPut(moneyDefaults(farmId, uuid, region.incomeCategories))
       await database.meta.put({ key: 'currentFarmId', value: farmId })
     },
   )

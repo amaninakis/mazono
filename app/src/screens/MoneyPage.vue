@@ -2,8 +2,8 @@
 import type { MoneyShown, Period, PlaceValue } from '../core/money'
 import type { Transaction, TransactionKind } from '../core/types'
 import { useTranslation } from 'i18next-vue'
-import { computed } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed, ref, watch } from 'vue'
+import { RouterLink, useRouter } from 'vue-router'
 import { byNewest, parseISODate, todayISO } from '../core/dates'
 import { formatMoney, formatNumber } from '../core/format'
 import {
@@ -17,6 +17,7 @@ import {
 } from '../core/money'
 import { isUntrackedSale, stockLevels, trackedVintages } from '../core/oil'
 import { currencyPref, dateLocale, formatLocale, showKg, showPerKg } from '../i18n'
+import AppIcon from '../ui/AppIcon.vue'
 import { canDo, categoryName, locationName, useFarm } from '../ui/farm'
 import OilDrop from '../ui/OilDrop.vue'
 import { moneyPeriod } from '../ui/periods'
@@ -229,6 +230,42 @@ function icon(kind: TransactionKind) {
 /** Read-only for people who may only see the Money page. */
 const canEditMoney = computed(() => canDo(farm.value, 'money', 'change'))
 const canEditSettings = computed(() => canDo(farm.value, 'settings', 'change'))
+
+/*
+ * The tax estimate is off until someone sets a % (tax rules differ by country). Once the year
+ * has money in it, whoever may change the settings sees a quiet line offering it, until they
+ * set it or hide the line (remembered on this device, per grove).
+ */
+const taxPromptKey = computed(() => `mazono.taxPromptHidden.${farm.value.settings.farmId}`)
+const taxPromptHidden = ref(readTaxPromptHidden())
+
+function readTaxPromptHidden() {
+  try {
+    return localStorage.getItem(taxPromptKey.value) === '1'
+  } catch {
+    return false
+  }
+}
+
+watch(taxPromptKey, () => (taxPromptHidden.value = readTaxPromptHidden()))
+
+function hideTaxPrompt() {
+  taxPromptHidden.value = true
+
+  try {
+    localStorage.setItem(taxPromptKey.value, '1')
+  } catch {
+    // private browsing: hidden until the app is closed
+  }
+}
+
+const showTaxPrompt = computed(
+  () =>
+    !farm.value.settings.taxPercent &&
+    canEditSettings.value &&
+    !taxPromptHidden.value &&
+    Boolean(totals.value.income || totals.value.expenses),
+)
 </script>
 
 <template>
@@ -273,6 +310,17 @@ const canEditSettings = computed(() => canDo(farm.value, 'settings', 'change'))
           <strong>{{ eur(totals.expenses) }}</strong>
         </div>
       </div>
+      <p v-if="showTaxPrompt" class="tax-prompt small">
+        <RouterLink to="/settings/money">{{ $t('money.taxPrompt') }}</RouterLink>
+        <button
+          type="button"
+          class="tax-prompt-hide"
+          :aria-label="$t('money.taxPromptHide')"
+          @click="hideTaxPrompt"
+        >
+          <AppIcon name="clear" :size="18" />
+        </button>
+      </p>
       <div
         v-if="farm.settings.taxPercent || (anyStock && lastPrice)"
         class="money-summary-lines small"

@@ -16,13 +16,9 @@ import type {
   Unit,
 } from './types'
 import { addDays, monthOf, parseISODate, seasonOf, toISODate } from './dates'
-import {
-  BUILTIN_CATEGORIES,
-  BUILTIN_CHARGES,
-  BUILTIN_LOCATIONS,
-  BUILTIN_TASKS,
-} from './defaults'
+import { BUILTIN_CATEGORIES, BUILTIN_LOCATIONS, BUILTIN_TASKS } from './defaults'
 import { BACKUP_FORMAT } from './names'
+import { regionDefaults } from './regionDefaults'
 
 /*
  * The example grove of the online demo (GitHub Pages): a made-up grove with four fields and
@@ -213,7 +209,9 @@ export function demoGrove(input: {
     name,
     archived: false,
   }))
-  const chargeTypes: ChargeType[] = BUILTIN_CHARGES.map((builtin, order) => ({
+  // What a new grove would start with where the language is spoken (core/regionDefaults.ts).
+  const region = regionDefaults(language === 'el')
+  const chargeTypes: ChargeType[] = region.charges.map((builtin, order) => ({
     ...base,
     id: nextId(),
     builtin,
@@ -231,8 +229,12 @@ export function demoGrove(input: {
     order,
   }))
   const [atMill, atHome] = locations
+  const builtinCategories = {
+    expense: BUILTIN_CATEGORIES.expense,
+    income: region.incomeCategories,
+  }
   const categories: Category[] = (['expense', 'income'] as const).flatMap((kind) =>
-    BUILTIN_CATEGORIES[kind].map((builtin, order) => ({
+    builtinCategories[kind].map((builtin, order) => ({
       ...base,
       id: nextId(),
       kind,
@@ -533,7 +535,8 @@ export function demoGrove(input: {
     yieldFormat: 'ratio',
     currency: money.code,
     seasonStartMonth,
-    labourEnabled: true,
+    // Off, as in a new installation (the labour expense in Money still shows).
+    labourEnabled: false,
     setupDone: true,
   }
 

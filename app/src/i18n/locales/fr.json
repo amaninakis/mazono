@@ -448,7 +448,9 @@
     "kindOfEntry": "Type de note",
     "barsAll": "Recettes et dépenses par catégorie",
     "barsIncome": "D’où viennent les recettes",
-    "barsExpense": "Où est allé l’argent"
+    "barsExpense": "Où est allé l’argent",
+    "taxPrompt": "Estimer l’impôt\u00a0? Fixez un pourcentage",
+    "taxPromptHide": "Masquer"
   },
   "tx": {
     "newExpense": "Nouvelle dépense",
