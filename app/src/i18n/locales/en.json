@@ -450,7 +450,8 @@
     "barsIncome": "Where the income came from",
     "barsExpense": "Where the money went",
     "taxPrompt": "Tax estimate? Set a percentage",
-    "taxPromptHide": "Hide"
+    "taxPromptHide": "Hide",
+    "taxNone": "Estimated tax ({{percent}}%): {{amount}}, no taxable profit"
   },
   "tx": {
     "newExpense": "New expense",

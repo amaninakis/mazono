@@ -334,7 +334,13 @@ const showTaxPrompt = computed(
             }}</span>
             <strong>{{ eur(totals.net - tax) }}</strong>
           </span>
-          <span class="muted"
+          <span v-if="tax === 0" class="muted">{{
+            $t('money.taxNone', {
+              percent: formatNumber(farm.settings.taxPercent, formatLocale, 1),
+              amount: eur(0),
+            })
+          }}</span>
+          <span v-else class="muted"
             >{{
               $t('money.tax', {
                 percent: formatNumber(farm.settings.taxPercent, formatLocale, 1),

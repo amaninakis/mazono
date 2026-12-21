@@ -450,7 +450,8 @@
     "barsIncome": "Gelir nereden geldi",
     "barsExpense": "Para nereye gitti",
     "taxPrompt": "Vergi tahmini için bir yüzde belirleyin",
-    "taxPromptHide": "Gizle"
+    "taxPromptHide": "Gizle",
+    "taxNone": "Tahmini vergi (%{{percent}}): {{amount}}, vergilendirilecek kâr yok"
   },
   "tx": {
     "newExpense": "Yeni gider",

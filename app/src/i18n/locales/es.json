@@ -450,7 +450,8 @@
     "barsIncome": "De dónde vinieron los ingresos",
     "barsExpense": "Adónde fue el dinero",
     "taxPrompt": "¿Estimar impuestos? Fije un porcentaje",
-    "taxPromptHide": "Ocultar"
+    "taxPromptHide": "Ocultar",
+    "taxNone": "Impuestos estimados ({{percent}} %): {{amount}}, sin beneficio sujeto a impuestos"
   },
   "tx": {
     "newExpense": "Nuevo gasto",
