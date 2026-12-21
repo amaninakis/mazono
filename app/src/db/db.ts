@@ -1,3 +1,4 @@
+import type { RegionDefaults } from '../core/regionDefaults'
 import type {
   Category,
   ChargeType,
@@ -20,12 +21,20 @@ import { SYNC_TABLES, type SyncTable } from '../core/syncFormat'
 import { presetPlural } from '../core/units'
 import { uuid } from '../core/uuid'
 
-/** Default expense and income categories for a farm (names come from translations). */
-export function moneyDefaults(farmId: string, id: () => string): Category[] {
+/**
+ * Default expense and income categories for a farm (names come from translations). The income
+ * ones can depend on where the grove is (core/regionDefaults.ts); all of them by default.
+ */
+export function moneyDefaults(
+  farmId: string,
+  id: () => string,
+  incomeCategories: RegionDefaults['incomeCategories'] = BUILTIN_CATEGORIES.income,
+): Category[] {
   const now = Date.now()
+  const builtins = { expense: BUILTIN_CATEGORIES.expense, income: incomeCategories }
 
   return (['expense', 'income'] as const).flatMap((kind) =>
-    BUILTIN_CATEGORIES[kind].map((builtin, order): Category => ({
+    builtins[kind].map((builtin, order): Category => ({
       id: id(),
       farmId,
       kind,
@@ -38,12 +47,19 @@ export function moneyDefaults(farmId: string, id: () => string): Category[] {
   )
 }
 
-/** Default charge types and storage locations for a farm (names come from translations). */
-export function oilDefaults(farmId: string, id: () => string) {
+/**
+ * Default charge types and storage locations for a farm (names come from translations). The
+ * charges can depend on where the grove is (core/regionDefaults.ts); all of them by default.
+ */
+export function oilDefaults(
+  farmId: string,
+  id: () => string,
+  charges: RegionDefaults['charges'] = BUILTIN_CHARGES,
+) {
   const now = Date.now()
 
   return {
-    chargeTypes: BUILTIN_CHARGES.map((builtin, order): ChargeType => ({
+    chargeTypes: charges.map((builtin, order): ChargeType => ({
       id: id(),
       farmId,
       builtin,

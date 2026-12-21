@@ -448,7 +448,9 @@
     "kindOfEntry": "Kayıt türü",
     "barsAll": "Türe göre gelir ve giderler",
     "barsIncome": "Gelir nereden geldi",
-    "barsExpense": "Para nereye gitti"
+    "barsExpense": "Para nereye gitti",
+    "taxPrompt": "Vergi tahmini için bir yüzde belirleyin",
+    "taxPromptHide": "Gizle"
   },
   "tx": {
     "newExpense": "Yeni gider",

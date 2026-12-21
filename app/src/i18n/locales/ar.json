@@ -488,7 +488,9 @@
     "kindOfEntry": "نوع التسجيل",
     "barsAll": "المداخيل والمصاريف حسب الصنف",
     "barsIncome": "من أين جاءت المداخيل",
-    "barsExpense": "أين ذهب المال"
+    "barsExpense": "أين ذهب المال",
+    "taxPrompt": "تقدير الضريبة؟ حدّد نسبة",
+    "taxPromptHide": "إخفاء"
   },
   "tx": {
     "newExpense": "مصروف جديد",

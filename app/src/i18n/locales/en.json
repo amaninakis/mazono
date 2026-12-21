@@ -448,7 +448,9 @@
     "kindOfEntry": "Kind of entry",
     "barsAll": "Income and expenses by category",
     "barsIncome": "Where the income came from",
-    "barsExpense": "Where the money went"
+    "barsExpense": "Where the money went",
+    "taxPrompt": "Tax estimate? Set a percentage",
+    "taxPromptHide": "Hide"
   },
   "tx": {
     "newExpense": "New expense",

@@ -448,7 +448,9 @@
     "kindOfEntry": "Tipo di voce",
     "barsAll": "Entrate e spese per categoria",
     "barsIncome": "Da dove sono arrivate le entrate",
-    "barsExpense": "Dove sono andati i soldi"
+    "barsExpense": "Dove sono andati i soldi",
+    "taxPrompt": "Stima delle tasse? Imposta una percentuale",
+    "taxPromptHide": "Nascondi"
   },
   "tx": {
     "newExpense": "Nuova spesa",
