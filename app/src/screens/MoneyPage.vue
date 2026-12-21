@@ -326,7 +326,7 @@ const showTaxPrompt = computed(
         class="money-summary-lines small"
       >
         <template v-if="farm.settings.taxPercent">
-          <span class="row-between">
+          <span v-if="tax !== 0" class="row-between">
             <span class="muted">{{
               $t('money.afterTaxPercent', {
                 percent: formatNumber(farm.settings.taxPercent, formatLocale, 1),
